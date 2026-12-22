@@ -211,26 +211,31 @@ body.rotated .login-msg{margin-top:4px;min-height:14px}
 body.rotated .login-note{margin-top:0;border-top:none;padding-top:0}
 body.rotated .patch-note{margin-top:8px}
 body.rotated #hud-top{max-width:min(580px,calc(var(--gw) - 330px))}
-/* スペース版（プレビュー、PORTRAIT_CHECK=true）のみ: 画面全体を一回り
-   小さくして中央に寄せ、スペース側のUI（上下のバー等）と被らないようにする。
-   index書き出し版（PORTRAIT_CHECK=true）は今まで通り全画面。
-   余白 --inset-* と --gw/--gh はJS（layoutInsets）が実寸で設定する。 */
-body.space-inset{background:#070906;--gw:calc(100dvw - 2*var(--inset-x,16px));--gh:calc(100dvh - var(--inset-t,52px) - var(--inset-b,80px))}
-body.space-inset.rotated{--gw:calc(100dvh - var(--inset-t,52px) - var(--inset-b,80px));--gh:calc(100dvw - 2*var(--inset-x,16px))}
-body.space-inset #stage{position:fixed;left:var(--inset-x,16px);top:var(--inset-t,52px);width:calc(100dvw - 2*var(--inset-x,16px));height:calc(100dvh - var(--inset-t,52px) - var(--inset-b,80px));overflow:hidden;background:#10130f;border:1px solid #39422c;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
-body.space-inset.rotated #stage{width:calc(100dvh - var(--inset-t,52px) - var(--inset-b,80px));height:calc(100dvw - 2*var(--inset-x,16px));left:calc(50dvw - (100dvh - var(--inset-t,52px) - var(--inset-b,80px))/2);top:calc(var(--inset-t,52px) + (100dvh - var(--inset-t,52px) - var(--inset-b,80px))/2 - (100dvw - 2*var(--inset-x,16px))/2);transform:rotate(90deg);transform-origin:center}
-body.space-inset .screen{height:100%;min-height:0;overflow:hidden}
-body.space-inset #scr-raid{position:absolute;inset:0;height:auto}
-body.space-inset .overlay{position:absolute}
-body.space-inset .toast{position:absolute;max-width:92%}
-body.space-inset .dialog{max-height:calc(var(--gh) - 32px)}
-body.space-inset #hud-top{max-width:min(580px,calc(var(--gw) - 330px))}
+/* 画面全体を一回り小さくする表示（body.stage-inset）。
+   スペース版（プレビュー、PORTRAIT_CHECK=true）: スペース側のUI
+   （上下のバー等）と被らないよう余白を取る。スマホではさらに少し
+   縮小して右側に寄せる（β26.12.61）。
+   index書き出し版（PORTRAIT_CHECK=true）: PCは今まで通り全画面、
+   スマホだけ少し縮小して右側に寄せる。
+   余白 --inset-l/r/t/b はゲーム座標系の左/右/上/下の余白で、
+   --gw/--gh と合わせてJS（layoutInsets）が実寸で設定する。
+   縦画面回転時はゲームの左=実画面の上、右=下、上=右、下=左になる。 */
+body.stage-inset{background:#070906;--inset-l:16px;--inset-r:16px;--inset-t:52px;--inset-b:80px;--gw:calc(100dvw - var(--inset-l) - var(--inset-r));--gh:calc(100dvh - var(--inset-t) - var(--inset-b))}
+body.stage-inset.rotated{--gw:calc(100dvh - var(--inset-l) - var(--inset-r));--gh:calc(100dvw - var(--inset-t) - var(--inset-b))}
+body.stage-inset #stage{position:fixed;left:var(--inset-l);top:var(--inset-t);width:calc(100dvw - var(--inset-l) - var(--inset-r));height:calc(100dvh - var(--inset-t) - var(--inset-b));overflow:hidden;background:#10130f;border:1px solid #39422c;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+body.stage-inset.rotated #stage{width:calc(100dvh - var(--inset-l) - var(--inset-r));height:calc(100dvw - var(--inset-t) - var(--inset-b));left:calc(var(--inset-b) + ((100dvw - var(--inset-t) - var(--inset-b)) - (100dvh - var(--inset-l) - var(--inset-r)))/2);top:calc(var(--inset-l) + ((100dvh - var(--inset-l) - var(--inset-r)) - (100dvw - var(--inset-t) - var(--inset-b)))/2);transform:rotate(90deg);transform-origin:center}
+body.stage-inset .screen{height:100%;min-height:0;overflow:hidden}
+body.stage-inset #scr-raid{position:absolute;inset:0;height:auto}
+body.stage-inset .overlay{position:absolute}
+body.stage-inset .toast{position:absolute;max-width:92%}
+body.stage-inset .dialog{max-height:calc(var(--gh) - 32px)}
+body.stage-inset #hud-top{max-width:min(580px,calc(var(--gw) - 330px))}
 /* 余白で高さが減った分、タイトル画面が1画面に収まるよう少し詰める */
-body.space-inset .login-box{padding:8px 14px;gap:16px}
-body.space-inset .login-main,body.space-inset .login-side{justify-content:safe center}
-body.space-inset .login-side{overflow-y:auto;scrollbar-width:none}
-body.space-inset .login-note,body.space-inset .patch-note{font-size:clamp(9px,calc(var(--gh)*.027),11.5px);line-height:1.45}
-body.space-inset .patch-note{margin-top:6px;padding-top:6px}
+body.stage-inset .login-box{padding:8px 14px;gap:16px}
+body.stage-inset .login-main,body.stage-inset .login-side{justify-content:safe center}
+body.stage-inset .login-side{overflow-y:auto;scrollbar-width:none}
+body.stage-inset .login-note,body.stage-inset .patch-note{font-size:clamp(9px,calc(var(--gh)*.027),11.5px);line-height:1.45}
+body.stage-inset .patch-note{margin-top:6px;padding-top:6px}
 #btn-inv{position:absolute;z-index:12;touch-action:none;top:calc(var(--raid-edge) + env(safe-area-inset-top,0px));left:calc(var(--raid-edge) + 54px);height:48px;border-radius:12px;padding:0 12px;font-size:14px}
 .inv-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .inv-head h3{flex:1;margin:0;min-width:0}
@@ -673,18 +678,26 @@ body.low-h .raid-hints .explain li:last-child{display:none}
 <script>
 /* 縦画面の出し分け。
    スペース版（プレビュー）: false = 縦画面ではゲーム全体を90度回転して
-   横画面として表示し、画面を一回り小さく中央に寄せてスペースのUIと
+   横画面として表示し、画面を一回り小さくしてスペースのUIと
    被らないようにする（タッチ座標も回転・余白対応）。
-   index.html書き出し版: この false を true に置換すると全画面表示になり、
-   縦画面で「横画面にしてください」警告が全面に出てプレイできない（回転はしない）。
+   スマホではスペース版・index版とも画面を少し縮小して右側に寄せる
+   （β26.12.61。余白の実寸は layoutInsets が決める）。
+   index.html書き出し版: この false を true に置換すると、PCは全画面表示
+   （スマホは上記の縮小・右寄せ）になり、縦画面で「横画面にしてください」
+   警告が全面に出てプレイできない（回転はしない）。
    置換箇所はこの1か所だけ（下の代入文の false を true に）。 */
 var PORTRAIT_CHECK=true;
+/* スマホ判定: タッチ主体で短辺が小さい画面（タブレット・PCは除く） */
+function isPhoneLayout(){
+  var coarse=window.matchMedia&&window.matchMedia("(pointer:coarse)").matches;
+  return (coarse||"ontouchstart" in window)&&Math.min(window.innerWidth,window.innerHeight)<=520;
+}
 (function(){
-  if(!PORTRAIT_CHECK){
-    /* スペース版（プレビュー）: 画面を小さく中央に寄せる（index版は全画面） */
-    document.body.classList.add("space-inset");
-    return;
+  if(!PORTRAIT_CHECK||isPhoneLayout()){
+    /* スペース版、またはスマホ: 画面を小さくする（index版PCは全画面） */
+    document.body.classList.add("stage-inset");
   }
+  if(!PORTRAIT_CHECK)return;
   document.body.classList.add("portrait-check");
   function checkPortrait(){
     var portrait=window.innerHeight>=window.innerWidth;
@@ -726,13 +739,41 @@ var PORTRAIT_CHECK=true;
    <div class="login-side">
     <div class="login-note">
       <ul class="explain">
-        <li class="warn-note">⚠ スカブは強い。ピストルでの交戦は非推奨</li>
+        <li class="warn-note">💻 PCの方が操作しやすいです</li>
         <li>初めての方は名前を入れて「新規登録」</li>
         <li>発行パスワードを保存（別端末でも名前＋パスワードでログインでき、すべて引き継げます）</li>
         <li>次回から自動ログイン</li>
         <li id="li-reset-login">マップリセット：A :00/:10/:20…／B :05/:15/:25…（出撃時は残り時間の長い方へ）</li>
         <li id="li-reset-lose">脱出すれば戦利品を持ち帰れる</li>
         <li>ワイプ：月曜9:00</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.61</b>
+      <ul>
+        <li>スマホ版の画面を少し縮小した</li>
+        <li>画面を右側に寄せて表示するようにした</li>
+        <li>PC版の表示は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.60</b>
+      <ul>
+        <li>テスト終了。出撃画面の「テスト補給」ボタンを削除した</li>
+        <li>ピストル・包帯の無料補給は終了。不足分はトレーダー／クラフトで揃えてね</li>
+        <li>手持ち・お金はそのまま保持される（週1ワイプは従来通り）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.59</b>
+      <ul>
+        <li>ログイン画面のスカブ／ピストル交戦の注意書きを削除</li>
+        <li>出撃画面の同じ説明も削除</li>
+        <li>代わりに「PCの方が操作しやすいです」と表示</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.58</b>
+      <ul>
+        <li>銃の保険料を値段の20%→10%に下げた（ピストル₽800／SMG₽4,200／ショットガン₽5,500／AR₽11,000／スナイパー₽15,000）</li>
+        <li>対人ミッション「対人戦I・II」（プレイヤーを倒す）を削除した。ミッションは全22個になった</li>
+        <li>残り22個をすべて完了していれば、ミッション画面を開いた時に全クリ判定される</li>
       </ul>
     </div>
     <div class="patch-note"><b>β26.12.57</b>
@@ -1012,7 +1053,7 @@ var PORTRAIT_CHECK=true;
     <div id="tab-raid">
       <div class="raid-cols">
       <div class="panel raid-summary" id="raid-summary">
-        <div class="loadout-head"><h3>現在の装備</h3><span class="hint" id="lo-hp-info"></span><button class="btn small" id="btn-test-supply" style="margin-left:auto" title="テスト中のみ：ピストル（所持0の時）と包帯（3個まで）を無料で補給">🧪 テスト補給（ピストル・包帯）</button></div>
+        <div class="loadout-head"><h3>現在の装備</h3><span class="hint" id="lo-hp-info"></span></div>
         <div id="raid-summary-body"></div>
         <button class="btn small" data-goto-stash="1">🎒 スタッシュで装備・持ち物を整える</button>
       </div>
@@ -1020,7 +1061,7 @@ var PORTRAIT_CHECK=true;
         <div class="reset-banner" id="map-reset-info">⏰ 次回マップリセット --:--（あと --:--）</div>
         <div class="panel raid-hints">
         <ul class="hint explain">
-          <li class="warn-note">⚠ スカブは強い。ピストルでの交戦は非推奨</li>
+          <li class="warn-note">💻 PCの方が操作しやすいです</li>
           <li id="li-reset-extract">リセットまでの時間が長いマップに入る。緑の円で5秒待って脱出</li>
           <li>漁り中は無防備。タブ閉じ／リロードは死亡判定</li>
           <li>PC：WASD＋マウス／Rリロード／Gグレ／F漁る／Space窓を乗り越える／X回復キャンセル／I持ち物／Mマップ／Vスコープ／Qナイフ／Escメニュー</li>
@@ -1061,7 +1102,7 @@ var PORTRAIT_CHECK=true;
       </div>
     </div></div>
     <div id="tab-trader" style="display:none">
-      <div class="panel trader-buy-panel" id="trader-buy-panel"><h3>買う</h3><p class="hint trader-note">買えるのはピストル・拳銃弾・包帯・保管庫の鍵・最下位装備のみ。売却はスタッシュ画面で物を選択して「売る」（買値の55%、武器は30%）。銃の保険（値段の20%）はスタッシュ画面で銃を選択してかける。</p><div class="grid" id="trader-buy"></div></div>
+      <div class="panel trader-buy-panel" id="trader-buy-panel"><h3>買う</h3><p class="hint trader-note">買えるのはピストル・拳銃弾・包帯・保管庫の鍵・最下位装備のみ。売却はスタッシュ画面で物を選択して「売る」（買値の55%、武器は30%）。銃の保険（値段の10%）はスタッシュ画面で銃を選択してかける。</p><div class="grid" id="trader-buy"></div></div>
     </div>
     <div id="tab-craft" style="display:none"><div class="panel craft-panel">
       <div class="craft-head"><h3>クラフト（作業台／調薬台・素材消費）</h3>
@@ -1304,12 +1345,12 @@ var PORTRAIT_CHECK=true;
 <script>
 "use strict";
 /* ================================================================
-   2Dタルコフ β26.12.57
+   2Dタルコフ β26.12.61
    俯瞰レイドFPS。単一index.html + 公開MQTTブローカーでオンライン。
    アカウントは名前+パスワードで暗号化し retained メッセージに保存
    （アルゴURL版と同方式）。ワイプは毎週月曜9:00 JST。
    ================================================================ */
-var VERSION="β26.12.57";
+var VERSION="β26.12.61";
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy);}
@@ -1324,35 +1365,56 @@ function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt
 
 /* ================= 画面回転（スペース版の縦画面）と余白 =================
    スペース版（PORTRAIT_CHECK=true）で縦画面のとき、#stage 全体をCSSで
-   90度回転して横画面として表示する。さらにスペース版のみ画面を一回り
-   小さく中央に寄せ（上下左右に余白）、スペース側のUIと被らないようにする。
+   90度回転して横画面として表示する。スペース版は画面を一回り小さくして
+   スペース側のUIと被らないようにし、スマホではスペース版・index版とも
+   少し縮小して右側に寄せる（β26.12.61。左の余白を大きく、右を小さく）。
    ゲーム座標系は余白を除いた表示寸法で扱い、タッチ座標は toGameXY で変換する。
-   index版（PORTRAIT_CHECK=true）は余白なしの全画面・回転なし（警告表示）。 */
+   index版（PORTRAIT_CHECK=true）のPCは余白なしの全画面・回転なし（警告表示）。 */
 var ROTATED=false;
-var INSET={t:0,b:0,x:0}; /* スペース版の余白（実画面の上/下/左右） */
-function gameW(){return ROTATED?window.innerHeight-INSET.t-INSET.b:window.innerWidth-2*INSET.x;}
-function gameH(){return ROTATED?window.innerWidth-2*INSET.x:window.innerHeight-INSET.t-INSET.b;}
+var INSET={l:0,r:0,t:0,b:0}; /* ゲーム座標系の左/右/上/下の余白 */
+function gameW(){return ROTATED?window.innerHeight-INSET.l-INSET.r:window.innerWidth-INSET.l-INSET.r;}
+function gameH(){return ROTATED?window.innerWidth-INSET.t-INSET.b:window.innerHeight-INSET.t-INSET.b;}
 function layoutInsets(){
   var W=window.innerWidth,H=window.innerHeight;
-  if(PORTRAIT_CHECK){INSET.t=INSET.b=INSET.x=0;}
-  else{
+  var phone=isPhoneLayout();
+  document.body.classList.toggle("stage-inset",!PORTRAIT_CHECK||phone);
+  if(!PORTRAIT_CHECK&&ROTATED){
+    /* スペース版・縦画面回転: 実画面の上=ゲーム左、下=ゲーム右。
+       スマホは上（ゲーム左）の余白を増やして右寄せにしつつ、
+       下はスペースのタブバー分をある程度残す */
+    INSET.l=phone?Math.min(88,H*0.105):Math.min(52,H*0.07);
+    INSET.r=phone?Math.min(56,H*0.07):Math.min(80,H*0.11);
+    INSET.t=INSET.b=phone?Math.min(14,W*0.035):Math.min(16,W*0.03);
+  }else if(!PORTRAIT_CHECK){
+    /* スペース版・横画面: 上下はスペースのUI分。スマホは左を広くして右寄せ */
     INSET.t=Math.min(52,H*0.07);
     INSET.b=Math.min(80,H*0.11);
-    INSET.x=Math.min(16,W*0.03);
+    INSET.l=phone?clamp(W*0.07,40,64):Math.min(16,W*0.03);
+    INSET.r=phone?10:Math.min(16,W*0.03);
+  }else if(phone){
+    /* index版スマホ: 少し縮小して右側に寄せる */
+    INSET.l=clamp(W*0.07,40,64);
+    INSET.r=10;
+    INSET.t=12;
+    INSET.b=14;
+  }else{
+    INSET.l=INSET.r=INSET.t=INSET.b=0;
   }
   var st=document.body.style;
+  st.setProperty("--inset-l",INSET.l+"px");
+  st.setProperty("--inset-r",INSET.r+"px");
   st.setProperty("--inset-t",INSET.t+"px");
   st.setProperty("--inset-b",INSET.b+"px");
-  st.setProperty("--inset-x",INSET.x+"px");
   st.setProperty("--gw",gameW()+"px");
   st.setProperty("--gh",gameH()+"px");
   document.body.classList.toggle("low-h",gameH()<350);
 }
 /* 実画面座標(clientX/Y) → ゲーム座標。
-   回転時: gameX=clientY-上余白, gameY=(画面幅-左右余白)-clientX */
+   回転時: gameX=clientY-ゲーム左余白（実画面の上余白）,
+           gameY=(画面幅-ゲーム上余白)-clientX */
 function toGameXY(cx,cy){
-  return ROTATED?{x:cy-INSET.t,y:(window.innerWidth-INSET.x)-cx}
-                :{x:cx-INSET.x,y:cy-INSET.t};
+  return ROTATED?{x:cy-INSET.l,y:(window.innerWidth-INSET.t)-cx}
+                :{x:cx-INSET.l,y:cy-INSET.t};
 }
 /* getBoundingClientRect（実画面座標）をゲーム座標の矩形に変換 */
 function rectGame(r){
@@ -1805,12 +1867,12 @@ function gearDurClamp(id,dur){
   return clamp(n,0,gearMaxDur(id));
 }
 /* ---- 銃の保険（β26.12.57） ----
-   対象は銃のみ。保険料は銃の値段の20%。個体ごとに付く
+   対象は銃のみ。保険料は銃の値段の10%（β26.12.58で20%から引き下げ）。個体ごとに付く
    （タイルは ins:1、装備中は char.weaponInsured / me.weaponInsured）。
    脱出しても消えず、死亡・マップリセット・タブ閉じ死亡で
    その銃がスタッシュへ戻った時に消費される。保険の銃は
    死体に残らない（漁られて複製になるのを防ぐ）。捨てると外れる。 */
-var INSURANCE_RATE=0.2;
+var INSURANCE_RATE=0.1; /* β26.12.58で20%→10% */
 function insuranceFee(id){
   return WEAPONS[id]?Math.ceil(ITEMS[id].price*INSURANCE_RATE):0;
 }
@@ -1836,7 +1898,7 @@ var HIDEOUT={
   info:{name:"情報センター",desc:"ミッションの解放と同時進行",base:1,max:3,genReq:[0,1,2],
     costs:[null,{money:20000,need:{circuit:2}},
       {money:50000,need:{circuit:3,metal:4}}],
-    effect:["ミッション1〜8解放・同時進行1つ","ミッション9〜16解放・同時進行2つ","ミッション17〜24解放・同時進行3つ"]},
+    effect:["ミッション1〜8解放・同時進行1つ","ミッション9〜15解放・同時進行2つ","ミッション16〜22解放・同時進行3つ"]},
   repair:{name:"修理台",desc:"防具・銃の修理素材が減る",base:0,max:3,genReq:[0,1,2],
     costs:[{money:20000,need:{metal:4}},{money:60000,need:{metal:8,circuit:2}},
       {money:140000,need:{metal:12,circuit:4,powder:2}}],
@@ -2439,10 +2501,10 @@ function tileDetailText(p){
 }
 
 
-/* ================= ミッション（24個・段階解放） ================= */
+/* ================= ミッション（22個・段階解放） ================= */
 /* 毎週固定: fixed:true の情報網I・II（情報センター強化。次帯の解放と同時進行数を担う）は
-   週替わりでミッションを差し替える時も毎週同じ内容・同じ位置（8番目・16番目）・同じidで残す。
-   type: killBot/killPlayer/lootBox/lootCorpse/extract/reach/deliver/grenadeKill/weaponKill/extractValue/heal/craft/sellValue/raidGear
+   週替わりでミッションを差し替える時も毎週同じ内容・同じ位置（8番目・15番目）・同じidで残す。
+   type: killBot/lootBox/lootCorpse/extract/reach/deliver/grenadeKill/weaponKill/extractValue/heal/craft/sellValue/raidGear
    reach の zone は建物idに加えて鍵部屋id（vault=銀行2階の金庫室）も使える。
    raidGear はレイド開始時の装備判定（startRaid参照）。 */
 var MISSIONS=[
@@ -2453,20 +2515,18 @@ var MISSIONS=[
  {id:"m05",t:"倉庫調査",d:"南倉庫に入る",type:"reach",zone:"warehouse",target:1,reward:8000},
  {id:"m06",t:"生還者I",d:"レイドから3回脱出する",type:"extract",target:3,reward:10000},
  {id:"m07",t:"発電機設置",d:"発電機をLv1にする（ハイドアウト）",type:"upgrade",fac:"generator",target:1,reward:10000},
- {id:"m08",fixed:true,t:"情報網I",d:"情報センターをLv2にする（ミッション9〜16解放・同時進行2つ）",type:"upgrade",fac:"info",target:2,reward:12000},
+ {id:"m08",fixed:true,t:"情報網I",d:"情報センターをLv2にする（ミッション9〜15解放・同時進行2つ）",type:"upgrade",fac:"info",target:2,reward:12000},
  {id:"m09",t:"調薬台強化",d:"調薬台をLv2にする（救急キット解放）",type:"upgrade",fac:"pharmacy",target:2,reward:12000},
  {id:"m10",t:"病院調査",d:"病院に入る",type:"reach",zone:"hospital",target:1,reward:12000},
  {id:"m11",t:"物資回収II",d:"電子部品を4個納品する",type:"deliver",item:"circuit",target:4,reward:14000},
  {id:"m12",t:"職人I",d:"クラフトを3回行う",type:"craft",target:3,reward:10000},
  {id:"m13",t:"作業台強化I",d:"作業台をLv2にする（SMG・ショットガン解放）",type:"upgrade",fac:"workbench",target:2,reward:18000},
- {id:"m14",t:"対人戦I",d:"プレイヤーを2人倒す",type:"killPlayer",target:2,reward:16000},
  {id:"m15",t:"大物持ち帰り",d:"売却額3万₽以上の戦利品を持って脱出する",type:"extractValue",target:30000,reward:16000},
- {id:"m16",fixed:true,t:"情報網II",d:"情報センターをLv3にする（ミッション17〜24解放・同時進行3つ）",type:"upgrade",fac:"info",target:3,reward:20000},
+ {id:"m16",fixed:true,t:"情報網II",d:"情報センターをLv3にする（ミッション16〜22解放・同時進行3つ）",type:"upgrade",fac:"info",target:3,reward:20000},
  {id:"m17",t:"銀行襲撃",d:"銀行に入る",type:"reach",zone:"bank",target:1,reward:18000},
  {id:"m18",t:"爆発物取扱",d:"グレネードで3体倒す",type:"grenadeKill",target:3,reward:18000},
  {id:"m19",t:"商人I",d:"累計10万₽分を売却する",type:"sellValue",target:100000,reward:16000},
  {id:"m21",t:"作業台強化II",d:"作業台をLv3にする（AR・スナイパー解放）",type:"upgrade",fac:"workbench",target:3,reward:30000},
- {id:"m22",t:"対人戦II",d:"プレイヤーを6人倒す",type:"killPlayer",target:6,reward:26000},
  {id:"m24",t:"伝説のレイダー",d:"売却額6万₽以上の戦利品を持って脱出する",type:"extractValue",target:60000,reward:40000},
  {id:"m25",t:"重課金おじさん",d:"レベル4装備2種（特級アーマー・特級ヘルメット）とリュック、スナイパーライフルを装備してレイドに行く",type:"raidGear",target:1,reward:50000},
  {id:"m26",t:"金庫室侵入",d:"銀行2階の金庫室に入る",type:"reach",zone:"vault",target:1,reward:30000}
@@ -3631,8 +3691,7 @@ var Account=null; /* {name,pass,money,stash:{},missions:{},clears,wipeId,updated
 var myNameHash="";
 /* 装備・お金リセット: 2026-12-23に廃止（TEST_EQUIP_RESET=false）。
    アプデ（バージョン変更）でも手持ち・お金はそのまま保持される。
-   代わりにテスト中は出撃画面の「テスト補給」でピストル・包帯を
-   不足分だけ無料補給できる（testSupply参照）。週1ワイプは従来通り。
+   テスト補給ボタンはβ26.12.60（テスト終了）で削除済み。週1ワイプは従来通り。
    以下は旧リセットの仕組み（無効化済み。再開する時だけ true に戻す）。
    IDはVERSIONそのものではなく専用サフィックス付き（β26.12.22で修正）:
    VERSION流用だと、同じバージョン文字列が一度刻まれたアカウントには
@@ -3933,7 +3992,7 @@ function missionState(id){
   if(!Account.missions[id])Account.missions[id]={prog:0,done:false};
   return Account.missions[id];
 }
-function missionInfoReq(idx){return Math.min(3,Math.floor(idx/8)+1);} /* 17〜24はLv3（8個ずつ） */
+function missionInfoReq(idx){return idx<8?1:(idx<15?2:3);} /* 1〜8:Lv1／9〜15:Lv2／16〜22:Lv3（対人戦I・II削除で22個、β26.12.58） */
 /* 同時進行できるミッション数 = 情報センターLv（Lv1で1つ、Lv2で2つ、Lv3で3つ）。
    解放済み（情報センターLvが足りる）未完了ミッションのうち、先頭から
    その数だけが同時進行中になる。 */
@@ -4524,7 +4583,6 @@ function rememberedAmmoBring(ammoId){
 }
 /* 出撃タブは現在の装備の確認だけ。装備・持ち物の編集はスタッシュ画面で行う */
 function renderRaidSummary(){
-  updateTestSupplyBtn();
   var el=$("raid-summary-body");if(!el)return;
   var c=ensureChar(),d=charDims();
   var lines=[];
@@ -4553,45 +4611,6 @@ function renderRaidSummary(){
       '　<span class="warn">⚠ 回復アイテムなし</span>':""));
   el.innerHTML=lines.join("<br>");
 }
-/* テスト補給: テスト中、ピストル（所持0の時だけ1丁）と包帯（3個まで）を
-   無料で補給できる。充足している分は増えないので溜め込みはできない。 */
-function testSupplyNeed(){
-  if(!Account)return{pistol:0,bandage:0};
-  var c=ensureChar();
-  var pistols=stashCount("pistol")+charCount("pistol")+(c.weapon==="pistol"?1:0);
-  var bandages=stashCount("bandage")+charCount("bandage");
-  return{pistol:pistols>0?0:1,bandage:Math.max(0,3-bandages)};
-}
-function updateTestSupplyBtn(){
-  var btn=$("btn-test-supply");if(!btn)return;
-  var need=testSupplyNeed();
-  btn.disabled=!(need.pistol||need.bandage);
-  btn.textContent=btn.disabled?"🧪 テスト補給（充足）":
-    "🧪 テスト補給（"+[need.pistol?"ピストル":null,
-      need.bandage?"包帯×"+need.bandage:null].filter(Boolean).join("・")+"）";
-}
-function testSupply(){
-  if(!Account)return;
-  var need=testSupplyNeed();
-  if(!need.pistol&&!need.bandage){
-    toast("ピストル・包帯は充足しています");return;
-  }
-  var c=ensureChar(),got=[];
-  if(need.pistol){
-    if(!c.weapon){c.weapon="pistol";c.weaponDur=null;c.weaponMag=0;c.weaponInsured=false;got.push("ピストル（装備・装弾0）");}
-    else{stashAdd("pistol",1);got.push("ピストル（スタッシュ）");}
-  }
-  if(need.bandage){
-    if(charTryAdd("bandage",need.bandage))got.push("包帯×"+need.bandage+"（インベントリ）");
-    else{stashAdd("bandage",need.bandage);got.push("包帯×"+need.bandage+"（スタッシュ）");}
-  }
-  toast("テスト補給: "+got.join("・")+" を補給しました");
-  saveAccountSoon();renderMenu();
-}
-(function wireTestSupply(){
-  var btn=$("btn-test-supply");
-  if(btn)btn.addEventListener("click",testSupply);
-})();
 function itemCardHTML(id,count,buttons){
   var it=ITEMS[id];
   var rar=itemRarity(id);
@@ -4976,7 +4995,7 @@ function renderStash(){
   }else{
     detailHTML="ダブルタップ／スワイプでスタッシュ⇔インベントリを移動、装備品は装備枠へスワイプかボタンで装備。"+
       "重なるアイテムは選択すると下に個数パラメータが出て、その個数だけ移動します。"+
-      "売却はスタッシュの物を選択して「売る」。銃を選択すると保険（値段の20%。死んでもその銃がスタッシュへ戻る）をかけられる。"+
+      "売却はスタッシュの物を選択して「売る」。銃を選択すると保険（値段の10%。死んでもその銃がスタッシュへ戻る）をかけられる。"+
       "PC：Ctrl＋左クリックでスタック全部、Ctrl＋右クリックで半分を即移動。"+
       "右クリックでスタックの半分持ち（そのままドラッグで半分だけ移動、クリックだけなら個数が半分になる）、"+
       "Shift＋左クリックでそのスタックを全部即売却。装備枠は枠内のどこを押しても選択できる。";
@@ -5798,7 +5817,7 @@ function repairStashTile(key){
 }
 function renderMissions(){
   syncUpgradeMissions();
-  checkAllClear(); /* 削除で全24個完了済みになった場合も全クリ判定する */
+  checkAllClear(); /* 削除で全22個完了済みになった場合も全クリ判定する */
   var doneCount=MISSIONS.filter(function(m){return missionState(m.id).done;}).length;
   $("mission-head").textContent="ミッション（"+doneCount+" / "+MISSIONS.length+" 完了・情報センターLv"+hideoutLv("info")+"・同時進行"+missionParallelLimit()+"つ）";
   $("mission-list").innerHTML=MISSIONS.map(function(m,idx){
@@ -6828,7 +6847,6 @@ function onEventMsg(m){
       killfeed((m.killerName||"?")+" ☠ "+m.name);
       if(m.killerId===Raid.sessionId){
         Raid.stats.killPlayer++;
-        missionEvent("killPlayer",1);
         if(m.weapon==="grenade")missionEvent("grenadeKill",1);
         centerMsg("プレイヤーを倒した！",2200);
         playHit(true);
