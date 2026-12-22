@@ -297,6 +297,8 @@ html.portrait-lock,html.portrait-lock body{overflow:hidden}
 /* 装弾数（右下。耐久は左下なので被らない） */
 .tile .mag-num{position:absolute;right:3px;bottom:8px;font-size:9.5px;font-weight:900;line-height:1.25;color:#ffe9a8;background:rgba(10,12,8,.72);border-radius:99px;padding:0 5px;pointer-events:none;z-index:1;white-space:nowrap}
 .tile .mag-num.empty{color:#ffb59d}
+/* 保険加入中の銃（左上） */
+.tile .ins-badge{position:absolute;left:2px;top:1px;font-size:11px;line-height:1;pointer-events:none;z-index:1;text-shadow:0 1px 2px #000}
 .durbar i{display:block;height:100%;border-radius:2px}
 #bleed-ind{display:none;color:#ff6a55;font-weight:900;font-size:13px;margin-top:3px;animation:timer-blink .7s steps(2,start) infinite}
 @media (prefers-reduced-motion:reduce){#bleed-ind{animation:none}}
@@ -469,6 +471,7 @@ body.low-h .raid-hints .explain li:last-child{display:none}
 #mission-list{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;overflow-y:auto;align-content:start;padding-right:2px;-webkit-overflow-scrolling:touch}
 #mission-list .mission{margin:0;padding:9px 11px;gap:10px;align-items:flex-start}
 #mission-list .mission .t{font-size:14px;line-height:1.35}
+#mission-list .fixed-tag{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid #8a7a3a;border-radius:999px;color:#e8c96a;font-size:10px;font-weight:700;line-height:1.6;vertical-align:1px;white-space:nowrap}
 #mission-list .mission .d{font-size:12px;line-height:1.55}
 #mission-list .rw-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
 #mission-list .mission .rw{font-size:13px}
@@ -730,6 +733,43 @@ var PORTRAIT_CHECK=true;
         <li id="li-reset-login">マップリセット：A :00/:10/:20…／B :05/:15/:25…（出撃時は残り時間の長い方へ）</li>
         <li id="li-reset-lose">脱出すれば戦利品を持ち帰れる</li>
         <li>ワイプ：月曜9:00</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.57</b>
+      <ul>
+        <li>銃の保険を追加した。スタッシュ画面で銃（スタッシュ／インベントリ／装備中）を選択して「🛡️ 保険をかける」を押すと、銃の値段の20%（ピストル₽1,600／SMG₽8,400／ショットガン₽11,000／AR₽22,000／スナイパー₽30,000）でその銃に保険が付く（🛡️表示）。脱出しても保険は消えず、死亡・マップリセット・タブ閉じ死亡の時に、その銃だけ耐久・装弾数のままスタッシュへ戻る（保険はその時に消費されるので、次はかけ直しが必要）。保険の銃は死体に残らないので他のプレイヤーには漁られない。レイド中に捨てると保険は外れる。売る・分解すると保険も消える（返金なし）。対象は今のところ銃のみ</li>
+        <li>ショットガンの長押しでブレ軽減が完全に終わるまでの時間を2倍に遅くした（約0.65秒→約1.3秒）。その代わり最大まで溜めた時の扇は全角約20度→15度まで狭くなる</li>
+        <li>銃の耐久値を変更した。SMG 80→100、アサルトライフル 100→150、ショットガン 70→24、スナイパーライフル 60→25。あわせて耐久の減り方を「1発撃つごとに1」にした（満タンからSMG100発／AR150発／ショットガン24発／スナイパー25発で耐久0）。既存のショットガン・スナイパーの耐久は新しい上限に切り下げられ、SMG・ARは修理で新しい上限まで戻る</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.56</b>
+      <ul>
+        <li>精鋭スカブのHPを500（通常スカブの5倍）から300（通常スカブの3倍）に下げた。射撃場の精鋭ボットも同じ。ショットガン全弾命中（144）やスナイパー1発（150）ではまだ一発で倒れない</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.55</b>
+      <ul>
+        <li>情報網I・II（情報センター強化）は毎週固定のミッションにした。来週以降ミッションが週替わりになっても、この2つは毎週同じ内容で出る（ミッション画面に「毎週固定」と表示）</li>
+        <li>ミッションを24個にした。「風呂設置」と「漁りの達人II」を削除（情報センターLv1・2・3で8個ずつ解放）。残り24個をすべて完了していれば、ミッション画面を開いた時に全クリ判定される</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.54</b>
+      <ul>
+        <li>ミッションを2つ追加した（全26個）。「重課金おじさん」：レベル4装備2種（特級アーマー・特級ヘルメット）とリュック、スナイパーライフルを装備してレイドに行く（報酬₽50,000）。「金庫室侵入」：銀行2階の金庫室に入る（報酬₽30,000）。どちらも情報センターLv3のミッション（17〜26）として解放される</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.53</b>
+      <ul>
+        <li>自分の真後ろに黒い線が残るバグを直した</li>
+        <li>アイテムをドラッグした時の表示（「医薬」など）が画面に残って消えなくなるバグを直した。漁りの検索中にドラッグしたり、持ち物／漁りの画面を閉じたり、タブを切り替えたりしても残らない</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.52</b>
+      <ul>
+        <li>金時計の値段を₽1,900に値上げした</li>
+        <li>病院の医療棚では救急キットが少し出にくくなり、逆に2階の医療保管室では出やすくなった</li>
+        <li>タブを切り替えてもレイドが動き続けるようになった。裏のタブでもボット・出血・回復・リロード・マップリセットが進み、脱出エリアの中でタブを切り替えても5秒で脱出して家に戻る（切り替え中は入力が切れるので、キャラはその場で止まる。ボットに見つかれば撃たれる）</li>
+        <li>スカブも窓を乗り越えるようになった。ドアから回るか窓を乗り越えるかはスカブ自身が判断する（追跡中は窓を選びやすく、巡回中や精鋭スカブは持ち場を離れにくいのでドアを選びやすい）。乗り越え中はプレイヤーと同じく約1秒の硬直があり、撃てない</li>
       </ul>
     </div>
     <div class="patch-note"><b>β26.12.51</b>
@@ -1021,7 +1061,7 @@ var PORTRAIT_CHECK=true;
       </div>
     </div></div>
     <div id="tab-trader" style="display:none">
-      <div class="panel trader-buy-panel" id="trader-buy-panel"><h3>買う</h3><p class="hint trader-note">買えるのはピストル・拳銃弾・包帯・保管庫の鍵・最下位装備のみ。売却はスタッシュ画面で物を選択して「売る」（買値の55%、武器は30%）。</p><div class="grid" id="trader-buy"></div></div>
+      <div class="panel trader-buy-panel" id="trader-buy-panel"><h3>買う</h3><p class="hint trader-note">買えるのはピストル・拳銃弾・包帯・保管庫の鍵・最下位装備のみ。売却はスタッシュ画面で物を選択して「売る」（買値の55%、武器は30%）。銃の保険（値段の20%）はスタッシュ画面で銃を選択してかける。</p><div class="grid" id="trader-buy"></div></div>
     </div>
     <div id="tab-craft" style="display:none"><div class="panel craft-panel">
       <div class="craft-head"><h3>クラフト（作業台／調薬台・素材消費）</h3>
@@ -1264,12 +1304,12 @@ var PORTRAIT_CHECK=true;
 <script>
 "use strict";
 /* ================================================================
-   2Dタルコフ β26.12.51
+   2Dタルコフ β26.12.57
    俯瞰レイドFPS。単一index.html + 公開MQTTブローカーでオンライン。
    アカウントは名前+パスワードで暗号化し retained メッセージに保存
    （アルゴURL版と同方式）。ワイプは毎週月曜9:00 JST。
    ================================================================ */
-var VERSION="β26.12.51";
+var VERSION="β26.12.57";
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy);}
@@ -1480,9 +1520,9 @@ function updateMapResetInfo(){
 var ITEMS={
   pistol:{name:"ピストル",kind:"weapon",price:8000,desc:"初期装備の弱い拳銃。"},
   smg:{name:"サブマシンガン",kind:"weapon",price:42000,desc:"連射が速い近距離向け。"},
-  shotgun:{name:"ショットガン",kind:"weapon",price:55000,desc:"近距離で絶大な火力。全弾命中で通常ボットを一発（精鋭はHP500で一発では倒れない）。長押しで狙うとブレが小さくなるが、最大でも扇は約20度までしか狭まらない。離して発射。"},
+  shotgun:{name:"ショットガン",kind:"weapon",price:55000,desc:"近距離で絶大な火力。全弾命中で通常ボットを一発（精鋭はHP300で一発では倒れない）。長押しで狙うとブレが小さくなるが、最大でも扇は約15度までしか狭まらない。離して発射。"},
   ar:{name:"アサルトライフル",kind:"weapon",price:110000,desc:"中距離の主力。"},
-  sniper:{name:"スナイパーライフル",kind:"weapon",price:150000,desc:"一撃必殺の長射程（通常ボットは一発、精鋭はHP500で一発では倒れない）。最初は大きくブレる。長押しで狙い、離して発射。最大まで溜めると直線に飛ぶ。"},
+  sniper:{name:"スナイパーライフル",kind:"weapon",price:150000,desc:"一撃必殺の長射程（通常ボットは一発、精鋭はHP300で一発では倒れない）。最初は大きくブレる。長押しで狙い、離して発射。最大まで溜めると直線に飛ぶ。"},
   grenade:{name:"グレネード",kind:"grenade",price:6000,desc:"投げて爆発。範囲ダメージ。手持ち1マス（3個まで重なる）。"},
   bandage:{name:"包帯",kind:"med",price:1200,heal:10,useMs:4000,desc:"使用4秒。HPを10回復。止血が主。使用中は移動が遅くなる。手持ち1マス（3個まで重なる）。"},
   medkit:{name:"救急キット",kind:"med",price:4500,heal:50,useMs:8000,desc:"使用8秒。HPを50回復。使用中は移動が遅くなる。手持ち2マス使う（2個まで重なる）。"},
@@ -1497,7 +1537,7 @@ var ITEMS={
   cloth:{name:"布",kind:"material",price:450,desc:"クラフト素材。"},
   circuit:{name:"電子部品",kind:"material",price:2600,desc:"クラフト素材（貴重）。"},
   powder:{name:"火薬",kind:"material",price:1800,desc:"クラフト素材。"},
-  watch:{name:"金時計",kind:"valuable",price:1100,desc:"売れる貴重品。"},
+  watch:{name:"金時計",kind:"valuable",price:1900,desc:"売れる貴重品。"},
   gem:{name:"宝石",kind:"valuable",price:22000,desc:"ケース入りで2マス使う。非常に高く売れる。"},
   vodka:{name:"ウォッカ",kind:"valuable",price:2000,desc:"大きい瓶で2マス使うウォッカ。"},
   can:{name:"缶詰",kind:"valuable",price:800,desc:"そこそこ売れる。"},
@@ -1528,11 +1568,11 @@ var KEY_IDS=["key_storage","key_med","key_armory","key_vault"];
 var WEAPONS={
   pistol:{name:"ピストル",ammo:"ammo_pistol",dmg:17,rate:330,mag:12,reload:1300,range:560,spread:0.035,pellets:1,auto:false,bspeed:950,noise:620,kick:2},
   smg:{name:"サブマシンガン",ammo:"ammo_smg",dmg:12,rate:85,mag:32,reload:1700,range:540,spread:0.06,pellets:1,auto:true,bspeed:950,noise:640,kick:1.4},
-  /* dmg18×8ペレット=144: 全弾命中で通常ボット（HP100）を一発で倒せる。精鋭はHP500。
+  /* dmg18×8ペレット=144: 全弾命中で通常ボット（HP100）を一発で倒せる。精鋭はHP300（通常の3倍）。
      spread0.30＋ペレット散り0.05で、最初の扇は全角約40度（静止・耐久満タン時） */
   shotgun:{name:"ショットガン",ammo:"ammo_shell",dmg:18,rate:800,mag:6,reload:2400,range:380,spread:0.30,pellets:8,auto:false,bspeed:1300,noise:760,kick:6},
   ar:{name:"アサルトライフル",ammo:"ammo_rifle",dmg:21,rate:125,mag:30,reload:2000,range:760,spread:0.032,pellets:1,auto:true,bspeed:1150,noise:780,kick:2.6},
-  /* dmg150: 通常ボット（HP100）を一発で倒せる。精鋭はHP500。
+  /* dmg150: 通常ボット（HP100）を一発で倒せる。精鋭はHP300（通常の3倍）。
      spread0.14: 溜めていない時のブレは大きく（±約8度）、
      長押しで溜めるほど細くなり最大で直線になる */
   sniper:{name:"スナイパーライフル",ammo:"ammo_sniper",dmg:150,rate:1100,mag:5,reload:3600,range:2100,spread:0.14,pellets:1,auto:false,bspeed:2600,noise:1200,kick:9}
@@ -1567,11 +1607,11 @@ function aimChargeAt(now){
 }
 /* ショットガンの長押し照準: スナイパーと違い視野は縮まず、ブレだけが
    小さくなる。ただし直線にはならず、最初の扇（全角約40度）から
-   最大まで溜めても全角約20度までしか狭まらない（静止・耐久満タン時。
+   最大まで溜めても全角約15度までしか狭まらない（静止・耐久満タン時。
    移動中や耐久低下時はその分さらに広がる）。押している間は撃たず、
    離して発射。タップ（すぐ離す）は溜めなしでそのまま発射する。 */
-var SHOTGUN_AIM_MS=650;
-var SHOTGUN_SPREAD_DEG=40,SHOTGUN_AIM_MIN_DEG=20; /* 扇の全角: 最初約40度→最小約20度 */
+var SHOTGUN_AIM_MS=1300; /* β26.12.57: ブレ軽減までの時間を2倍に遅くした（650→1300ms） */
+var SHOTGUN_SPREAD_DEG=40,SHOTGUN_AIM_MIN_DEG=15; /* 扇の全角: 最初約40度→最小約15度（β26.12.57で20→15） */
 function shotgunSpreadFactor(charge){
   return 1-(1-SHOTGUN_AIM_MIN_DEG/SHOTGUN_SPREAD_DEG)*clamp(charge||0,0,1);
 }
@@ -1649,7 +1689,7 @@ function itemShort(id){return ITEM_SHORT[id]||itemName(id);}
 /* 耐久値の表示（耐久のない物は空文字） */
 function durText(id,dur){
   if(!isGear(id))return "";
-  return "耐久"+Math.ceil(dur!=null?dur:gearMaxDur(id))+"/"+gearMaxDur(id);
+  return "耐久"+Math.ceil(gearDurClamp(id,dur))+"/"+gearMaxDur(id);
 }
 /* 装弾数: 銃の個体ごとに tile.mag / char.weaponMag / pile.gearMag で保持する。
    未設定（旧データ・買った／作った／拾った銃）は0発。出撃時に満タンへ
@@ -1744,19 +1784,35 @@ var BASE_BAG={cols:4,rows:3}; /* リュックなし（ポケット） */
 /* ピストルは耐久なし（ここに入れない＝耐久表示・修理・破損の対象外） */
 var GEAR_MAX_DUR={armor_s:40,armor_m:70,armor_l:110,armor_xl:160,
   helmet_s:30,helmet_m:50,helmet_l:80,helmet_xl:120,
-  smg:80,shotgun:70,ar:100,sniper:60};
+  smg:100,shotgun:24,ar:150,sniper:25};
 function isGear(id){return !!GEAR_MAX_DUR[id];}
 function gearMaxDur(id){return GEAR_MAX_DUR[id]||0;}
-/* 銃の耐久の減り方: 1発撃つごとに「最大耐久 ÷（マガジン×3）」減る。
-   つまり耐久のある銃は3マガジン分（SMG96発／ショットガン18発／
-   AR90発／スナイパー15発）撃つと耐久0になる。耐久が減るほどブレが増え
+/* 銃の耐久の減り方: 1発撃つごとに1減る（β26.12.57）。
+   つまり満タンからSMG100発／ショットガン24発／AR150発／
+   スナイパー25発撃つと耐久0になる。耐久が減るほどブレが増え
    （最大で拡散2.5倍）、0になると撃てない（修理が必要）。
    ピストルは耐久なし（何発撃っても減らない・壊れない）。
    防具・ヘルメットは防いだダメージ分だけ減る（damageMe参照）。 */
 function weaponDurPerShot(id){
-  var w=WEAPONS[id];
-  if(!w||!isGear(id))return 0;
-  return gearMaxDur(id)/(w.mag*3);
+  if(!WEAPONS[id]||!isGear(id))return 0;
+  return 1;
+}
+/* 耐久値を上限内に収める（上限が下がった既存の銃の移行も兼ねる） */
+function gearDurClamp(id,dur){
+  if(!isGear(id))return dur;
+  var n=parseFloat(dur);
+  if(isNaN(n))n=gearMaxDur(id);
+  return clamp(n,0,gearMaxDur(id));
+}
+/* ---- 銃の保険（β26.12.57） ----
+   対象は銃のみ。保険料は銃の値段の20%。個体ごとに付く
+   （タイルは ins:1、装備中は char.weaponInsured / me.weaponInsured）。
+   脱出しても消えず、死亡・マップリセット・タブ閉じ死亡で
+   その銃がスタッシュへ戻った時に消費される。保険の銃は
+   死体に残らない（漁られて複製になるのを防ぐ）。捨てると外れる。 */
+var INSURANCE_RATE=0.2;
+function insuranceFee(id){
+  return WEAPONS[id]?Math.ceil(ITEMS[id].price*INSURANCE_RATE):0;
 }
 var STASH_COLS=8,STASH_BASE_ROWS=10,STASH_EXPAND_COSTS=[30000,80000,160000,320000];
 var STASH_EXPAND_NEED=[{metal:3},{metal:6,wood:3},{metal:10,circuit:2},{metal:14,circuit:3}];
@@ -1926,27 +1982,30 @@ function reconcileLayout(counts,layout,cols,rows){
       var old=existing[i];
       if(old&&typeof old.x==="number"&&typeof old.y==="number"){
         var cand={id:id,n:n,x:old.x,y:old.y,rot:old.rot?1:0,key:old.key};
-        if(old.dur!=null)cand.dur=old.dur;
+        if(old.dur!=null)cand.dur=gearDurClamp(id,old.dur);
         if(old.mag!=null)cand.mag=weaponMag(id,old.mag);
+        if(old.ins&&WEAPONS[id])cand.ins=1; /* 保険は個体に付いて回る */
         var s=tileSize(cand);
         if(canPlaceAt(occ,cols,rows,cand.x,cand.y,s.w,s.h)){
           placed.push(cand);markOcc(occ,cand,cols,rows);return;
         }
       }
-      queue.push({id:id,n:n,key:old?old.key:newGridKey(id),dur:old?old.dur:undefined,mag:old?old.mag:undefined});
+      queue.push({id:id,n:n,key:old?old.key:newGridKey(id),dur:old?old.dur:undefined,mag:old?old.mag:undefined,ins:old&&old.ins&&WEAPONS[id]?1:undefined});
     });
   });
   queue.forEach(function(q){
     var spot=findSpot(occ,cols,rows,q.id);
     if(spot){
       var p={id:q.id,n:q.n,x:spot.x,y:spot.y,rot:spot.rot,key:q.key};
-      if(q.dur!=null)p.dur=q.dur;
+      if(q.dur!=null)p.dur=gearDurClamp(q.id,q.dur);
       if(q.mag!=null)p.mag=weaponMag(q.id,q.mag);
+      if(q.ins)p.ins=1;
       placed.push(p);markOcc(occ,p,cols,rows);
     }else{
       var ov={id:q.id,n:q.n,key:q.key};
-      if(q.dur!=null)ov.dur=q.dur;
+      if(q.dur!=null)ov.dur=gearDurClamp(q.id,q.dur);
       if(q.mag!=null)ov.mag=weaponMag(q.id,q.mag);
+      if(q.ins)ov.ins=1;
       overflow.push(ov);
     }
   });
@@ -1959,6 +2018,7 @@ function packLayout(counts,cols,rows,oldLayout){
     var o={id:p.id,n:p.n,key:p.key,x:-99,y:-99,rot:0};
     if(p.dur!=null)o.dur=p.dur;
     if(p.mag!=null)o.mag=p.mag;
+    if(p.ins)o.ins=1;
     return o;
   });
   return reconcileLayout(counts,fake,cols,rows);
@@ -1982,6 +2042,7 @@ function attemptMove(placed,cols,rows,key,x,y,rot){
   var cand={id:mover.id,n:mover.n,x:x,y:y,rot:rot?1:0,key:key};
   if(mover.dur!=null)cand.dur=mover.dur; /* ドラッグ移動で耐久を消さない */
   if(mover.mag!=null)cand.mag=mover.mag; /* 装弾数も消さない */
+  if(mover.ins)cand.ins=1; /* 保険も消さない */
   var s=tileSize(cand);
   if(x<0||y<0||x+s.w>cols||y+s.h>rows)return null;
   var overlapped=others.filter(function(p){
@@ -2000,6 +2061,7 @@ function attemptMove(placed,cols,rows,key,x,y,rot){
       var oc={id:other.id,n:other.n,x:mover.x,y:mover.y,rot:rots[i],key:other.key};
       if(other.dur!=null)oc.dur=other.dur; /* 入れ替え相手の耐久も保持 */
       if(other.mag!=null)oc.mag=other.mag; /* 入れ替え相手の装弾数も保持 */
+      if(other.ins)oc.ins=1; /* 入れ替え相手の保険も保持 */
       var os=tileSize(oc);
       if(canPlaceAt(occ,cols,rows,oc.x,oc.y,os.w,os.h))return rest.concat([cand,oc]);
     }
@@ -2027,12 +2089,14 @@ function tileHTML(p,opts){
   var cls="tile k-"+(it?it.kind:"misc")+(hidden?"":(" r"+rar.tier))+(opts.selectedKey===p.key?" sel":"")+(hidden?" hidden-item":"");
   if(hidden)return '<div class="'+cls+'" data-key="'+p.key+'" style="'+style+'">'+
     '<span class="ic">🔍</span><span class="tn">検索中…</span></div>';
-  var durNow=isGear(p.id)?(p.dur!=null?p.dur:gearMaxDur(p.id)):null;
+  var durNow=isGear(p.id)?gearDurClamp(p.id,p.dur):null;
   var magNow=WEAPONS[p.id]?weaponMag(p.id,p.mag):null;
   return '<div class="'+cls+'" data-key="'+p.key+'" style="'+style+'" title="'+
     esc(it.name+"（"+rar.name+"・"+fmtMoney(it.price)+
       (magNow!=null?"・"+magText(p.id,magNow):"")+
-      (durNow!=null?"・"+durText(p.id,durNow):"")+"）")+'">'+
+      (durNow!=null?"・"+durText(p.id,durNow):"")+
+      (p.ins?"・🛡️保険加入中":"")+"）")+'">'+
+    (p.ins?'<span class="ins-badge">🛡️</span>':"")+
     '<span class="ic">'+spec.icon+'</span><span class="tn">'+esc(itemShort(p.id))+'</span>'+
     (p.n>1?'<span class="cnt">×'+p.n+'</span>':"")+
     (magNow!=null?'<span class="mag-num'+(magNow<=0?" empty":"")+'">'+
@@ -2070,8 +2134,26 @@ function trayReserveH(count,colW){
   var perRow=Math.max(1,Math.floor(colW/(size+6)));
   return 22+Math.ceil(count/perRow)*(size+6);
 }
+/* ドラッグ中のゴースト（#stage直下に付くタイル表示）の後始末。
+   ゴーストはグリッドの外に付くため、ドラッグ中にグリッドが再描画されたり
+   （漁りの検索でアイテムが1つずつ現れる時など）、画面が閉じたり、
+   タブが切り替わったりすると、pointerupを受け取る要素が消えて
+   ゴーストだけ画面に残って消えなくなる（β26.12.53で修正）。
+   進行中のドラッグのキャンセル関数をここに登録し、画面遷移や
+   オーバーレイを閉じる時にまとめてキャンセルできるようにする */
+var activeDragCancels=[];
+function clearDragGhosts(){
+  activeDragCancels.slice().forEach(function(fn){fn();});
+  document.querySelectorAll(".tile.dragging").forEach(function(g){
+    if(g.parentNode)g.parentNode.removeChild(g);
+  });
+}
 function renderGridBoard(el,opts){
   if(!el)return;
+  /* 前回描画時のドラッグが残っていたら先に片付ける（再描画で
+     ドラッグ中のタイル要素が消えるとゴーストが孤立するため。
+     onCancelは呼ばない。再描画の最中に再描画を呼ばせないため） */
+  if(el._dragCleanup){var prevCleanup=el._dragCleanup;el._dragCleanup=null;prevCleanup();}
   var cols=opts.cols,rows=opts.rows;
   var viewCols=Math.max(cols,opts.viewCols||cols);
   var viewRows=Math.max(rows,opts.viewRows||rows);
@@ -2112,12 +2194,39 @@ function renderGridBoard(el,opts){
     var p=toGameXY(e.clientX,e.clientY);
     return{x:(p.x-r.left)/r.width*viewCols,y:(p.y-r.top)/r.height*viewRows,r:r,px:p.x,py:p.y};
   }
-  function endDragVisual(){
-    if(drag&&drag.ghost&&drag.ghost.parentNode)drag.ghost.parentNode.removeChild(drag.ghost);
-    if(drag&&drag.hint&&drag.hint.parentNode)drag.hint.parentNode.removeChild(drag.hint);
+  function detachDragWin(d){
+    if(!d)return;
+    if(d.winEnd){
+      window.removeEventListener("pointerup",d.winEnd);
+      window.removeEventListener("pointercancel",d.winEnd);
+    }
+    if(d.winBlur)window.removeEventListener("blur",d.winBlur);
+    if(d.winVis)document.removeEventListener("visibilitychange",d.winVis);
+    var i=activeDragCancels.indexOf(d.cancelFn);
+    if(i>=0)activeDragCancels.splice(i,1);
   }
+  function removeDragVisual(d){
+    if(d.ghost&&d.ghost.parentNode)d.ghost.parentNode.removeChild(d.ghost);
+    if(d.hint&&d.hint.parentNode)d.hint.parentNode.removeChild(d.hint);
+  }
+  /* ドラッグを確定させずに中断し、ゴーストを必ず消す。
+     notify=trueの時は外部ハイライト解除と再描画（onCancel）も行う */
+  function cancelDrag(notify){
+    if(!drag)return;
+    var d=drag;drag=null;
+    detachDragWin(d);
+    removeDragVisual(d);
+    if(notify){
+      if(opts.onDragExternalEnd)opts.onDragExternalEnd();
+      if(opts.onCancel)opts.onCancel();
+    }
+  }
+  el._dragCleanup=function(){cancelDrag(false);};
   el.querySelectorAll(".tile").forEach(function(tileEl){
     tileEl.addEventListener("pointerdown",function(e){
+      /* ドラッグ中の別指／別ボタンのpointerdownで進行中のドラッグを
+         上書きしない（上書きされると先のゴーストが消えなくなる） */
+      if(drag)return;
       var key=tileEl.dataset.key;
       var tile=tileByKey(key);
       if(!tile)return;
@@ -2151,7 +2260,8 @@ function renderGridBoard(el,opts){
       var half=isMouse&&e.button===2; /* PC右クリック／右ドラッグ=半分持ち */
       var c=cellAt(e),s=tileSize(tile);
       var fromOverflow=!isPlaced(key);
-      drag={key:key,tile:tile,el:tileEl,startX:e.clientX,startY:e.clientY,moved:false,
+      drag={key:key,tile:tile,el:tileEl,pointerId:e.pointerId,
+        startX:e.clientX,startY:e.clientY,moved:false,
         pts:[{x:c.px,y:c.py,t:performance.now()}],
         fromOverflow:fromOverflow,
         grabDX:fromOverflow?s.w/2:clamp(c.x-tile.x,0,s.w),
@@ -2159,9 +2269,26 @@ function renderGridBoard(el,opts){
         half:half,qty:half?halfQty(tile):tile.n,
         result:null,ghost:null,hint:null};
       try{tileEl.setPointerCapture(e.pointerId);}catch(err){}
+      /* タイル要素が再描画で消える・画面が閉じる・タブが切り替わる等で
+         tileEl側のpointerupを受け取れなくても、ゴーストが残らないよう
+         window側でも終了を見張る（通常はtileEl側が先に処理して
+         drag=nullになるので、こちらは何もしない） */
+      drag.cancelFn=function(){cancelDrag(true);};
+      activeDragCancels.push(drag.cancelFn);
+      drag.winEnd=function(ev){
+        if(drag&&ev.pointerId===drag.pointerId)cancelDrag(true);
+      };
+      window.addEventListener("pointerup",drag.winEnd);
+      window.addEventListener("pointercancel",drag.winEnd);
+      drag.winBlur=function(){cancelDrag(true);};
+      window.addEventListener("blur",drag.winBlur);
+      drag.winVis=function(){
+        if(document.visibilityState==="hidden")cancelDrag(true);
+      };
+      document.addEventListener("visibilitychange",drag.winVis);
     });
     tileEl.addEventListener("pointermove",function(e){
-      if(!drag||drag.el!==tileEl)return;
+      if(!drag||drag.el!==tileEl||e.pointerId!==drag.pointerId)return;
       if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<8)return;
       var c=cellAt(e),s=tileSize(drag.tile);
       var cellPx=c.r.width/viewCols;
@@ -2176,6 +2303,7 @@ function renderGridBoard(el,opts){
           (drag.qty>1?'<span class="cnt">×'+drag.qty+'</span>':"")+
           (WEAPONS[drag.tile.id]?'<span class="mag-num">'+
             weaponMag(drag.tile.id,drag.tile.mag)+"/"+WEAPONS[drag.tile.id].mag+'</span>':"")+
+          (drag.tile.ins?'<span class="ins-badge">🛡️</span>':"")+
           (isGear(drag.tile.id)?'<span class="dur-num">'+
             Math.ceil(drag.tile.dur!=null?drag.tile.dur:gearMaxDur(drag.tile.id))+
             "/"+gearMaxDur(drag.tile.id)+'</span>':"");
@@ -2210,6 +2338,7 @@ function renderGridBoard(el,opts){
         var dragTile={id:drag.tile.id,n:drag.tile.n,x:tx,y:ty,rot:drag.tile.rot?1:0,key:drag.key};
         if(drag.tile.dur!=null)dragTile.dur=drag.tile.dur;
         if(drag.tile.mag!=null)dragTile.mag=drag.tile.mag;
+        if(drag.tile.ins)dragTile.ins=1;
         drag.result=canPlaceAt(occ,cols,rows,tx,ty,s.w,s.h)?
           opts.placed.concat([dragTile]):null;
       }else{
@@ -2226,10 +2355,10 @@ function renderGridBoard(el,opts){
       drag.hint.classList.toggle("bad",!drag.result);
     });
     function up(e){
-      if(!drag||drag.el!==tileEl)return;
+      if(!drag||drag.el!==tileEl||e.pointerId!==drag.pointerId)return;
       var d=drag;drag=null;
-      if(d.ghost&&d.ghost.parentNode)d.ghost.parentNode.removeChild(d.ghost);
-      if(d.hint&&d.hint.parentNode)d.hint.parentNode.removeChild(d.hint);
+      detachDragWin(d);
+      removeDragVisual(d);
       if(!d.moved){
         /* PC右クリックだけ: 半分持ちとして選択＋個数を半分に */
         if(d.half){
@@ -2279,14 +2408,8 @@ function renderGridBoard(el,opts){
       else if(opts.onCancel)opts.onCancel();
     }
     tileEl.addEventListener("pointerup",up);
-    tileEl.addEventListener("pointercancel",function(){
-      if(drag&&drag.el===tileEl){
-        if(drag.ghost&&drag.ghost.parentNode)drag.ghost.parentNode.removeChild(drag.ghost);
-        if(drag.hint&&drag.hint.parentNode)drag.hint.parentNode.removeChild(drag.hint);
-        drag=null;
-        if(opts.onDragExternalEnd)opts.onDragExternalEnd();
-        if(opts.onCancel)opts.onCancel();
-      }
+    tileEl.addEventListener("pointercancel",function(e){
+      if(drag&&drag.el===tileEl&&e.pointerId===drag.pointerId)cancelDrag(true);
     });
   });
   board.addEventListener("pointerdown",function(e){
@@ -2311,12 +2434,17 @@ function tileDetailText(p){
     "（"+itemRarity(p.id).name+"・"+s.w+"×"+s.h+"マス・売値 "+
     fmtMoney(isGear(p.id)?durSellPrice(p.id,p.dur):sellPrice(p.id)*p.n)+
     (WEAPONS[p.id]?"・"+magText(p.id,p.mag):"")+
-    (isGear(p.id)?"・耐久 "+Math.ceil(p.dur!=null?p.dur:gearMaxDur(p.id))+"/"+gearMaxDur(p.id):"")+"）";
+    (isGear(p.id)?"・耐久 "+Math.ceil(gearDurClamp(p.id,p.dur))+"/"+gearMaxDur(p.id):"")+
+    (p.ins?"・🛡️保険加入中":"")+"）";
 }
 
 
 /* ================= ミッション（24個・段階解放） ================= */
-/* type: killBot/killPlayer/lootBox/lootCorpse/extract/reach/deliver/grenadeKill/weaponKill/extractValue/heal/craft/sellValue */
+/* 毎週固定: fixed:true の情報網I・II（情報センター強化。次帯の解放と同時進行数を担う）は
+   週替わりでミッションを差し替える時も毎週同じ内容・同じ位置（8番目・16番目）・同じidで残す。
+   type: killBot/killPlayer/lootBox/lootCorpse/extract/reach/deliver/grenadeKill/weaponKill/extractValue/heal/craft/sellValue/raidGear
+   reach の zone は建物idに加えて鍵部屋id（vault=銀行2階の金庫室）も使える。
+   raidGear はレイド開始時の装備判定（startRaid参照）。 */
 var MISSIONS=[
  {id:"m01",t:"初レイド",d:"レイドから1回脱出する",type:"extract",target:1,reward:6000},
  {id:"m02",t:"漁りの基本",d:"コンテナを5個漁る",type:"lootBox",target:5,reward:6000},
@@ -2325,7 +2453,7 @@ var MISSIONS=[
  {id:"m05",t:"倉庫調査",d:"南倉庫に入る",type:"reach",zone:"warehouse",target:1,reward:8000},
  {id:"m06",t:"生還者I",d:"レイドから3回脱出する",type:"extract",target:3,reward:10000},
  {id:"m07",t:"発電機設置",d:"発電機をLv1にする（ハイドアウト）",type:"upgrade",fac:"generator",target:1,reward:10000},
- {id:"m08",t:"情報網I",d:"情報センターをLv2にする（ミッション9〜16解放・同時進行2つ）",type:"upgrade",fac:"info",target:2,reward:12000},
+ {id:"m08",fixed:true,t:"情報網I",d:"情報センターをLv2にする（ミッション9〜16解放・同時進行2つ）",type:"upgrade",fac:"info",target:2,reward:12000},
  {id:"m09",t:"調薬台強化",d:"調薬台をLv2にする（救急キット解放）",type:"upgrade",fac:"pharmacy",target:2,reward:12000},
  {id:"m10",t:"病院調査",d:"病院に入る",type:"reach",zone:"hospital",target:1,reward:12000},
  {id:"m11",t:"物資回収II",d:"電子部品を4個納品する",type:"deliver",item:"circuit",target:4,reward:14000},
@@ -2333,15 +2461,15 @@ var MISSIONS=[
  {id:"m13",t:"作業台強化I",d:"作業台をLv2にする（SMG・ショットガン解放）",type:"upgrade",fac:"workbench",target:2,reward:18000},
  {id:"m14",t:"対人戦I",d:"プレイヤーを2人倒す",type:"killPlayer",target:2,reward:16000},
  {id:"m15",t:"大物持ち帰り",d:"売却額3万₽以上の戦利品を持って脱出する",type:"extractValue",target:30000,reward:16000},
- {id:"m16",t:"情報網II",d:"情報センターをLv3にする（ミッション17〜24解放・同時進行3つ）",type:"upgrade",fac:"info",target:3,reward:20000},
+ {id:"m16",fixed:true,t:"情報網II",d:"情報センターをLv3にする（ミッション17〜24解放・同時進行3つ）",type:"upgrade",fac:"info",target:3,reward:20000},
  {id:"m17",t:"銀行襲撃",d:"銀行に入る",type:"reach",zone:"bank",target:1,reward:18000},
  {id:"m18",t:"爆発物取扱",d:"グレネードで3体倒す",type:"grenadeKill",target:3,reward:18000},
  {id:"m19",t:"商人I",d:"累計10万₽分を売却する",type:"sellValue",target:100000,reward:16000},
- {id:"m20",t:"風呂設置",d:"シャワーを風呂（Lv2）にする",type:"upgrade",fac:"bath",target:2,reward:20000},
  {id:"m21",t:"作業台強化II",d:"作業台をLv3にする（AR・スナイパー解放）",type:"upgrade",fac:"workbench",target:3,reward:30000},
  {id:"m22",t:"対人戦II",d:"プレイヤーを6人倒す",type:"killPlayer",target:6,reward:26000},
- {id:"m23",t:"漁りの達人II",d:"コンテナを40個漁る",type:"lootBox",target:40,reward:24000},
- {id:"m24",t:"伝説のレイダー",d:"売却額6万₽以上の戦利品を持って脱出する",type:"extractValue",target:60000,reward:40000}
+ {id:"m24",t:"伝説のレイダー",d:"売却額6万₽以上の戦利品を持って脱出する",type:"extractValue",target:60000,reward:40000},
+ {id:"m25",t:"重課金おじさん",d:"レベル4装備2種（特級アーマー・特級ヘルメット）とリュック、スナイパーライフルを装備してレイドに行く",type:"raidGear",target:1,reward:50000},
+ {id:"m26",t:"金庫室侵入",d:"銀行2階の金庫室に入る",type:"reach",zone:"vault",target:1,reward:30000}
 ];
 </script>
 <script>
@@ -2897,6 +3025,16 @@ function playLootSound(x,y,own,floor){
   if(sp.vol<=0)return;
   AudioSys.noise(0.22,1800,0.16*sp.vol,sp.pan,"bandpass");
   if(!own)addCue(sp.rel,"loot",sp.vol,sp.fd);
+}
+/* 窓の乗り越え音（ボット分）。方向・距離・壁越しで変わる */
+function playVaultSound(x,y,floor){
+  var sp=spatial(x,y,260,floor);
+  if(sp.vol<=0)return;
+  var muffle=1;
+  if(Raid.me&&(floor||0)===(Raid.me.floor||0)&&
+     segHitsWall(Raid.me.x,Raid.me.y,x,y,Raid.me.floor||0,true))muffle=0.55;
+  AudioSys.noise(0.28,900,0.24*sp.vol*muffle,sp.pan,"bandpass");
+  if(sp.vol>0.12)addCue(sp.rel,"step",sp.vol,sp.fd);
 }
 function playUnlock(x,y,floor){
   var sp=spatial(x,y,320,floor);
@@ -3636,20 +3774,24 @@ function stashRowsTotal(){
    本家方式: 装備とインベントリはキャラに常駐し、スタッシュ画面で
    ドラッグ／ボタンで出し入れする。出撃時はそのまま持ち出し、
    脱出後も装備と持ち物はキャラに残る（整理・売却はスタッシュへ移して行う）。
-   Account.char = {weapon,weaponDur,weaponMag,bag,armor,armorDur,
+   Account.char = {weapon,weaponDur,weaponMag,weaponInsured,bag,armor,armorDur,
                    helmet,helmetDur,inv:{counts},invLayout:[]}
    char が null（新規・ワイプ・旧データ）の時だけ、従来の出撃時初期選択に
    相当する装備をスタッシュから自動で装備する（移行）。 */
 function emptyChar(){
-  return{weapon:null,weaponDur:null,weaponMag:0,bag:null,armor:null,armorDur:0,
+  return{weapon:null,weaponDur:null,weaponMag:0,weaponInsured:false,bag:null,armor:null,armorDur:0,
     helmet:null,helmetDur:0,inv:{},invLayout:[]};
 }
 function ensureChar(){
   if(!Account)return emptyChar();
   if(Account.char&&typeof Account.char==="object"){
     var c=Account.char;
-    if(!WEAPONS[c.weapon]){c.weapon=null;c.weaponDur=null;c.weaponMag=0;}
-    else c.weaponMag=weaponMag(c.weapon,c.weaponMag); /* 旧データは装弾0 */
+    if(!WEAPONS[c.weapon]){c.weapon=null;c.weaponDur=null;c.weaponMag=0;c.weaponInsured=false;}
+    else{
+      c.weaponMag=weaponMag(c.weapon,c.weaponMag); /* 旧データは装弾0 */
+      c.weaponInsured=!!c.weaponInsured;
+      if(isGear(c.weapon))c.weaponDur=gearDurClamp(c.weapon,c.weaponDur);
+    }
     if(!BACKPACKS[c.bag])c.bag=null;
     if(!ARMORS[c.armor]){c.armor=null;c.armorDur=0;}
     if(!HELMETS[c.helmet]){c.helmet=null;c.helmetDur=0;}
@@ -3697,6 +3839,7 @@ function autoEquipFromStash(){
     c.weaponDur=isGear(c.weapon)?
       (wtile&&wtile.dur!=null?wtile.dur:gearMaxDur(c.weapon)):null;
     c.weaponMag=weaponMag(c.weapon,wtile?wtile.mag:0);
+    c.weaponInsured=!!(wtile&&wtile.ins);
   }
   [["bag",BACKPACKS],["armor",ARMORS],["helmet",HELMETS]].forEach(function(pair){
     var slot=pair[0],table=pair[1];
@@ -3736,6 +3879,7 @@ function charAddTile(tile,dropPos){
     x:dropPos?dropPos.x:-99,y:dropPos?dropPos.y:-99,rot:tile.rot?1:0};
   if(tile.dur!=null)cand.dur=tile.dur;
   if(tile.mag!=null)cand.mag=weaponMag(tile.id,tile.mag);
+  if(tile.ins)cand.ins=1;
   var layout=(c.invLayout||[]).concat([cand]);
   var rec=reconcileLayout(counts,layout,d.cols,d.rows);
   if(rec.overflow.length)rec=packLayout(counts,d.cols,d.rows,layout);
@@ -3751,6 +3895,7 @@ function stashAddTile(tile,dropPos){
     x:dropPos?dropPos.x:-99,y:dropPos?dropPos.y:-99,rot:tile.rot?1:0};
   if(tile.dur!=null)cand.dur=tile.dur;
   if(tile.mag!=null)cand.mag=weaponMag(tile.id,tile.mag);
+  if(tile.ins)cand.ins=1;
   var rec=reconcileLayout(counts,(Account.stashLayout||[]).concat([cand]),
     STASH_COLS,stashRowsTotal());
   Account.stash=counts;Account.stashLayout=layoutAll(rec);
@@ -3788,7 +3933,7 @@ function missionState(id){
   if(!Account.missions[id])Account.missions[id]={prog:0,done:false};
   return Account.missions[id];
 }
-function missionInfoReq(idx){return Math.floor(idx/8)+1;}
+function missionInfoReq(idx){return Math.min(3,Math.floor(idx/8)+1);} /* 17〜24はLv3（8個ずつ） */
 /* 同時進行できるミッション数 = 情報センターLv（Lv1で1つ、Lv2で2つ、Lv3で3つ）。
    解放済み（情報センターLvが足りる）未完了ミッションのうち、先頭から
    その数だけが同時進行中になる。 */
@@ -3859,6 +4004,7 @@ function checkAllClear(){
 
 /* ================= 画面遷移 / トースト ================= */
 function showScreen(id){
+  clearDragGhosts(); /* 画面が変わる時にドラッグ表示を残さない */
   ["scr-login","scr-menu","scr-raid"].forEach(function(s){
     $(s).classList.toggle("on",s===id);
   });
@@ -4324,7 +4470,9 @@ function removeStashGearTiles(id,n){
   var rec=reconcileLayout(Account.stash,Account.stashLayout||[],STASH_COLS,stashRowsTotal());
   var tiles=rec.placed.concat(rec.overflow).filter(function(p){return p.id===id;})
     .sort(function(a,b){
-      return ((a.dur!=null?a.dur:gearMaxDur(id))-(b.dur!=null?b.dur:gearMaxDur(id)))||
+      /* 保険加入中の銃は後回し（売ると保険も消えるため） */
+      return ((a.ins?1:0)-(b.ins?1:0))||
+        ((a.dur!=null?a.dur:gearMaxDur(id))-(b.dur!=null?b.dur:gearMaxDur(id)))||
         (weaponMag(id,a.mag)-weaponMag(id,b.mag));
     });
   var drop={},returnedMag=0;
@@ -4339,7 +4487,8 @@ function takeStashGearTile(id){
   var rec=reconcileLayout(Account.stash,Account.stashLayout||[],STASH_COLS,stashRowsTotal());
   var tiles=rec.placed.concat(rec.overflow).filter(function(p){return p.id===id;})
     .sort(function(a,b){
-      return ((b.dur!=null?b.dur:gearMaxDur(id))-(a.dur!=null?a.dur:gearMaxDur(id)))||
+      return ((b.ins?1:0)-(a.ins?1:0))||
+        ((b.dur!=null?b.dur:gearMaxDur(id))-(a.dur!=null?a.dur:gearMaxDur(id)))||
         (weaponMag(id,b.mag)-weaponMag(id,a.mag));
     });
   var tile=tiles.length?tiles[0]:null;
@@ -4380,6 +4529,7 @@ function renderRaidSummary(){
   var c=ensureChar(),d=charDims();
   var lines=[];
   lines.push("🔫 武器："+(c.weapon?WEAPONS[c.weapon].name+
+    (c.weaponInsured?" 🛡️保険加入中":"")+
     "（"+magText(c.weapon,c.weaponMag)+
     (c.weaponDur!=null?"・耐久"+Math.ceil(c.weaponDur)+"/"+gearMaxDur(c.weapon):"")+"）"+
     "／予備弾 "+charCount(WEAPONS[c.weapon].ammo)+"発":
@@ -4395,6 +4545,8 @@ function renderRaidSummary(){
     "　⛑️ 軍用×"+charCount("surgkit")+"　💣 グレ×"+charCount("grenade")+
     (keyCount?"　🔑 鍵×"+keyCount:""));
   var rec=charRec();
+  var insBag=rec.placed.concat(rec.overflow).filter(function(t){return t.ins;}).length;
+  if(insBag)lines.push("🛡️ インベントリの保険加入中の銃 ×"+insBag+"（死んでもスタッシュへ戻る）");
   lines.push("インベントリ "+layoutUsedCells(rec.placed)+"/"+(d.cols*d.rows)+
     "マス・売却額目安 "+fmtMoney(charInvValue())+
     (charCount("bandage")+charCount("medkit")+charCount("surgkit")===0?
@@ -4426,7 +4578,7 @@ function testSupply(){
   }
   var c=ensureChar(),got=[];
   if(need.pistol){
-    if(!c.weapon){c.weapon="pistol";c.weaponDur=null;c.weaponMag=0;got.push("ピストル（装備・装弾0）");}
+    if(!c.weapon){c.weapon="pistol";c.weaponDur=null;c.weaponMag=0;c.weaponInsured=false;got.push("ピストル（装備・装弾0）");}
     else{stashAdd("pistol",1);got.push("ピストル（スタッシュ）");}
   }
   if(need.bandage){
@@ -4483,16 +4635,19 @@ function equipTileToChar(tile,from){
   }else{
     var oldId=c[slot],oldDur=charEqDur(c,slot);
     var oldMag=slot==="weapon"?weaponMag(oldId,c.weaponMag):0;
+    var oldIns=slot==="weapon"&&c.weaponInsured;
     if(from==="stash")removeStashTile(tile);else removeCharTile(tile);
     c[slot]=tile.id;
     if(slot==="weapon"){
-      c.weaponDur=isGear(tile.id)?(tile.dur!=null?tile.dur:gearMaxDur(tile.id)):null;
+      c.weaponDur=isGear(tile.id)?gearDurClamp(tile.id,tile.dur):null;
       c.weaponMag=weaponMag(tile.id,tile.mag);
+      c.weaponInsured=!!tile.ins;
     }else c[slot+"Dur"]=tile.dur!=null?tile.dur:gearMaxDur(tile.id);
     if(oldId){
       var t={id:oldId,n:1,key:newGridKey(oldId)};
       if(isGear(oldId))t.dur=oldDur;
       if(WEAPONS[oldId])t.mag=oldMag; /* 外した銃の装弾数はそのまま残る */
+      if(oldIns)t.ins=1; /* 保険もそのまま残る */
       stashAddTile(t);
     }
   }
@@ -4522,12 +4677,12 @@ function unequipChar(slot,to){
   }else{
     var tile={id:id,n:1,key:newGridKey(id)};
     if(isGear(id))tile.dur=dur;
-    if(slot==="weapon")tile.mag=weaponMag(id,c.weaponMag);
+    if(slot==="weapon"){tile.mag=weaponMag(id,c.weaponMag);if(c.weaponInsured)tile.ins=1;}
     if(to==="inv"){
       if(!charAddTile(tile)){toast("インベントリに入りません");return;}
     }else stashAddTile(tile);
     c[slot]=null;
-    if(slot==="weapon"){c.weaponDur=null;c.weaponMag=0;}else c[slot+"Dur"]=0;
+    if(slot==="weapon"){c.weaponDur=null;c.weaponMag=0;c.weaponInsured=false;}else c[slot+"Dur"]=0;
   }
   charEqSel=null;
   toast(itemName(id)+"を"+(to==="inv"?"インベントリ":"スタッシュ")+"へ移しました");
@@ -4546,6 +4701,7 @@ function layoutTakePart(layout,key,n,tileN){
     var o={id:p.id,n:p.n-n,x:p.x,y:p.y,rot:p.rot?1:0,key:p.key};
     if(p.dur!=null)o.dur=p.dur;
     if(p.mag!=null)o.mag=p.mag;
+    if(p.ins)o.ins=1;
     return o;
   });
 }
@@ -4562,6 +4718,7 @@ function sellTileInstant(tile,from){
   if(stashSelKey===tile.key)stashSelKey=null;
   if(charSelKey===tile.key)charSelKey=null;
   toast(itemName(tile.id)+(tile.n>1?"×"+tile.n:"")+" を "+fmtMoney(gain)+" で売却"+
+    (tile.ins?"（🛡️保険も消えました）":"")+
     (returnedMag>0?"（装弾"+returnedMag+"発はスタッシュへ）":""));
   saveAccountSoon();renderMenu();
 }
@@ -4578,6 +4735,7 @@ function moveStashTileToChar(key,dropPos,qty){
   var part={id:tile.id,n:n,key:n>=tile.n?tile.key:newGridKey(tile.id),rot:tile.rot};
   if(tile.dur!=null)part.dur=tile.dur;
   if(tile.mag!=null)part.mag=tile.mag;
+  if(tile.ins)part.ins=1;
   if(!charAddTile(part,dropPos)){
     toast("インベントリに入りません（マスが足りません）");
     renderStash();return false;
@@ -4603,6 +4761,7 @@ function moveCharTileToStash(key,dropPos,qty){
   var part={id:tile.id,n:n,key:n>=tile.n?tile.key:newGridKey(tile.id),rot:tile.rot};
   if(tile.dur!=null)part.dur=tile.dur;
   if(tile.mag!=null)part.mag=tile.mag;
+  if(tile.ins)part.ins=1;
   stashAddTile(part,dropPos);
   c.inv[tile.id]-=n;
   if(c.inv[tile.id]<=0)delete c.inv[tile.id];
@@ -4652,6 +4811,54 @@ function repairCharEq(slot){
   toast(itemName(id)+"を修理しました（耐久"+gearMaxDur(id)+"/"+gearMaxDur(id)+"）");
   saveAccountSoon();renderMenu();
 }
+/* ---- 銃の保険をかける（スタッシュ画面から） ---- */
+function chargeInsurance(id){
+  var fee=insuranceFee(id);
+  if(!fee)return false;
+  if(Account.money<fee){
+    toast("保険料が足りません（"+itemName(id)+"の保険料 "+fmtMoney(fee)+"／所持金 "+fmtMoney(Account.money)+"）");
+    return false;
+  }
+  Account.money-=fee;
+  return true;
+}
+function insureDone(id){
+  toast("🛡️ "+itemName(id)+"に保険をかけました（保険料 "+fmtMoney(insuranceFee(id))+
+    "。死んでもスタッシュへ戻ります）");
+  saveAccountSoon();renderMenu();
+}
+function insureStashTile(key){
+  var rec=reconcileLayout(Account.stash,Account.stashLayout||[],STASH_COLS,stashRowsTotal());
+  var tile=rec.placed.concat(rec.overflow).filter(function(t){return t.key===key;})[0];
+  if(!tile||!WEAPONS[tile.id]||tile.ins)return;
+  if(!chargeInsurance(tile.id))return;
+  tile.ins=1;
+  Account.stashLayout=layoutAll(rec);
+  insureDone(tile.id);
+}
+function insureCharTile(key){
+  var c=ensureChar(),rec=charRec();
+  var tile=rec.placed.concat(rec.overflow).filter(function(t){return t.key===key;})[0];
+  if(!tile||!WEAPONS[tile.id]||tile.ins)return;
+  if(!chargeInsurance(tile.id))return;
+  tile.ins=1;
+  c.invLayout=layoutAll(rec);
+  insureDone(tile.id);
+}
+function insureEquippedWeapon(){
+  var c=ensureChar();
+  if(!c.weapon||c.weaponInsured)return;
+  if(!chargeInsurance(c.weapon))return;
+  c.weaponInsured=true;
+  insureDone(c.weapon);
+}
+function insuranceBtnHTML(id,insured,attr){
+  if(!WEAPONS[id])return "";
+  if(insured)return ' <span class="hint">🛡️保険加入中（死んでも戻る）</span>';
+  var fee=insuranceFee(id);
+  return '<button class="btn small" '+attr+(Account.money<fee?" disabled":"")+
+    '>🛡️ 保険をかける（'+fmtMoney(fee)+'）</button>';
+}
 function charEqChipHTML(slot,label,value,sub,titleText){
   return '<button class="eq-chip'+(charEqSel===slot?" sel":"")+
     '" data-eq-chip="'+slot+'" data-eq-slot="'+slot+'" title="'+
@@ -4684,11 +4891,11 @@ function renderStash(){
      耐久値が省略（…）で切れないようにする */
   $("char-eq").innerHTML=
     charEqChipHTML("weapon","武器",
-      c.weapon?gridSpec(c.weapon).icon+" "+itemShort(c.weapon):"🔪 ナイフ",
+      c.weapon?gridSpec(c.weapon).icon+" "+itemShort(c.weapon)+(c.weaponInsured?" 🛡️":""):"🔪 ナイフ",
       c.weapon?(magText(c.weapon,c.weaponMag)+
         (c.weaponDur!=null?"・"+durText(c.weapon,c.weaponDur):
           "・予備"+charCount(WEAPONS[c.weapon].ammo)+"発")):"無料・常時所持",
-      c.weapon?WEAPONS[c.weapon].name+"（"+magText(c.weapon,c.weaponMag)+
+      c.weapon?WEAPONS[c.weapon].name+(c.weaponInsured?"（🛡️保険加入中）":"")+"（"+magText(c.weapon,c.weaponMag)+
         "・予備弾"+charCount(WEAPONS[c.weapon].ammo)+"発"+
         (c.weaponDur!=null?"・"+durText(c.weapon,c.weaponDur):"")+"）":"ナイフのみ")+
     charEqChipHTML("bag","リュック",
@@ -4744,9 +4951,11 @@ function renderStash(){
         "%・出血-"+Math.round(HELMETS[eqId].bleed*100)+"%";
     detailHTML=esc(gridSpec(eqId).icon+" "+itemName(eqId)+"（装備中"+eqStat+
       (isGear(eqId)?"・"+durText(eqId,charEqDur(c,charEqSel)):"")+
+      (charEqSel==="weapon"&&c.weaponInsured?"・🛡️保険加入中":"")+
       "・売値 "+fmtMoney(isGear(eqId)?durSellPrice(eqId,charEqDur(c,charEqSel)):sellPrice(eqId))+"）")+
       '<br><button class="btn small" data-unequip="'+charEqSel+'">スタッシュへ外す</button>'+
       '<button class="btn small" data-unequip-inv="'+charEqSel+'">インベントリへ外す</button>'+
+      (charEqSel==="weapon"?insuranceBtnHTML(eqId,c.weaponInsured,'data-insure-eq="1"'):"")+
       repairBtnHTML(eqId,charEqDur(c,charEqSel),'data-eq-repair="'+charEqSel+'"');
   }else if(selStash){
     detailHTML=esc(tileDetailText(selStash))+"<br>"+
@@ -4754,18 +4963,20 @@ function renderStash(){
         '<button class="btn small" data-stash-equip="'+selStash.key+'">装備する</button>':"")+
       '<button class="btn small" data-stash-to-char="'+selStash.key+'">🎒 インベントリへ</button>'+
       '<button class="btn small" data-sell="'+selStash.id+'">💰 売る</button>'+
+      insuranceBtnHTML(selStash.id,selStash.ins,'data-insure-stash="'+selStash.key+'"')+
       repairBtnHTML(selStash.id,selStash.dur,'data-repair="'+selStash.key+'"');
   }else if(selChar){
     detailHTML=esc(tileDetailText(selChar))+"<br>"+
       (charSlotForItem(selChar.id)?
         '<button class="btn small" data-char-equip="'+selChar.key+'">装備する</button>':"")+
       '<button class="btn small" data-char-to-stash="'+selChar.key+'">スタッシュへ戻す</button>'+
+      insuranceBtnHTML(selChar.id,selChar.ins,'data-insure-char="'+selChar.key+'"')+
       repairBtnHTML(selChar.id,selChar.dur,'data-char-repair="'+selChar.key+'"')+
       '<div class="hint">売却はスタッシュへ戻してから「売る」</div>';
   }else{
     detailHTML="ダブルタップ／スワイプでスタッシュ⇔インベントリを移動、装備品は装備枠へスワイプかボタンで装備。"+
       "重なるアイテムは選択すると下に個数パラメータが出て、その個数だけ移動します。"+
-      "売却はスタッシュの物を選択して「売る」。"+
+      "売却はスタッシュの物を選択して「売る」。銃を選択すると保険（値段の20%。死んでもその銃がスタッシュへ戻る）をかけられる。"+
       "PC：Ctrl＋左クリックでスタック全部、Ctrl＋右クリックで半分を即移動。"+
       "右クリックでスタックの半分持ち（そのままドラッグで半分だけ移動、クリックだけなら個数が半分になる）、"+
       "Shift＋左クリックでそのスタックを全部即売却。装備枠は枠内のどこを押しても選択できる。";
@@ -4931,6 +5142,7 @@ function stashAutoSort(){
     var o={id:p.id,n:p.n,key:p.key,x:-99,y:-99,rot:0};
     if(p.dur!=null)o.dur=p.dur;
     if(p.mag!=null)o.mag=p.mag;
+    if(p.ins)o.ins=1;
     return o;
   });
   var sorted=reconcileLayout(Account.stash,fake,STASH_COLS,rows);
@@ -5008,11 +5220,18 @@ function openSellDialog(id){
   sellTarget={id:id,max:max};
   sellQuickSeq=false;
   $("sell-title").textContent=itemName(id)+"を売る";
-  $("sell-sub").textContent=isGear(id)?
+  var insCount=0;
+  if(WEAPONS[id]){
+    var srec=reconcileLayout(Account.stash,Account.stashLayout||[],STASH_COLS,stashRowsTotal());
+    insCount=srec.placed.concat(srec.overflow)
+      .filter(function(t){return t.id===id&&t.ins;}).length;
+  }
+  $("sell-sub").textContent=(isGear(id)?
     "所持 "+max+"個（耐久の低い順に売れます。売値は耐久で変わります"+
       (WEAPONS[id]?"。入っていた弾はスタッシュに戻ります":"")+"）":
     "所持 "+max+"個 ／ 1個 "+fmtMoney(sellPrice(id))+
-      (WEAPONS[id]?"（入っていた弾はスタッシュに戻ります）":"");
+      (WEAPONS[id]?"（入っていた弾はスタッシュに戻ります）":""))+
+    (insCount?"　🛡️保険加入中×"+insCount+"は後回しに売れます（売ると保険も消えます）":"");
   $("sell-max").textContent="/ "+max+"個";
   var qty=$("sell-qty"),range=$("sell-range");
   qty.max=max;range.max=max;
@@ -5376,7 +5595,7 @@ function renderDismantleList(){
           var y=dismantleYield(id,dur);
           rows.push('<div class="loot-row"><span class="nm">'+esc(itemName(id))+
             ' <span class="hint">'+
-            (WEAPONS[id]?magText(id,p.mag)+" ":"")+
+            (WEAPONS[id]?magText(id,p.mag)+" ":"")+(p.ins?"🛡️保険加入中（分解で消える） ":"")+
             (isGear(id)?"耐久 "+Math.ceil(dur)+"/"+gearMaxDur(id)+
               (dur<=0?"（破損）":""):"")+'</span></span>'+
             '<span class="vl">→ '+esc(costText(y))+'<br><span class="hint">売却なら '+
@@ -5579,6 +5798,7 @@ function repairStashTile(key){
 }
 function renderMissions(){
   syncUpgradeMissions();
+  checkAllClear(); /* 削除で全24個完了済みになった場合も全クリ判定する */
   var doneCount=MISSIONS.filter(function(m){return missionState(m.id).done;}).length;
   $("mission-head").textContent="ミッション（"+doneCount+" / "+MISSIONS.length+" 完了・情報センターLv"+hideoutLv("info")+"・同時進行"+missionParallelLimit()+"つ）";
   $("mission-list").innerHTML=MISSIONS.map(function(m,idx){
@@ -5591,7 +5811,7 @@ function renderMissions(){
       btn='<button class="btn small" data-deliver="'+m.id+'" '+(have>0?"":"disabled")+'>納品（所持'+have+'）</button>';
     }
     return '<div class="mission'+(st.done?" done":(!unlocked?" locked":""))+'">'+
-      '<div class="info"><div class="t">'+(st.done?"✅ ":(!unlocked?"🔒 ":""))+esc(m.t)+'</div>'+
+      '<div class="info"><div class="t">'+(st.done?"✅ ":(!unlocked?"🔒 ":""))+esc(m.t)+(m.fixed?'<span class="fixed-tag">毎週固定</span>':"")+'</div>'+
       '<div class="d">'+esc(m.d)+(unlocked&&!st.done?"（"+Math.min(st.prog,m.target).toLocaleString()+"/"+m.target.toLocaleString()+"）":"")+
       (!unlocked&&hideoutLv("info")<missionInfoReq(idx)?
         "（情報センターLv"+missionInfoReq(idx)+"で解放）":
@@ -5643,6 +5863,12 @@ document.addEventListener("click",function(e){
     unequipChar(t.dataset.unequip,"stash");
   }else if(t.dataset.unequipInv){
     unequipChar(t.dataset.unequipInv,"inv");
+  }else if(t.dataset.insureStash){
+    insureStashTile(t.dataset.insureStash);
+  }else if(t.dataset.insureChar){
+    insureCharTile(t.dataset.insureChar);
+  }else if(t.dataset.insureEq){
+    insureEquippedWeapon();
   }else if(t.dataset.eqRepair){
     repairCharEq(t.dataset.eqRepair);
   }else if(t.dataset.charRepair){
@@ -5706,7 +5932,8 @@ document.addEventListener("click",function(e){
 var Raid={
   active:false,me:null,players:{},bots:[],corpses:{},bullets:[],grenades:[],
   tracers:[],particles:[],containersLooted:{},sessionId:"",hostId:"",isHost:false,
-  deadline:0,extractIds:[],extractProgress:0,stats:null,lastStateAt:0,lastBotBcAt:0,
+  deadline:0,extractIds:[],extractProgress:0,extractSinceAt:0,stats:null,lastStateAt:0,lastBotBcAt:0,
+  healDone:null,reloadDone:null,deadEndAt:0,deadKillerName:"",
   seenEv:{},footTimer:0,healUntil:0,healKind:null,healTimer:null,reloadUntil:0,lastShotAt:0,aimAngle:0,
   lootTarget:null,lootingUntil:0,lootingFrom:0,hitFlash:0,killMsg:"",ended:false,
   doorsOpen:{},invOpen:false,mapOpen:false,lastMapDrawAt:0,vault:null,vaultCooldownUntil:0,
@@ -5767,7 +5994,7 @@ function assignBagGearDur(id,dur){
 var LOOT_TABLES={
   life:[["can",5],["cloth",4],["wood",3],["bandage",2],["vodka",2],["ammo_pistol",2],["watch",1],["powder",1.2]],
   material:[["wood",5],["metal",4],["cloth",3],["can",3],["powder",2.8],["ammo_pistol",2]],
-  medical:[["bandage",6],["medkit",3],["meds_rare",3],["cloth",2],["vodka",1],["ammo_pistol",1],["can",2]],
+  medical:[["bandage",6],["medkit",2.4],["meds_rare",3],["cloth",2],["vodka",1],["ammo_pistol",1],["can",2]],
   tech:[["circuit",3],["cpu",1],["gpu",1],["battery",0.7],["metal",3],["watch",2],["ammo_rifle",2],["ammo_smg",2],["powder",2],["can",2],["cloth",2]],
   industrial:[["metal",5],["powder",4.4],["circuit",2],["ammo_shell",3],["ammo_rifle",2],["ammo_smg",2],["battery",0.7],["toolbox",0.7],["grenade",1],["wood",2]],
   goods:[["can",5],["vodka",4],["bandage",2],["cloth",3],["watch",1],["medkit",1],["ammo_pistol",2],["powder",1.6]],
@@ -5775,7 +6002,7 @@ var LOOT_TABLES={
   supply:[["ammo_pistol",3],["ammo_smg",2],["ammo_rifle",2],["battery",0.5],["bandage",2],["can",3],["grenade",1],["metal",2],["medkit",1],["powder",2.8]],
   storage:[["metal",5],["wood",4],["cloth",3],["circuit",2],["powder",3.2],["toolbox",0.6],["vodka",2],["watch",2],["can",2]],
   armory:[["ammo_rifle",4],["ammo_smg",3],["ammo_shell",3],["ammo_sniper",2],["grenade",2],["powder",3.6],["metal",2]],
-  medstore:[["medkit",4],["bandage",4],["meds_rare",4],["cloth",1],["vodka",1]],
+  medstore:[["medkit",5],["bandage",4],["meds_rare",4],["cloth",1],["vodka",1]],
   vault:[["gem",2],["cpu",2],["gpu",1],["painting",0.8],["watch",2],["circuit",2],["meds_rare",2],["ammo_sniper",1],["grenade",1]]
 };
 /* 武器が出る確率と内訳 [確率, [[武器,重み]...]] */
@@ -5921,6 +6148,7 @@ function startRaid(){
   var bagId=c.bag||null,armorId=c.armor||null,helmetId=c.helmet||null;
   var weaponDur=c.weaponDur,armorDur=c.armorDur||0,helmetDur=c.helmetDur||0;
   var weaponMag0=weaponMag(wid,c.weaponMag); /* 装弾数はそのまま持ち出す（補充なし） */
+  var weaponInsured=!!(wid&&c.weaponInsured);
   var invCounts={};for(var ik in c.inv)invCounts[ik]=c.inv[ik];
   var invLayout=(c.invLayout||[]).slice();
   Raid.sessionId=uid();Raid.tabClosedDeath=false;
@@ -5936,7 +6164,7 @@ function startRaid(){
   var spawn=safeSpawnPoint(pick(SPAWNS),0);
   Raid.active=true;Raid.ended=false;
   Raid.me={x:spawn.x,y:spawn.y,angle:Math.atan2(WORLD.h/2-spawn.y,WORLD.w/2-spawn.x),
-    hp:clamp(Account.hp!=null?Account.hp:100,1,100),weapon:wid,weaponDur:weaponDur,melee:!wid,mag:weaponMag0,reserve:0,bandage:0,medkit:0,surgkit:0,
+    hp:clamp(Account.hp!=null?Account.hp:100,1,100),weapon:wid,weaponDur:weaponDur,weaponInsured:weaponInsured,melee:!wid,mag:weaponMag0,reserve:0,bandage:0,medkit:0,surgkit:0,
     backpack:invCounts,bagLayout:invLayout,bag:bagId,armor:armorId,helmet:helmetId,
     armorDur:armorDur,helmetDur:helmetDur,bleeding:false,bleedAcc:0,
     alive:true,speedTier:0,looting:false,floor:0,vx:0,vy:0,curSpeed:0,slowUntil:0,slowMul:1};
@@ -5968,7 +6196,8 @@ function startRaid(){
   Raid.scope=false;Raid.aimHold=false;curFov=FOV;curRange=VIEW_RANGE;curScale=baseScale();Raid.viewScale=curScale;
   var remainMs=Raid.deadline-startNow;
   Raid.warned={m3:remainMs<=3*60*1000,m1:remainMs<=60*1000,m30:remainMs<=30*1000};
-  Raid.extractProgress=0;Raid.lootTarget=null;Raid.hitFlash=0;
+  Raid.extractProgress=0;Raid.extractSinceAt=0;Raid.lootTarget=null;Raid.hitFlash=0;
+  Raid.healDone=null;Raid.reloadDone=null;Raid.deadEndAt=0;Raid.deadKillerName="";
   Raid.stats={killBot:0,killPlayer:0,lootBox:0,startedAt:Date.now()};
   /* 脱出地点: スポーンから遠い2つ */
   Raid.extractIds=EXTRACTS.slice().sort(function(a,b){
@@ -5980,6 +6209,8 @@ function startRaid(){
     if(b.building===undefined)b.building=b.home.building||null;
     if(b.tier==null)b.tier=b.home.tier;
     b.path=null;b.navDest=null;b.navAt=0;b.searchUntil=0;b.stuckAt=0;
+    b.vault=null;b.vaultCooldownUntil=0;b.currentNav=null;
+    if(b.vaultBias==null)b.vaultBias=0.7+Math.random()*0.7;
     if(!b.name)b.name=b.tier>=3?"精鋭スカブ":"スカブ";
     if(b.stepTimer==null)b.stepTimer=0;
     if(b.shootCd==null)b.shootCd=800;
@@ -5997,6 +6228,13 @@ function startRaid(){
   $("btn-loot").style.display="none";$("btn-window").style.display="none";$("btn-heal-cancel").style.display="none";
   $("scr-raid").classList.remove("loot-on");$("scr-raid").classList.remove("window-on");
   updateHud();
+  /* 重課金おじさん: レベル4装備2種（特級アーマー・特級ヘルメット）と
+     リュック（種類は問わない）、スナイパーライフルを装備して出撃した時。
+     リュック内に入れているだけ・スタッシュにあるだけでは数えない */
+  if(wid==="sniper"&&bagId&&BACKPACKS[bagId]&&
+     armorId&&ARMORS[armorId]&&ARMORS[armorId].tier>=4&&
+     helmetId&&HELMETS[helmetId]&&HELMETS[helmetId].tier>=4)
+    missionEvent("raidGear",1);
 }
 function endRaid(result,killerName){
   if(Raid.range){exitRange();return;}
@@ -6006,6 +6244,7 @@ function endRaid(result,killerName){
   if(Account)Account.raidMark="";
   Input.firing=false;Input.aimId=null;Raid.scope=false;Raid.aimHold=false;Raid.vault=null;
   if(Raid.healTimer){clearTimeout(Raid.healTimer);Raid.healTimer=null;}Raid.healUntil=0;Raid.healKind=null;$("btn-heal-cancel").style.display="none";
+  Raid.healDone=null;Raid.reloadDone=null;Raid.deadEndAt=0;Raid.extractSinceAt=0;
   if(typeof updateScopeButton==="function")updateScopeButton();
   var me=Raid.me;
   var lines=[];
@@ -6018,12 +6257,12 @@ function endRaid(result,killerName){
     bagRec();
     var invCounts={};for(var ik in me.backpack)invCounts[ik]=me.backpack[ik];
     Account.char={weapon:me.weapon||null,weaponDur:me.weaponDur,
-      weaponMag:weaponMag(me.weapon,me.mag),bag:me.bag||null,
+      weaponMag:weaponMag(me.weapon,me.mag),weaponInsured:!!me.weaponInsured,bag:me.bag||null,
       armor:me.armor||null,armorDur:me.armorDur||0,
       helmet:me.helmet||null,helmetDur:me.helmetDur||0,
       inv:invCounts,invLayout:(me.bagLayout||[]).slice()};
     if(me.weapon)lines.push(WEAPONS[me.weapon].name+"（装備・"+
-      magText(me.weapon,me.mag)+"）");
+      magText(me.weapon,me.mag)+(me.weaponInsured?"・🛡️保険加入中":"")+"）");
     if(me.bag)lines.push(itemName(me.bag)+"（装備）");
     if(me.armor)lines.push(itemName(me.armor)+"（装備・耐久"+
       Math.ceil(me.armorDur)+"/"+gearMaxDur(me.armor)+"）");
@@ -6043,13 +6282,20 @@ function endRaid(result,killerName){
       "<br>装備と持ち物はそのまま保持しています。整理・売却はスタッシュ画面で。";
   }else{
     playDeath();
+    /* 保険加入中の銃はスタッシュへ戻る（保険は消費。死体にも残らない） */
+    var returned=returnInsuredGuns(me);
     $("result-title").textContent=result==="reset"?"マップリセット":"死亡";
     $("result-list").innerHTML=
       (killerName?"倒した相手: <b>"+esc(killerName)+"</b><br>":"")+
       "ボット討伐 "+Raid.stats.killBot+" / プレイヤー討伐 "+Raid.stats.killPlayer+"<br>"+
       (result==="reset"
-        ?"リセットまでに脱出できなかったため、持ち込み装備と拾った物は全て失われました。"
+        ?"リセットまでに脱出できなかったため、持ち込み装備と拾った物は失われました。"
         :"持ち込んだ装備と拾った物は失われました。")+
+      (returned.length?"<br>🛡️ 保険でスタッシュへ戻った銃: <b>"+
+        returned.map(function(g){return esc(itemName(g.id))+
+          "（"+magText(g.id,g.mag)+
+          (isGear(g.id)?"・"+durText(g.id,g.dur):"")+"）";}).join("、")+
+        "</b>（保険は消費されました。次はかけ直しが必要です）":"")+
       "<br>HPは "+Account.hp+" / 100。シャワー／風呂／ジャグジーで回復できます。";
   }
   saveAccountSoon();
@@ -6098,7 +6344,7 @@ function enterRange(){
   Raid.range=true;Raid.active=true;Raid.ended=false;
   Raid.sessionId="range-"+uid();Raid.hostId=Raid.sessionId;Raid.isHost=true;
   Raid.me={x:RANGE_CENTER.x,y:RANGE_CENTER.y,angle:0,hp:100,weapon:wid,
-    weaponDur:null,melee:Range.weapon==="knife",mag:w.mag,reserve:999,bandage:0,medkit:0,surgkit:0,
+    weaponDur:null,weaponInsured:false,melee:Range.weapon==="knife",mag:w.mag,reserve:999,bandage:0,medkit:0,surgkit:0,
     backpack:{bandage:3,medkit:2,surgkit:1,grenade:3},bagLayout:[],bag:null,armor:null,helmet:null,
     armorDur:0,helmetDur:0,bleeding:false,bleedAcc:0,
     alive:true,speedTier:0,looting:false,floor:0,vx:0,vy:0,curSpeed:0,
@@ -6187,7 +6433,7 @@ function spawnRangeBot(tier){
   var elite=tier>=3;
   var bot={id:"range-bot"+(++Range.botSeq),isTarget:false,
     home:{x:x,y:y,tier:tier},x:x,y:y,tx:x,ty:y,
-    angle:Math.atan2(me.y-y,me.x-x),hp:elite?500:100,maxHp:elite?500:100,
+    angle:Math.atan2(me.y-y,me.x-x),hp:elite?300:100,maxHp:elite?300:100,
     weapon:elite?pick(["ar","ar","smg"]):pick(["pistol","pistol","smg"]),
     tier:tier,alive:true,floor:0,building:null,
     name:elite?"精鋭スカブ":"スカブ",state:"combat",waypoint:null,
@@ -6209,10 +6455,10 @@ function changeRangeWeapon(id){
   if(id==="knife"){
     me.melee=true;
   }else{
-    me.weapon=id;me.weaponDur=null;me.melee=false;
+    me.weapon=id;me.weaponDur=null;me.weaponInsured=false;me.melee=false;
     me.mag=WEAPONS[id].mag;me.reserve=999;
   }
-  Raid.scope=false;Raid.aimHold=false;Raid.reloadUntil=0;
+  Raid.scope=false;Raid.aimHold=false;Raid.reloadUntil=0;Raid.reloadDone=null;
   centerMsg((id==="knife"?"🔪 ナイフ":WEAPONS[id].name)+"に変更（弾消費なし）",1600);
   updateHud();
   updateScopeButton();
@@ -6234,27 +6480,56 @@ function rangeRespawnMe(){
   centerMsg("やられた ― 射撃場なので中心で復活（装備・弾は減らない）",2600);
   updateHud();
 }
+/* 保険加入中で今持っている銃の一覧（装備中＋リュック内） */
+function insuredGunsOf(me){
+  var out=[];
+  if(!me)return out;
+  if(me.weapon&&me.weaponInsured)
+    out.push({id:me.weapon,dur:me.weaponDur,mag:weaponMag(me.weapon,me.mag)});
+  var rec=bagRec();
+  rec.placed.concat(rec.overflow).forEach(function(t){
+    if(t.ins&&WEAPONS[t.id])
+      out.push({id:t.id,dur:isGear(t.id)?gearDurClamp(t.id,t.dur):null,
+        mag:weaponMag(t.id,t.mag)});
+  });
+  return out;
+}
+/* 保険の銃をスタッシュへ戻す（保険は消費されるので ins は付けない） */
+function returnInsuredGuns(me){
+  var guns=insuredGunsOf(me);
+  guns.forEach(function(g){
+    var tile={id:g.id,n:1,key:newGridKey(g.id),mag:g.mag};
+    if(isGear(g.id))tile.dur=gearDurClamp(g.id,g.dur);
+    stashAddTile(tile);
+  });
+  return guns;
+}
 function buildMyCorpse(){
   var me=Raid.me;
   var items={},gearMag={};
-  if(me.weapon){
+  /* 保険加入中の銃は死体に残さない（スタッシュへ戻る。複製防止） */
+  if(me.weapon&&!me.weaponInsured){
     items[me.weapon]=1;
     gearMag[me.weapon]=[weaponMag(me.weapon,me.mag)]; /* 装弾数は銃に付いたまま */
   }
   if(me.bag)items[me.bag]=(items[me.bag]||0)+1;
   var gearDur={};
-  if(me.weapon&&isGear(me.weapon)&&(me.weaponDur!=null))
+  if(me.weapon&&!me.weaponInsured&&isGear(me.weapon)&&(me.weaponDur!=null))
     (gearDur[me.weapon]=gearDur[me.weapon]||[]).push(me.weaponDur);
   if(me.armor){items[me.armor]=(items[me.armor]||0)+1;(gearDur[me.armor]=gearDur[me.armor]||[]).push(me.armorDur);}
   if(me.helmet){items[me.helmet]=(items[me.helmet]||0)+1;(gearDur[me.helmet]=gearDur[me.helmet]||[]).push(me.helmetDur);}
   /* リュック内の防具の耐久・銃の装弾数も死体に残す */
   var rec=bagRec();
   rec.placed.concat(rec.overflow).forEach(function(p){
+    if(p.ins)return; /* 保険の銃は死体に入れない */
     if(isGear(p.id))(gearDur[p.id]=gearDur[p.id]||[]).push(
-      p.dur!=null?p.dur:gearMaxDur(p.id));
+      gearDurClamp(p.id,p.dur));
     if(WEAPONS[p.id])(gearMag[p.id]=gearMag[p.id]||[]).push(weaponMag(p.id,p.mag));
   });
   for(var id in me.backpack)items[id]=(items[id]||0)+me.backpack[id];
+  rec.placed.concat(rec.overflow).forEach(function(p){
+    if(p.ins&&items[p.id]){items[p.id]--;if(items[p.id]<=0)delete items[p.id];}
+  });
   return{id:"corpse-"+Raid.sessionId,x:Math.round(me.x),y:Math.round(me.y),
     name:Account.name,items:items,gearDur:gearDur,gearMag:gearMag,floor:me.floor||0,cycle:mapCycleAt(Date.now()),
     expire:Math.min(Date.now()+8*60*1000,nextMapResetAt(Date.now()))};
@@ -6271,6 +6546,7 @@ function dieInRaid(killerId,killerName,weaponId){
   Net.publish(TOPIC+"ev",{uid:uid(),t:"death",from:Raid.sessionId,name:Account.name,
     killerId:killerId||"",killerName:killerName||"",weapon:weaponId||""});
   clearRaidSnapshot(); /* 死亡は確定済み。タブ閉じ記録は不要 */
+  Raid.deadEndAt=performance.now()+900;Raid.deadKillerName=killerName||"";
   setTimeout(function(){endRaid("dead",killerName);},900);
 }
 /* ---- レイド中にタブを閉じたら死亡判定 ----
@@ -6287,7 +6563,8 @@ function writeRaidSnapshot(deathPublished){
     localStorage.setItem(raidSnapKey(),JSON.stringify({
       v:1,sessionId:Raid.sessionId,name:Account.name,wipeId:Account.wipeId,
       ts:Date.now(),deathPublished:!!deathPublished,
-      brought:raidSnapBrought||{},corpse:buildMyCorpse()}));
+      brought:raidSnapBrought||{},insured:insuredGunsOf(Raid.me),
+      corpse:buildMyCorpse()}));
   }catch(e){}
 }
 function clearRaidSnapshot(){
@@ -6329,7 +6606,7 @@ function recoverRaidDeathIfNeeded(){
         ["weapon","bag","armor","helmet"].forEach(function(slot){
           if(n>0&&c[slot]===id){
             c[slot]=null;
-            if(slot==="weapon"){c.weaponDur=null;c.weaponMag=0;}
+            if(slot==="weapon"){c.weaponDur=null;c.weaponMag=0;c.weaponInsured=false;}
             else if(slot!=="bag")c[slot+"Dur"]=0;
             n--;
           }
@@ -6345,6 +6622,15 @@ function recoverRaidDeathIfNeeded(){
   }
   Account.raidMark="";
   Account.hp=30;Account.hpAt=Date.now();
+  /* 保険加入中の銃はスタッシュへ戻る（保険は消費） */
+  var insReturned=[];
+  if(Array.isArray(snap.insured))snap.insured.forEach(function(g){
+    if(!g||!WEAPONS[g.id])return;
+    var tile={id:g.id,n:1,key:newGridKey(g.id),mag:weaponMag(g.id,g.mag)};
+    if(isGear(g.id))tile.dur=gearDurClamp(g.id,g.dur);
+    stashAddTile(tile);
+    insReturned.push(itemName(g.id));
+  });
   /* pagehideで死体が届いていなければ、期限内ならここで残す */
   if(!snap.deathPublished&&snap.corpse&&snap.corpse.expire>Date.now()&&
      mapCycleLive(snap.corpse.cycle,Date.now())){
@@ -6352,7 +6638,8 @@ function recoverRaidDeathIfNeeded(){
   }
   saveAccount();
   setTimeout(function(){
-    toast("レイド中に離脱したため死亡判定になりました（持ち込み装備と拾った物は失われ、死体が残っています）");
+    toast("レイド中に離脱したため死亡判定になりました（持ち込み装備と拾った物は失われ、死体が残っています"+
+      (insReturned.length?"。🛡️保険で"+insReturned.join("、")+"がスタッシュへ戻りました":"")+"）");
   },600);
   return true;
 }
@@ -6424,6 +6711,8 @@ function electHost(){
       if(!b.home)b.home={x:b.x,y:b.y,tier:b.tier||1,floor:b.floor||0,building:b.building||null};
       if(b.building===undefined)b.building=b.home.building||null;
       b.path=null;b.navDest=null;b.navAt=0;
+      b.vault=null;b.vaultCooldownUntil=0;b.currentNav=null;
+      if(b.vaultBias==null)b.vaultBias=0.7+Math.random()*0.7;
     });
   }
 }
@@ -6706,12 +6995,13 @@ function makeBot(i,home,salt){
     x=home.x;y=home.y;
   }
   return{id:"bot"+i,home:home,x:x,y:y,
-    tx:0,ty:0,angle:randR(0,Math.PI*2),hp:home.tier>=3?500:100,maxHp:home.tier>=3?500:100,weapon:weapon,tier:home.tier,alive:true,
+    tx:0,ty:0,angle:randR(0,Math.PI*2),hp:home.tier>=3?300:100,maxHp:home.tier>=3?300:100,weapon:weapon,tier:home.tier,alive:true,
     floor:floor,building:home.building||null,
     name:home.tier>=3?"精鋭スカブ":"スカブ",
     state:"patrol",waypoint:null,targetId:null,lastKnown:null,seeSince:0,
     shootCd:randR(400,1200),burst:0,strafeDir:1,strafeUntil:0,respawnAt:0,stepTimer:0,
     path:null,navDest:null,navAt:0,searchKey:0,searchUntil:0,stuckAt:0,
+    vault:null,vaultCooldownUntil:0,currentNav:null,vaultBias:randR(0.7,1.4),
     vx:0,vy:0,curSpeed:0,slowUntil:0,slowMul:1,shootSlowUntil:0};
 }
 /* 精鋭スカブの持ち場からの行動範囲。銀行の固定精鋭は特に狭い。
@@ -6782,9 +7072,13 @@ function botPerceive(bot,now){
   });
   return null;
 }
-/* ---- ボットの経路（建物内・階段・出入口） ----
-   目的地 {x,y,floor} への道を、建物の出入口・内壁の開口・階段の
-   出入口を中継点にした小さなグラフで探す。階段は南側（1階の入口）から
+/* ---- ボットの経路（建物内・階段・出入口・窓） ----
+   目的地 {x,y,floor} への道を、建物の出入口・窓・内壁の開口・階段の
+   出入口を中継点にした小さなグラフで探す。窓は内側と外側の中継点を
+   「乗り越え」の辺でつなぎ、乗り越えの硬直（約1秒）と無防備さの分だけ
+   余分なコストを付ける。ドアから回るか窓を乗り越えるかは、その
+   コスト込みで短い方をボット自身が選ぶ（判断はボット任せ）。
+   階段は南側（1階の入口）から
    入って北側（2階の出口）へ抜ける／その逆で、階の切り替え自体は
    プレイヤーと同じく階段中央を越えた時点（updateBots）。
    屋外の直行は従来通り直線移動（壁ずり）で、経路が見つからない時は
@@ -6855,6 +7149,28 @@ function computeBotPath(bot,dest){
       else{cx=b.x+b.w-WALL_T/2;cy=b.y+d.at*b.h;nx=1;ny=0;}
       nodes.push({x:cx-nx*44,y:cy-ny*44,floor:0});
       nodes.push({x:cx+nx*44,y:cy+ny*44,floor:0});
+    });
+    /* 窓（1階のみ）: 内側と外側に中継点を置き、乗り越えの辺（pair）で
+       つなぐ。乗り越えコストは状態で変わる判断材料:
+       追跡中（combat）は窓を選びやすく、調査中は中くらい、巡回中は
+       ドアを選びやすい。精鋭は持ち場を離れにくい分だけ余分に高く、
+       銀行の固定精鋭はさらに高い。個体差（vaultBias）でも変わる。
+       着地・接近地点が塞がれている窓（障害物・鍵部屋）は使わない */
+    var vaultPenalty=(bot.state==="combat"?90:
+      (bot.state==="investigate"?150:260))*(bot.vaultBias||1);
+    if((bot.tier||1)>=3)vaultPenalty+=140;
+    if(bot.home&&bot.home.fixed)vaultPenalty+=220;
+    WINDOWS.forEach(function(win){
+      if(win.bld!==b.id)return;
+      var inP={x:win.cx-win.nx*44,y:win.cy-win.ny*44,floor:0};
+      var outP={x:win.cx+win.nx*44,y:win.cy+win.ny*44,floor:0};
+      if(inLockedRoom(inP.x,inP.y,0)||inLockedRoom(outP.x,outP.y,0))return;
+      if(circleHits(inP.x,inP.y,16,0)||circleHits(outP.x,outP.y,16,0))return;
+      inP.pair=outP;outP.pair=inP;
+      inP.pairKind="vault";outP.pairKind="vault";
+      inP.pairCost=outP.pairCost=88+vaultPenalty;
+      inP.winCx=outP.winCx=win.cx;inP.winCy=outP.winCy=win.cy;
+      nodes.push(inP);nodes.push(outP);
     });
     /* 1階の内壁の開口（両側にも中継点を置く。開口の中心だけだと
        斜めの区間が内壁の角をかすめて通れないことがある） */
@@ -6935,7 +7251,7 @@ function computeBotPath(bot,dest){
     for(var v=0;v<n;v++){
       if(done[v]||v===u)continue;
       var a=nodes[u],c=nodes[v],cost=null;
-      if(a.pair===c)cost=dist(a.x,a.y,c.x,c.y);
+      if(a.pair===c)cost=(a.pairCost!=null?a.pairCost:dist(a.x,a.y,c.x,c.y));
       else if(a.floor===c.floor){
         var dd=dist(a.x,a.y,c.x,c.y);
         if(dd<=1200){
@@ -6977,18 +7293,26 @@ function computeBotPath(bot,dest){
   var path=[];
   for(var cur=goal;cur>0;cur=prev[cur]){
     if(cur<0)return[];
-    path.unshift({x:nodes[cur].x,y:nodes[cur].y,floor:nodes[cur].floor});
+    var entry={x:nodes[cur].x,y:nodes[cur].y,floor:nodes[cur].floor};
+    var pv=prev[cur];
+    if(pv>=0&&nodes[pv].pair===nodes[cur]&&nodes[cur].pairKind==="vault"){
+      /* この中継点へは窓を乗り越えて入る（接近地点＝手前の中継点） */
+      entry.vault=true;
+      entry.appX=nodes[pv].x;entry.appY=nodes[pv].y;
+      entry.winCx=nodes[cur].winCx;entry.winCy=nodes[cur].winCy;
+    }
+    path.unshift(entry);
   }
   return path;
 }
 /* 目的地へ向かう時、今目指す点。建物の外同士の移動は直行で、
    建物内・階移動が絡む時だけ経路を使う（約2秒ごとに引き直す） */
 function botNavPoint(bot,dest,now){
-  if(Raid.range)return dest;
+  if(Raid.range){bot.currentNav=dest;return dest;}
   var df=dest.floor||0;
   var needPath=df!==(bot.floor||0)||!!inStair(bot.x,bot.y)||
     !!buildingAt(bot.x,bot.y)||!!buildingAt(dest.x,dest.y);
-  if(!needPath){bot.path=null;bot.navDest=null;return dest;}
+  if(!needPath){bot.path=null;bot.navDest=null;bot.currentNav=dest;return dest;}
   var nd=bot.navDest;
   if(!bot.path||!nd||nd.floor!==df||
      dist(nd.x,nd.y,dest.x,dest.y)>28||now-(bot.navAt||0)>2000){
@@ -6999,9 +7323,55 @@ function botNavPoint(bot,dest,now){
   while(bot.path&&bot.path.length){
     var p=bot.path[0];
     if(dist(bot.x,bot.y,p.x,p.y)<24){bot.path.shift();continue;}
+    bot.currentNav=p;
     return p;
   }
+  bot.currentNav=dest;
   return dest;
+}
+/* ボットの窓乗り越え。経路が窓の辺を選んだ時、接近地点まで来たら開始する。
+   プレイヤーと同じ約1秒の硬直（移動・射撃不可）で反対側へ出て、
+   着地直後は少しの間また乗り越えられない（窓の往復防止） */
+function startBotVault(bot,nav,now){
+  bot.vault={startAt:now,dur:1000,fromX:bot.x,fromY:bot.y,
+    appX:nav.appX,appY:nav.appY,landX:nav.x,landY:nav.y,
+    winCx:nav.winCx,winCy:nav.winCy};
+  bot.vx=0;bot.vy=0;bot.curSpeed=0;bot.stuckAt=0;
+  bot.angle=Math.atan2(nav.y-bot.y,nav.x-bot.x);
+  playVaultSound(nav.winCx!=null?nav.winCx:nav.x,
+                 nav.winCy!=null?nav.winCy:nav.y,0);
+}
+function updateBotVault(bot,dt,now){
+  var v=bot.vault;
+  if(!v)return false;
+  if(!bot.alive){bot.vault=null;return false;}
+  var ox=bot.x,oy=bot.y;
+  var p=(now-v.startAt)/v.dur;
+  if(p>=1){
+    bot.x=v.landX;bot.y=v.landY;bot.vx=0;bot.vy=0;bot.curSpeed=0;
+    bot.vault=null;
+    bot.vaultCooldownUntil=now+800;
+    bot.stuckAt=0;
+    /* 着地地点の中継点は到達済みとして経路から外す */
+    if(bot.path&&bot.path.length&&bot.path[0].vault&&
+       dist(bot.x,bot.y,bot.path[0].x,bot.path[0].y)<24)bot.path.shift();
+    return true;
+  }
+  function lerp(a,b,t){return a+(b-a)*t;}
+  function ease(t){return t*t*(3-2*t);}
+  if(p<0.3){
+    var t1=ease(p/0.3);
+    bot.x=lerp(v.fromX,v.appX,t1);bot.y=lerp(v.fromY,v.appY,t1);
+  }else if(p<0.75){
+    var t2=ease((p-0.3)/0.45);
+    bot.x=lerp(v.appX,v.landX,t2);bot.y=lerp(v.appY,v.landY,t2);
+  }else{
+    bot.x=v.landX;bot.y=v.landY;
+  }
+  bot.angle=Math.atan2(v.landY-v.appY,v.landX-v.appX);
+  bot.vx=0;bot.vy=0;
+  bot.curSpeed=dt>0?Math.hypot(bot.x-ox,bot.y-oy)/dt:0;
+  return true;
 }
 /* 追跡中に相手が階段へ入って見失ったら、反対側の階へ出たものとして
    階段を追う（見失った場所が階段の中・出入口のすぐ近くの時だけ） */
@@ -7099,6 +7469,9 @@ function updateBots(dt,now){
       }
       return;
     }
+    /* 窓の乗り越え中は硬直（知覚・射撃・移動は乗り越え処理が進める） */
+    if(bot.vault){updateBotVault(bot,dt,now);return;}
+    bot.currentNav=null;
     var seen=botPerceive(bot,now);
     var speed=0,moveA=null,desiredVx=null,desiredVy=null;
     if(bot.state==="combat"&&bot.lastKnown){
@@ -7109,12 +7482,23 @@ function updateBots(dt,now){
         /* 距離を保ちつつストレイフ */
         if(now>bot.strafeUntil){bot.strafeDir=Math.random()<0.5?-1:1;bot.strafeUntil=now+rand(700,1600);}
         var want=bot.weapon==="shotgun"?150:210; /* 新しい視野（通常約238）の中で距離を取る */
-        var radial=d>want+50?1:(d<want-70?-0.7:0);
-        moveA=bot.angle+bot.strafeDir*1.25;
-        var mx=Math.cos(bot.angle)*radial+Math.cos(moveA)*0.8;
-        var my=Math.sin(bot.angle)*radial+Math.sin(moveA)*0.8;
-        var L=Math.hypot(mx,my)||1;
-        desiredVx=mx/L*165;desiredVy=my/L*165;
+        /* 相手が窓の向こう側にいて距離を詰めたい時は、窓に張り付かず
+           経路で向かう（窓を乗り越えるかドアから回るかは経路のコストで
+           ボットが判断する）。射程内の距離ならその場で撃ち合う */
+        var winWall=(bot.floor||0)===0&&d>want+50?
+          segHitsWall(bot.x,bot.y,seen.x,seen.y,bot.floor||0,false):null;
+        if(winWall&&winWall.window){
+          var navW=botNavPoint(bot,{x:seen.x,y:seen.y,floor:seen.floor||0},now);
+          var navA=Math.atan2(navW.y-bot.y,navW.x-bot.x);
+          desiredVx=Math.cos(navA)*185;desiredVy=Math.sin(navA)*185;
+        }else{
+          var radial=d>want+50?1:(d<want-70?-0.7:0);
+          moveA=bot.angle+bot.strafeDir*1.25;
+          var mx=Math.cos(bot.angle)*radial+Math.cos(moveA)*0.8;
+          var my=Math.sin(bot.angle)*radial+Math.sin(moveA)*0.8;
+          var L=Math.hypot(mx,my)||1;
+          desiredVx=mx/L*165;desiredVy=my/L*165;
+        }
         /* 射撃: 反応遅延+バースト+ばらつき */
         bot.shootCd-=dt*1000;
         var reaction=bot.tier>=3?380:560;
@@ -7184,6 +7568,22 @@ function updateBots(dt,now){
       var navP=botNavPoint(bot,bot.waypoint,now);
       bot.angle=Math.atan2(navP.y-bot.y,navP.x-bot.x);
       moveA=bot.angle;speed=95;
+    }
+    /* 経路が窓の乗り越えを選んでいて接近地点まで来たら乗り越える。
+       接近地点から離れている間はまず接近地点へ向かう（窓に張り付かない） */
+    var navNow=bot.currentNav;
+    if(navNow&&navNow.vault&&(bot.floor||0)===0&&
+       !(bot.unstuckUntil&&now<bot.unstuckUntil)){
+      var appD=dist(bot.x,bot.y,navNow.appX,navNow.appY);
+      if(appD<40&&now>=(bot.vaultCooldownUntil||0)){
+        startBotVault(bot,navNow,now);
+        return;
+      }
+      if(appD>=40){
+        var appA=Math.atan2(navNow.appY-bot.y,navNow.appX-bot.x);
+        var appSp=speed>0?speed:165;
+        desiredVx=Math.cos(appA)*appSp;desiredVy=Math.sin(appA)*appSp;
+      }
     }
     if(desiredVx==null){
       if(moveA!=null&&speed>0){desiredVx=Math.cos(moveA)*speed;desiredVy=Math.sin(moveA)*speed;}
@@ -7307,7 +7707,7 @@ function damageBot(botId,dmg,fromId,fromName,weaponId){
   }
   spawnParticles(bot.x,bot.y,"#c0392b",5);
   if(bot.hp<=0){
-    bot.alive=false;bot.hp=0;bot.respawnAt=Date.now()+90000;
+    bot.alive=false;bot.hp=0;bot.vault=null;bot.respawnAt=Date.now()+90000;
     var corpse={id:"corpse-"+bot.id+"-"+Date.now(),x:Math.round(bot.x),y:Math.round(bot.y),
       name:bot.name,items:genBotLoot(bot),worn:true,floor:bot.floor||0,cycle:mapCycleAt(Date.now()),
       expire:Math.min(Date.now()+8*60*1000,nextMapResetAt(Date.now()))};
@@ -7387,6 +7787,16 @@ var Input={
   stickX:0,stickY:0,stickId:null,aimId:null,firing:false,
   keys:{},mouseX:0,mouseY:0,mouseDown:false,isPC:false
 };
+/* タブ切り替え・フォーカス喪失で入力を切る。裏でもレイドは進むが、
+   押しっぱなしのキーやスティックでキャラが勝手に走り続けたり
+   脱出エリアから出てしまったりしないようにする */
+function clearRaidInput(){
+  Input.keys={};Input.stickX=0;Input.stickY=0;Input.stickId=null;
+  Input.aimId=null;Input.firing=false;Input.mouseDown=false;
+  if(typeof Raid!=="undefined"){Raid.fireHeld=false;Raid.aimHold=false;}
+  var base=document.getElementById("stick-base");
+  if(base)base.classList.remove("active","dash");
+}
 function detectPC(){
   Input.isPC=window.matchMedia&&window.matchMedia("(pointer:fine)").matches&&!("ontouchstart" in window);
   document.body.classList.toggle("pc",Input.isPC);
@@ -7794,7 +8204,7 @@ function tryShoot(now,charge){
   if(Raid.range)Range.shots+=w.pellets;
   me.mag--; /* 予備弾はインベントリのマス分（リロードで消費） */
   if(!Raid.range&&me.weaponDur!=null){
-    /* 3マガジン分撃つと耐久0になる減り方（weaponDurPerShot参照） */
+    /* 1発ごとに耐久が1減る（weaponDurPerShot参照） */
     me.weaponDur=Math.max(0,me.weaponDur-weaponDurPerShot(me.weapon));
     if(me.weaponDur<=0.0001){me.weaponDur=0;
       centerMsg("🔫 "+w.name+"の耐久がなくなった！",2200);}
@@ -7807,7 +8217,7 @@ function tryShoot(now,charge){
     1+(1-me.weaponDur/gearMaxDur(me.weapon))*1.5:1;
   var moveMul=moveSpreadMul(me.curSpeed||0); /* 止まっていないとブレが大きい */
   /* 長押しの溜めでブレが小さくなる（スナイパーは最大で直線、
-     ショットガンは扇が約40度→約25度まで）。ペレットの散りにも掛かる */
+     ショットガンは扇が約40度→約15度まで）。ペレットの散りにも掛かる */
   var aimFactor=me.weapon==="sniper"?sniperSpreadFactor(charge):
     (me.weapon==="shotgun"?shotgunSpreadFactor(charge):1);
   for(var i=0;i<w.pellets;i++){
@@ -7862,7 +8272,7 @@ function startReload(){
   playReload(true,me.x,me.y,me.floor||0,me.weapon);
   sendEv({t:"reload",w:me.weapon,x:Math.round(me.x),y:Math.round(me.y),f:me.floor||0});
   var reloadWid=me.weapon;
-  setTimeout(function(){
+  Raid.reloadDone=function(){
     /* 途中で武器交換・廃棄・脱出・死亡していたら装填しない
        （別の銃へ弾が移って増えるのを防ぐ） */
     if(!Raid.active||Raid.ended||Raid.me!==me||!me.alive||
@@ -7879,6 +8289,9 @@ function startReload(){
       }
     }
     updateHud();
+  };
+  setTimeout(function(){
+    if(Raid.reloadDone){var rf=Raid.reloadDone;Raid.reloadDone=null;rf();}
   },w.reload);
   updateHud();
 }
@@ -7917,7 +8330,7 @@ function useHealKind(kind){
     (Input.isPC?"　Xキーでキャンセル":""),useMs);
   playHeal();
   if(Raid.healTimer)clearTimeout(Raid.healTimer);
-  Raid.healTimer=setTimeout(function(){
+  Raid.healDone=function(){
     Raid.healTimer=null;Raid.healKind=null;
     $("btn-heal-cancel").style.display="none";
     if(!Raid.active||!me.alive)return;
@@ -7926,6 +8339,9 @@ function useHealKind(kind){
     if(!Raid.range)missionEvent("heal",1); /* 完了した時だけ数える */
     updateHud();
     if(Raid.invOpen)renderInv();
+  };
+  Raid.healTimer=setTimeout(function(){
+    if(Raid.healDone){var hf=Raid.healDone;Raid.healDone=null;hf();}
   },useMs);
   updateHud();
   if(Raid.invOpen)renderInv();
@@ -7938,6 +8354,7 @@ function cancelHeal(){
   if(!Raid.active||!me||!me.alive||Raid.ended)return;
   if(performance.now()>=Raid.healUntil)return; /* 回復中でなければ何もしない */
   var kind=Raid.healKind;
+  Raid.healDone=null;
   if(Raid.healTimer){clearTimeout(Raid.healTimer);Raid.healTimer=null;}
   Raid.healUntil=0;Raid.healKind=null;
   $("btn-heal-cancel").style.display="none";
@@ -8249,7 +8666,7 @@ function setupLootTarget(t){
   t.placed.concat(t.overflow).forEach(function(p){
     if(isGear(p.id)){
       var i=durIdx[p.id]||0;durIdx[p.id]=i+1;
-      if(t.gearDur[p.id]&&t.gearDur[p.id][i]!=null)p.dur=t.gearDur[p.id][i];
+      if(t.gearDur[p.id]&&t.gearDur[p.id][i]!=null)p.dur=gearDurClamp(p.id,t.gearDur[p.id][i]);
     }
     if(WEAPONS[p.id]){
       /* 拾った銃は装弾0（ボット／コンテナの弾は予備弾として別に出る）。
@@ -8313,6 +8730,7 @@ function cancelLoot(){
   if(Raid.me)Raid.me.looting=false;
   $("ov-loot").classList.remove("on");
   $("loot-progress").style.display="none";
+  clearDragGhosts(); /* ドラッグ中に閉じても表示を残さない */
 }
 /* 漁りダイアログ（左右2列）がスクロールなしで1画面に収まるグリッド幅 */
 function lootBoardMaxW(cols,rows,overflowCount){
@@ -8479,7 +8897,7 @@ function takeLootTile(tile,qty){
       return p.id===id&&!oldBagKeys[p.key];
     })[0];
     if(newTile){
-      if(isGear(id))newTile.dur=tile.dur!=null?tile.dur:gearMaxDur(id);
+      if(isGear(id))newTile.dur=gearDurClamp(id,tile.dur);
       if(WEAPONS[id])newTile.mag=weaponMag(id,tile.mag);
     }
   }
@@ -8529,6 +8947,7 @@ function closeInv(){
   closeMap();
   var el=$("ov-inv");
   if(el)el.classList.remove("on");
+  clearDragGhosts(); /* ドラッグ中に閉じても表示を残さない */
 }
 /* マップは持ち物から開く。現在位置と向き、建物・脱出地点・窓だけを表示し、
    敵（ボット／他プレイヤー）の位置は表示しない。開いている間も無防備。 */
@@ -8690,7 +9109,7 @@ function renderInv(){
     eqSlotHTML("装備・武器"+(me.weapon&&me.melee?"（銃:"+itemShort(me.weapon)+"）":""),
       (me.melee||!me.weapon)?"🔪 ナイフ":gridSpec(me.weapon).icon+" "+itemShort(me.weapon),
       me.weapon?
-        ("弾"+me.mag+"/"+WEAPONS[me.weapon].mag+"・予備"+
+        ("弾"+me.mag+"/"+WEAPONS[me.weapon].mag+(me.weaponInsured?"・🛡️保険":"")+"・予備"+
           (Raid.range?"∞":reserveAmmo())+
           (me.weaponDur!=null?"・"+durText(me.weapon,me.weaponDur)+
             (me.weaponDur<=0?"（破損）":""):"")):
@@ -8735,10 +9154,12 @@ function renderInv(){
       "被ダメ-"+Math.round(HELMETS[eqId2].red*100)+
         "%・出血-"+Math.round(HELMETS[eqId2].bleed*100)+"%";
     detail=esc(gridSpec(eqId2).icon+" "+itemName(eqId2)+"（装備中・"+eqSub+
+      (invEqSel==="weapon"&&me.weaponInsured?"・🛡️保険加入中":"")+
       (isGear(eqId2)?"・"+durText(eqId2,
         invEqSel==="weapon"?me.weaponDur:me[invEqSel+"Dur"]):"")+"）")+
       (canDrop?"<br>"+dropBtnHTML("eq:"+invEqSel):"");
   }else if(selTile){
+    if(selTile.ins)detail+='<span class="hint">🛡️保険加入中（捨てると保険が外れます）</span><br>';
     detail+='<button class="btn small" data-inv-rotate="1">回転</button> ';
     if(equipSlotForItem(selTile.id))
       detail+='<button class="btn small" data-inv-equip="1">装備する（交換）</button> ';
@@ -8880,6 +9301,7 @@ function equipFromBag(){
     var countsW={};for(var kw in me.backpack)countsW[kw]=me.backpack[kw];
     countsW[id]--;if(countsW[id]<=0)delete countsW[id];
     var oldW=me.weapon,oldWDur=me.weaponDur,oldWMag=weaponMag(oldW,me.mag);
+    var oldWIns=!!me.weaponInsured;
     if(oldW)countsW[oldW]=(countsW[oldW]||0)+1;
     var dW=bagDims();
     var layoutW=layoutAll(rec).filter(function(p){return p.key!==tile.key;});
@@ -8900,15 +9322,18 @@ function equipFromBag(){
       if(backW){
         if(isGear(oldW))backW.dur=oldWDur;
         backW.mag=oldWMag;
+        if(oldWIns)backW.ins=1;
       }
     }
     me.weapon=id;me.melee=false;
     if(id!=="sniper")Raid.scope=false;
-    Raid.reloadUntil=0; /* 交換したらリロードは中断（弾が増えないように） */
-    me.weaponDur=isGear(id)?(tile.dur!=null?tile.dur:gearMaxDur(id)):null;
+    Raid.reloadUntil=0;Raid.reloadDone=null; /* 交換したらリロードは中断（弾が増えないように） */
+    me.weaponDur=isGear(id)?gearDurClamp(id,tile.dur):null;
+    me.weaponInsured=!!tile.ins;
     me.mag=weaponMag(id,tile.mag);
     bagRec();
     toast(itemName(id)+"を装備（"+magText(id,me.mag)+
+      (me.weaponInsured?"・🛡️保険加入中":"")+
       (me.weaponDur!=null?"・耐久"+Math.ceil(me.weaponDur)+"/"+gearMaxDur(id):"")+"）");
   }else return;
   invSelKey=null;invEqSel=null;
@@ -8981,7 +9406,7 @@ function dropFromInv(key,force,qty){
   }
   if(force)invDropArm=""; /* フリックは意図的な操作なので確認なし */
   else if(!armDrop(key))return;
-  var items={},gearDur={},gearMag={},label="";
+  var items={},gearDur={},gearMag={},label="",droppedInsured=false;
   if(key.indexOf("tile:")===0){
     var tileKey=key.slice(5);
     var rec=bagRec();
@@ -8989,6 +9414,7 @@ function dropFromInv(key,force,qty){
       return p.key===tileKey;
     })[0];
     if(!tile)return;
+    if(tile.ins)droppedInsured=true;
     var dropN=clamp(qty==null?tile.n:qty,1,tile.n);
     items[tile.id]=dropN;
     if(isGear(tile.id))
@@ -9005,8 +9431,9 @@ function dropFromInv(key,force,qty){
     if(isGear(me.weapon))gearDur[me.weapon]=[me.weaponDur];
     gearMag[me.weapon]=[weaponMag(me.weapon,me.mag)]; /* 装弾数は銃に付いたまま */
     label=WEAPONS[me.weapon].name;
-    me.weapon=null;me.weaponDur=null;me.mag=0;me.melee=true;Raid.scope=false;
-    Raid.reloadUntil=0; /* 捨てたらリロードは中断 */
+    if(me.weaponInsured)droppedInsured=true;
+    me.weapon=null;me.weaponDur=null;me.weaponInsured=false;me.mag=0;me.melee=true;Raid.scope=false;
+    Raid.reloadUntil=0;Raid.reloadDone=null; /* 捨てたらリロードは中断 */
   }else if(key==="eq:armor"||key==="eq:helmet"){
     var slot=key==="eq:armor"?"armor":"helmet";
     if(!me[slot])return;
@@ -9020,6 +9447,7 @@ function dropFromInv(key,force,qty){
     items[me.bag]=1;
     var recB=bagRec();
     recB.placed.concat(recB.overflow).forEach(function(p){
+      if(p.ins)droppedInsured=true;
       if(isGear(p.id))
         (gearDur[p.id]=gearDur[p.id]||[]).push(
           p.dur!=null?p.dur:gearMaxDur(p.id));
@@ -9032,7 +9460,9 @@ function dropFromInv(key,force,qty){
   }else return;
   makeDropPile(items,gearDur,gearMag);
   playPickup();
-  toast(label+"を捨てました（地面の落とし物から拾い直せます）");
+  toast(label+"を捨てました（地面の落とし物から拾い直せます"+
+    (droppedInsured?"。🛡️保険は外れました":"")+"）");
+  writeRaidSnapshot(false); /* 捨てた保険銃がタブ閉じで戻らないよう記録更新 */
   if(Raid.lootTarget){
     /* 落とし物を漁っている最中なら、捨てた物もその場で一括表示に入れる */
     if(Raid.lootTarget.obj&&Raid.lootTarget.obj.drop)
@@ -9064,12 +9494,85 @@ document.addEventListener("click",function(e){
 "use strict";
 /* ================= レイド更新 ================= */
 var lastFrameAt=0,reachCheckAt=0;
+/* タブを切り替えてもレイドは動き続ける。
+   表のタブでは requestAnimationFrame、裏のタブでは Worker／タイマーの
+   ティック（startBackgroundTicker）で同じ raidTick を刻む。裏では
+   ブラウザのタイマー間引きで刻みが粗くなることがあるので、経過時間を
+   最大0.05秒刻みに分けてシミュレーションし、実時間通りに進める。
+   端末が完全に止まっていた場合（スマホでアプリを切り替えた等）は
+   復帰時に最大20秒分まで追いつき、脱出・マップリセット・回復などの
+   時刻で決まる結果は実時刻で判定する（脱出エリアにいたまま切り替え
+   たら、5秒経った時点で脱出が成立する）。描画は表の時だけ行う */
 function raidLoop(now){
   requestAnimationFrame(raidLoop);
-  var dt=Math.min(0.05,(now-lastFrameAt)/1000||0.016);
+  raidTick(now);
+}
+function raidTick(now){
+  if(!lastFrameAt){lastFrameAt=now;return;}
+  var elapsed=(now-lastFrameAt)/1000;
+  if(elapsed<=0)return;
   lastFrameAt=now;
+  if(!Raid.active||!Raid.me)return;
+  var sim=Math.min(elapsed,20);
+  var steps=Math.max(1,Math.ceil(sim/0.05));
+  var dt=sim/steps;
+  for(var i=0;i<steps;i++){
+    raidStep(now-(sim-(i+1)*dt)*1000,dt,i===steps-1);
+    if(!Raid.active||!Raid.me)break;
+  }
+}
+var bgTickerStarted=false,bgPresenceAt=0,bgLockAt=0;
+function backgroundTick(){
+  if(!document.hidden)return;
+  raidTick(performance.now());
+  /* 在席・セッションロックの更新も裏で止まらないようにする
+     （止まるとオンライン人数から消えたり、同時ログイン判定の
+     ロックが切れて別タブに入られてしまう） */
+  var nowMs=Date.now();
+  if(nowMs-bgLockAt>=5000){
+    bgLockAt=nowMs;
+    if(typeof publishSessionLock==="function")publishSessionLock(false);
+  }
+  if(nowMs-bgPresenceAt>=15000){
+    bgPresenceAt=nowMs;
+    if(typeof publishPresence==="function")publishPresence();
+  }
+}
+function startBackgroundTicker(){
+  if(bgTickerStarted)return;
+  bgTickerStarted=true;
+  /* 裏タブ用ティック。setIntervalは裏で間引かれる（約1秒）ことがあるが、
+     raidTickが経過時間を刻み直すので進行速度は実時間通りになる。
+     Workerのタイマーは間引かれにくいので、使える環境では併用する */
+  setInterval(backgroundTick,100);
+  try{
+    var worker=new Worker(URL.createObjectURL(new Blob(
+      ["setInterval(function(){postMessage(0);},100);"],
+      {type:"text/javascript"})));
+    worker.onmessage=backgroundTick;
+  }catch(e){/* Workerが使えない環境ではsetIntervalだけで刻む */}
+}
+function raidStep(now,dt,isLast){
   if(!Raid.active||!Raid.me){return;}
   var me=Raid.me;
+  /* 時刻で完了する処理は、裏タブでsetTimeoutが間引かれても
+     ここで実時刻通りに完了させる（回復・リロード・死亡確定） */
+  if(Raid.healDone&&Raid.healKind&&now>=Raid.healUntil){
+    var healDone=Raid.healDone;Raid.healDone=null;
+    if(Raid.healTimer){clearTimeout(Raid.healTimer);Raid.healTimer=null;}
+    healDone();
+    if(!Raid.active||!Raid.me)return;
+  }
+  if(Raid.reloadDone&&Raid.reloadUntil>0&&now>=Raid.reloadUntil){
+    var reloadDone=Raid.reloadDone;Raid.reloadDone=null;
+    reloadDone();
+    if(!Raid.active||!Raid.me)return;
+  }
+  if(Raid.deadEndAt&&now>=Raid.deadEndAt&&!me.alive&&!Raid.ended){
+    var deadKiller=Raid.deadKillerName;Raid.deadEndAt=0;
+    endRaid("dead",deadKiller);
+    return;
+  }
   if(Raid.aimHold&&(!me.alive||(me.weapon!=="sniper"&&me.weapon!=="shotgun")||Raid.invOpen||isVaulting()))cancelAimHold();
   electHost();
   if(me.alive&&now-(Raid.lastSnapAt||0)>1000){
@@ -9311,7 +9814,12 @@ function raidLoop(now){
   if(now>reachCheckAt){
     reachCheckAt=now+900;
     var bld=Raid.range?null:buildingAt(me.x,me.y);
-    if(bld&&me.alive)missionEvent("reach",1,{zone:bld.id});
+    if(bld&&me.alive){
+      missionEvent("reach",1,{zone:bld.id});
+      /* 鍵部屋（金庫室など）の中も到達ミッションの対象。階が合う時だけ */
+      var lroom=inLockedRoom(me.x,me.y,me.floor||0);
+      if(lroom)missionEvent("reach",1,{zone:lroom.id});
+    }
     /* 死体期限切れ掃除 */
     for(var cid in Raid.corpses){
       if(Raid.corpses[cid].expire&&Raid.corpses[cid].expire<nowMs)delete Raid.corpses[cid];
@@ -9329,12 +9837,19 @@ function raidLoop(now){
     }
   }
   if(inExtract){
-    Raid.extractProgress+=dt;
+    /* 脱出は実時刻で数える。タブを切り替えて刻みが止まっても、
+       エリアに入ってから5秒経った時点で脱出が成立する
+       （リセット時刻より前に5秒へ達していた場合） */
+    if(!Raid.extractSinceAt)
+      Raid.extractSinceAt=nowMs-Raid.extractProgress*1000;
+    Raid.extractProgress=(nowMs-Raid.extractSinceAt)/1000;
     $("extract-bar").style.display="block";
     $("extract-bar").querySelector("i").style.width=clamp(Raid.extractProgress/5*100,0,100)+"%";
-    if(Raid.extractProgress>=5&&nowMs<Raid.deadline){endRaid("extract");}
+    if(Raid.extractProgress>=5&&Raid.extractSinceAt+5000<Raid.deadline){
+      endRaid("extract");
+    }
   }else{
-    Raid.extractProgress=0;
+    Raid.extractProgress=0;Raid.extractSinceAt=0;
     $("extract-bar").style.display="none";
   }
   /* --- マップリセット --- */
@@ -9345,12 +9860,16 @@ function raidLoop(now){
     if(remain<=60*1000&&!Raid.warned.m1){Raid.warned.m1=true;centerMsg("⚠ マップリセットまで残り1分！脱出を急げ",3600);}
     if(remain<=30*1000&&!Raid.warned.m30){Raid.warned.m30=true;centerMsg("⚠ マップリセットまで残り30秒！",3000);}
   }
-  publishState(false);
-  updateHud(remain);
-  if(Raid.mapOpen&&now-Raid.lastMapDrawAt>250){
-    Raid.lastMapDrawAt=now;drawMap();
+  if(isLast){
+    publishState(false); /* 裏タブでもホストのボット状態を送り続ける */
+    if(!document.hidden){
+      updateHud(remain);
+      if(Raid.mapOpen&&now-Raid.lastMapDrawAt>250){
+        Raid.lastMapDrawAt=now;drawMap();
+      }
+      render(now);
+    }
   }
-  render(now);
 }
 function updateHud(remain){
   var me=Raid.me;
@@ -9398,6 +9917,7 @@ function updateHud(remain){
       WEAPONS[me.weapon].name+" "+me.mag+"発":"銃なし";
   }else{
     $("hud-wname").textContent=WEAPONS[me.weapon].name+
+      (me.weaponInsured?" 🛡️":"")+
       (me.weaponDur!=null?" 耐久"+Math.ceil(me.weaponDur)+"/"+gearMaxDur(me.weapon):"")+
       (performance.now()<Raid.reloadUntil?"（リロード中…）":"");
     $("hud-mag").textContent=me.mag;
@@ -9882,8 +10402,13 @@ function render(now){
     }
     var mark=(b.floor||0)!==(me.floor||0)?" ▼1階":"";
     /* 精鋭スカブは紫の服（通常スカブの茶色と見分けられるように） */
-    if(b.tier>=3)drawCharacter(b.x,b.y,b.angle,"#8b46c7","#5e2d8a",b.hp,"精鋭スカブ"+mark,null,b.maxHp||500);
+    if(b.tier>=3)drawCharacter(b.x,b.y,b.angle,"#8b46c7","#5e2d8a",b.hp,"精鋭スカブ"+mark,null,b.maxHp||300);
     else drawCharacter(b.x,b.y,b.angle,"#7a4a35","#5d3826",b.hp,"スカブ"+mark,null,b.maxHp||100);
+    if(b.vault){
+      ctx.font="bold 13px sans-serif";ctx.textAlign="center";
+      ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(b.x-38,b.y-58,76,18);
+      ctx.fillStyle="#cfe8f2";ctx.fillText("🪟乗り越え中",b.x,b.y-44);
+    }
   });
   /* 他プレイヤー */
   for(var pid in Raid.players){
@@ -9930,45 +10455,53 @@ function render(now){
   darkCtx.fillStyle="#040604";
   darkCtx.fillRect(0,0,viewW,viewH);
   var sx=(me.x-camX)*curScale,sy=(me.y-camY)*curScale;
-  function eraseVisiblePath(){
-    darkCtx.globalCompositeOperation="destination-out";
-    darkCtx.fillStyle="#000";
-    darkCtx.fill();
-    darkCtx.globalCompositeOperation="source-over";
-    darkCtx.strokeStyle="#040604";
-    darkCtx.lineWidth=3;
-    darkCtx.stroke();
-  }
+  /* 見える範囲のパスを全部集めてから、境界のなぞり→中の消去の順で描く。
+     消去→なぞりの順だと、全周視野の扇形の継ぎ目（中心から真後ろへの
+     半径の辺）が黒い線として残る（β26.12.53で修正）。先になぞれば
+     継ぎ目や、近距離円・地上視野を横切る部分は消去で消え、境界の
+     外側半分だけがアンチエイリアスのにじみ防止として残る */
+  var visPaths=[];
   /* 近距離円（全周レイキャストで壁に遮られる） */
   var nearPts=circlePoints(me.x,me.y,NEAR_R,me.floor);
-  darkCtx.beginPath();
-  nearPts.forEach(function(pt,i){
-    var px=sx+(pt[0]-me.x)*curScale,py=sy+(pt[1]-me.y)*curScale;
-    if(i===0)darkCtx.moveTo(px,py);else darkCtx.lineTo(px,py);
+  visPaths.push(function(){
+    darkCtx.beginPath();
+    nearPts.forEach(function(pt,i){
+      var px=sx+(pt[0]-me.x)*curScale,py=sy+(pt[1]-me.y)*curScale;
+      if(i===0)darkCtx.moveTo(px,py);else darkCtx.lineTo(px,py);
+    });
+    darkCtx.closePath();
   });
-  darkCtx.closePath();
-  eraseVisiblePath();
   /* 視野ポリゴン（通常は全周＝円形、スコープ時は細く長い扇型） */
   var fanPts=fanPoints(me.x,me.y,me.angle,curFov,curRange,me.floor);
-  darkCtx.beginPath();
-  darkCtx.moveTo(sx,sy);
-  fanPts.forEach(function(pt){
-    darkCtx.lineTo(sx+(pt[0]-me.x)*curScale,sy+(pt[1]-me.y)*curScale);
+  visPaths.push(function(){
+    darkCtx.beginPath();
+    darkCtx.moveTo(sx,sy);
+    fanPts.forEach(function(pt){
+      darkCtx.lineTo(sx+(pt[0]-me.x)*curScale,sy+(pt[1]-me.y)*curScale);
+    });
+    darkCtx.closePath();
   });
-  darkCtx.closePath();
-  eraseVisiblePath();
   /* 2階からは視野内の地上も見える（自分の建物の外壁は見下ろして素通し。
      他建物の内部や真下の1階は見えない） */
   if((me.floor||0)===1){
     var gPts=fanPoints(me.x,me.y,me.angle,curFov,curRange,0,"ground",480);
-    darkCtx.beginPath();
-    darkCtx.moveTo(sx,sy);
-    gPts.forEach(function(pt){
-      darkCtx.lineTo(sx+(pt[0]-me.x)*curScale,sy+(pt[1]-me.y)*curScale);
+    visPaths.push(function(){
+      darkCtx.beginPath();
+      darkCtx.moveTo(sx,sy);
+      gPts.forEach(function(pt){
+        darkCtx.lineTo(sx+(pt[0]-me.x)*curScale,sy+(pt[1]-me.y)*curScale);
+      });
+      darkCtx.closePath();
     });
-    darkCtx.closePath();
-    eraseVisiblePath();
   }
+  darkCtx.globalCompositeOperation="source-over";
+  darkCtx.strokeStyle="#040604";
+  darkCtx.lineWidth=3;
+  visPaths.forEach(function(build){build();darkCtx.stroke();});
+  darkCtx.globalCompositeOperation="destination-out";
+  darkCtx.fillStyle="#000";
+  visPaths.forEach(function(build){build();darkCtx.fill();});
+  darkCtx.globalCompositeOperation="source-over";
   ctx.drawImage(darkCanvas,0,0,viewW,viewH);
   /* 被弾フラッシュ */
   if(now-Raid.hitFlash<220){
@@ -10039,7 +10572,7 @@ function render(now){
       ctx.stroke();
       if(aimP>=1){
         ctx.fillStyle="#c9f0a8";ctx.font="bold 11px sans-serif";ctx.textAlign="center";
-        ctx.fillText(me.weapon==="sniper"?"MAX 直線":"MAX 約25°",ax,ay-24);
+        ctx.fillText(me.weapon==="sniper"?"MAX 直線":"MAX 約15°",ax,ay-24);
       }
     }
   }
@@ -10552,6 +11085,7 @@ function init(){
     setTimeout(onViewportChange,320);
   });
   requestAnimationFrame(raidLoop);
+  startBackgroundTicker(); /* 裏タブでもレイドを刻む */
   $("btn-login").addEventListener("click",doLogin);
   $("btn-register").addEventListener("click",doRegister);
   $("in-pass").addEventListener("keydown",function(e){if(e.key==="Enter")doLogin();});
@@ -10685,8 +11219,13 @@ function init(){
   },30000);
   /* 離脱時に保存 */
   document.addEventListener("visibilitychange",function(){
-    if(document.hidden&&Account)saveAccount();
+    if(document.hidden){
+      clearRaidInput(); /* 押しっぱなしで走り続けない */
+      raidTick(performance.now());
+      if(Account)saveAccount();
+    }
     if(!document.hidden){
+      raidTick(performance.now()); /* 止まっていた分を追いつく */
       /* 裏に回っている間にロックが切れて別端末が入っていたら、
          publishSessionLock側の再確認でこちらが降りる */
       publishPresence();
@@ -10694,6 +11233,7 @@ function init(){
     }
   });
   /* レイド中にタブを閉じる／リロードしたら死亡判定（死体が残る） */
+  window.addEventListener("blur",function(){clearRaidInput();});
   window.addEventListener("pagehide",function(){
     onTabCloseInRaid();
     /* 在席はすぐ消す（オンライン人数に残らないように）。
