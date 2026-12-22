@@ -760,11 +760,16 @@ function isPhoneLayout(){
         <li>ワイプ：月曜9:00</li>
       </ul>
     </div>
+    <div class="patch-note"><b>β26.12.63</b>
+      <ul>
+        <li>アカウントを削除した後、同じ名前で新規登録できるようにした（削除済みの名前でも登録済みと表示されて止まらない）</li>
+        <li>削除したアカウントがランキングや一覧に残らず、古い記録より新しく作ったアカウントが優先される</li>
+        <li>来週（12/28のワイプ）からミッションが毎週少しずつ入れ替わる。対人ミッションも出るようになる</li>
+        <li>情報網I・IIは毎週固定で、今週のミッションは今まで通り</li>
+      </ul>
+    </div>
     <div class="patch-note"><b>β26.12.62</b>
       <ul>
-        <li>PCでも管理者画面を開けるようにした（マウス操作に対応）</li>
-        <li>スマホでも管理者画面を開けるように直した</li>
-        <li>管理者コードはEnterキーでも送信できるようにした</li>
         <li>スマホ版の画面が少し見切れる問題を直し、画面内に収まるようにした</li>
       </ul>
     </div>
@@ -1365,12 +1370,12 @@ function isPhoneLayout(){
 <script>
 "use strict";
 /* ================================================================
-   2Dタルコフ β26.12.62
+   2Dタルコフ β26.12.63
    俯瞰レイドFPS。単一index.html + 公開MQTTブローカーでオンライン。
    アカウントは名前+パスワードで暗号化し retained メッセージに保存
    （アルゴURL版と同方式）。ワイプは毎週月曜9:00 JST。
    ================================================================ */
-var VERSION="β26.12.62";
+var VERSION="β26.12.63";
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy);}
@@ -2536,10 +2541,14 @@ function tileDetailText(p){
 /* ================= ミッション（22個・段階解放） ================= */
 /* 毎週固定: fixed:true の情報網I・II（情報センター強化。次帯の解放と同時進行数を担う）は
    週替わりでミッションを差し替える時も毎週同じ内容・同じ位置（8番目・15番目）・同じidで残す。
-   type: killBot/lootBox/lootCorpse/extract/reach/deliver/grenadeKill/weaponKill/extractValue/heal/craft/sellValue/raidGear
+   type: killBot/killPlayer/lootBox/lootCorpse/extract/reach/deliver/grenadeKill/weaponKill/extractValue/heal/craft/sellValue/raidGear
    reach の zone は建物idに加えて鍵部屋id（vault=銀行2階の金庫室）も使える。
-   raidGear はレイド開始時の装備判定（startRaid参照）。 */
-var MISSIONS=[
+   raidGear はレイド開始時の装備判定（startRaid参照）。
+   MISSIONS_BASE は今週（2026-12-21の週）までの内容。来週
+   （2026-12-28 9:00 JSTのワイプ）からは MISSION_VARIANTS の
+   差し替え候補が週ごとに少しずつ入れ替わる（missionsForWeek参照）。
+   対人ミッション（killPlayer）も来週から候補に入る。 */
+var MISSIONS_BASE=[
  {id:"m01",t:"初レイド",d:"レイドから1回脱出する",type:"extract",target:1,reward:6000},
  {id:"m02",t:"漁りの基本",d:"コンテナを5個漁る",type:"lootBox",target:5,reward:6000},
  {id:"m03",t:"スカブ狩りI",d:"ボットを5体倒す",type:"killBot",target:5,reward:8000},
@@ -2563,6 +2572,81 @@ var MISSIONS=[
  {id:"m25",t:"重課金おじさん",d:"レベル4装備2種（特級アーマー・特級ヘルメット）とリュック、スナイパーライフルを装備してレイドに行く",type:"raidGear",target:1,reward:50000},
  {id:"m26",t:"金庫室侵入",d:"銀行2階の金庫室に入る",type:"reach",zone:"vault",target:1,reward:30000}
 ];
+/* 週替わりの差し替え候補（β26.12.63）。idごとに候補2つと offset を持つ。
+   各枠は「通常→候補A→候補B」を3週ずつ持ち回り、offset をずらすことで
+   毎週4〜6枠だけが入れ替わる（全員同じ週は同じ内容）。
+   情報網I・II（fixed）と初レイド・発電機・作業台・重課金・金庫室は
+   候補を持たず毎週同じ。対人ミッションは m18 の候補A（来週から）と
+   m15 の候補B に入る。 */
+var MISSION_VARIANTS={
+ m02:{offset:3,variants:[
+  {t:"漁りの達人I",d:"コンテナを8個漁る",type:"lootBox",target:8,reward:7000},
+  {t:"死体漁り",d:"死体を3体漁る",type:"lootCorpse",target:3,reward:7000}]},
+ m03:{offset:1,variants:[
+  {t:"スカブ狩りII",d:"ボットを8体倒す",type:"killBot",target:8,reward:10000},
+  {t:"ピストルの腕",d:"ピストルで3体倒す",type:"weaponKill",weapon:"pistol",target:3,reward:9000}]},
+ m04:{offset:2,variants:[
+  {t:"木材回収",d:"木材を8個納品する",type:"deliver",item:"wood",target:8,reward:6000},
+  {t:"布回収",d:"布を6個納品する",type:"deliver",item:"cloth",target:6,reward:6000}]},
+ m05:{offset:4,variants:[
+  {t:"工場調査",d:"工場に入る",type:"reach",zone:"factory",target:1,reward:9000},
+  {t:"商店調査",d:"商店に入る",type:"reach",zone:"shop",target:1,reward:9000}]},
+ m06:{offset:0,variants:[
+  {t:"生還者II",d:"レイドから5回脱出する",type:"extract",target:5,reward:14000},
+  {t:"応急処置",d:"レイド中に回復アイテムを3回使う",type:"heal",target:3,reward:8000}]},
+ m09:{offset:5,variants:[
+  {t:"風呂設置",d:"シャワーをLv2（風呂）にする（ハイドアウト）",type:"upgrade",fac:"bath",target:2,reward:14000},
+  {t:"分解台強化",d:"分解台をLv2にする（ハイドアウト）",type:"upgrade",fac:"dismantle",target:2,reward:14000}]},
+ m10:{offset:1,variants:[
+  {t:"事務所調査",d:"事務所に入る",type:"reach",zone:"office",target:1,reward:12000},
+  {t:"商店調査II",d:"商店に入る",type:"reach",zone:"shop",target:1,reward:12000}]},
+ m11:{offset:2,variants:[
+  {t:"火薬回収",d:"火薬を3個納品する",type:"deliver",item:"powder",target:3,reward:12000},
+  {t:"医薬品回収",d:"高級医薬品を2個納品する",type:"deliver",item:"meds_rare",target:2,reward:12000}]},
+ m12:{offset:3,variants:[
+  {t:"職人II",d:"クラフトを6回行う",type:"craft",target:6,reward:14000},
+  {t:"商人の卵",d:"累計5万₽分を売却する",type:"sellValue",target:50000,reward:12000}]},
+ m15:{offset:0,variants:[
+  {t:"大物持ち帰りII",d:"売却額4万₽以上の戦利品を持って脱出する",type:"extractValue",target:40000,reward:20000},
+  {t:"対人戦I",d:"プレイヤーを1人倒す",type:"killPlayer",target:1,reward:20000}]},
+ m17:{offset:1,variants:[
+  {t:"保管庫侵入",d:"南倉庫の保管庫に入る",type:"reach",zone:"storage",target:1,reward:20000},
+  {t:"工場制圧",d:"工場に入る",type:"reach",zone:"factory",target:1,reward:18000}]},
+ m18:{offset:4,variants:[
+  {t:"対人戦II",d:"プレイヤーを2人倒す",type:"killPlayer",target:2,reward:30000},
+  {t:"爆発物取扱II",d:"グレネードで5体倒す",type:"grenadeKill",target:5,reward:24000}]},
+ m19:{offset:2,variants:[
+  {t:"商人II",d:"累計15万₽分を売却する",type:"sellValue",target:150000,reward:22000},
+  {t:"職人III",d:"クラフトを10回行う",type:"craft",target:10,reward:20000}]},
+ m24:{offset:7,variants:[
+  {t:"伝説のレイダーII",d:"売却額8万₽以上の戦利品を持って脱出する",type:"extractValue",target:80000,reward:50000},
+  {t:"大商人",d:"累計20万₽分を売却する",type:"sellValue",target:200000,reward:30000}]}
+};
+/* 週替わり開始: 2026-12-28 9:00 JST（月曜ワイプ）= 2026-12-28 0:00 UTC */
+var MISSION_ROTATION_START=Date.UTC(2026,11,28,0,0,0);
+function missionsForWeek(weekStart){
+  if(weekStart<MISSION_ROTATION_START)return MISSIONS_BASE.slice();
+  var weekIndex=Math.round((weekStart-MISSION_ROTATION_START)/(7*24*3600*1000));
+  return MISSIONS_BASE.map(function(base){
+    var pool=MISSION_VARIANTS[base.id];
+    if(!pool)return base; /* 情報網I・IIなど毎週固定 */
+    var idx=Math.floor((weekIndex+pool.offset)/3)%3;
+    if(idx===0)return base;
+    var v=Object.assign({},pool.variants[idx-1]);
+    v.id=base.id; /* 進行状態はワイプで消えるので枠のidを引き継ぐ */
+    return v;
+  });
+}
+var MISSION_WEEK_START=wipeStartAt(Date.now());
+var MISSIONS=missionsForWeek(MISSION_WEEK_START);
+/* 開いたままワイプを跨いだ時も、その週のミッションに切り替える */
+function ensureMissionWeek(){
+  var w=wipeStartAt(Date.now());
+  if(w!==MISSION_WEEK_START){
+    MISSION_WEEK_START=w;
+    MISSIONS=missionsForWeek(w);
+  }
+}
 </script>
 <script>
 "use strict";
@@ -3721,6 +3805,28 @@ async function sha256hex(s){
 /* ================= アカウント状態 ================= */
 var Account=null; /* {name,pass,money,stash:{},missions:{},clears,wipeId,updatedAt,clearCountedWipe} */
 var myNameHash="";
+/* アカウント削除の記録（β26.12.63）。
+   削除時は acct/rank の retained を空にするのではなく
+   {deleted:true,updatedAt:削除時刻} の墓標を残す。削除が届かなかった
+   ブローカーや端末キャッシュに古い記録が残っていても、墓標より古い
+   記録は削除済みとして無視できるので、同じ名前で新規登録できる。
+   再登録したアカウントの記録は墓標より新しくなるため優先される。
+   端末側にも削除時刻を残し、削除済みアカウントの保存待ちが後から
+   走って記録を復活させないようにする。 */
+var lastFetchDeletedAt=0; /* 直近の fetchAccountRecord で見つけた墓標の時刻 */
+function deletedMarkerAt(hash){
+  try{return parseInt(localStorage.getItem("2dtk-deleted-"+hash),10)||0;}
+  catch(e){return 0;}
+}
+function markAccountDeleted(hash,at){
+  if(!hash)return;
+  var t=at||Date.now();
+  try{
+    if(t>deletedMarkerAt(hash))
+      localStorage.setItem("2dtk-deleted-"+hash,String(t));
+    localStorage.removeItem("2dtk-acct-"+hash);
+  }catch(e){}
+}
 /* 装備・お金リセット: 2026-12-23に廃止（TEST_EQUIP_RESET=false）。
    アプデ（バージョン変更）でも手持ち・お金はそのまま保持される。
    テスト補給ボタンはβ26.12.60（テスト終了）で削除済み。週1ワイプは従来通り。
@@ -3751,16 +3857,18 @@ function freshAccount(name,pass){
     name:name,pass:pass,money:INITIAL_MONEY,
     stash:{pistol:1,ammo_pistol:120,bandage:3},stashLayout:[],stashExpand:0,hideout:{},hp:100,hpAt:Date.now(),showerReadyAt:0,crafting:null,raidMark:"",char:null,
     missions:{},clears:0,wipeId:wipeStartAt(Date.now()),equipResetId:EQUIP_RESET_ID,loAmmo:{},
-    clearCountedWipe:0,vol:{v:AudioSys.volume,m:AudioSys.muted},updatedAt:Date.now()
+    clearCountedWipe:0,vol:{v:AudioSys.volume,m:AudioSys.muted},
+    createdAt:Date.now(),updatedAt:Date.now()
   };
 }
 function applyWipeIfNeeded(){
   var cur=wipeStartAt(Date.now());
   if(Account.wipeId!==cur){
     var clears=Account.clears;
-    var name=Account.name,pass=Account.pass;
+    var name=Account.name,pass=Account.pass,createdAt=Account.createdAt||0;
     Account=freshAccount(name,pass);
     Account.clears=clears;
+    Account.createdAt=createdAt; /* ワイプは作り直しではない */
     Account.wipeId=cur;
     toast("ワイプされました（アカウントと全クリ回数 "+clears+" 回は保持）");
     saveAccount();
@@ -3785,7 +3893,12 @@ function saveAccount(forceHttp){
 }
 async function saveAccountNow(acct,hash,forceHttp){
   if(!acct||!hash)return{mqtt:false,http:false};
-  acct.updatedAt=Date.now();
+  /* 削除済みアカウントの保存待ちが後から走って記録を復活させない
+     （再登録後のアカウントは updatedAt が削除時刻より新しい） */
+  var deletedAt=deletedMarkerAt(hash);
+  if(deletedAt&&deletedAt>=(acct.updatedAt||0))
+    return{mqtt:false,http:false};
+  acct.updatedAt=Math.max(Date.now(),acct.updatedAt||0);
   /* 配置を整合させてから保存（旧データはここで自動配置される） */
   var saveRec=reconcileLayout(acct.stash,acct.stashLayout||[],
     STASH_COLS,STASH_BASE_ROWS+clamp(acct.stashExpand||0,0,STASH_EXPAND_COSTS.length)*2);
@@ -3793,7 +3906,7 @@ async function saveAccountNow(acct,hash,forceHttp){
   /* 暗号化待ちの間に手持ちが変わっても混ざらないよう複製してから保存 */
   var data=JSON.parse(JSON.stringify({name:acct.name,money:acct.money,stash:acct.stash,
     stashLayout:acct.stashLayout,stashExpand:acct.stashExpand||0,hideout:acct.hideout||{},hp:acct.hp!=null?acct.hp:100,hpAt:acct.hpAt||Date.now(),showerReadyAt:acct.showerReadyAt||0,crafting:acct.crafting||null,raidMark:acct.raidMark||"",char:acct.char||null,missions:acct.missions,
-    clears:acct.clears,wipeId:acct.wipeId,clearCountedWipe:acct.clearCountedWipe,equipResetId:acct.equipResetId||"",loAmmo:acct.loAmmo||{},vol:acct.vol||null,updatedAt:acct.updatedAt}));
+    clears:acct.clears,wipeId:acct.wipeId,clearCountedWipe:acct.clearCountedWipe,equipResetId:acct.equipResetId||"",loAmmo:acct.loAmmo||{},vol:acct.vol||null,createdAt:acct.createdAt||0,updatedAt:acct.updatedAt}));
   try{
     var enc=await encryptJSON(data,acct.pass);
     enc.updatedAt=data.updatedAt; /* 復号前に新旧判定できるよう封筒にも刻む */
@@ -3828,14 +3941,25 @@ function saveAccountSoon(){
 function mirrorAccountOnConnect(){
   if(!Account||!myNameHash)return;
   var hash=myNameHash,acct=Account,seen=null,collecting=true;
+  var deletedAt=deletedMarkerAt(hash);
   Net.subscribe(TOPIC+"acct/"+hash,function(topic,m){
-    if(collecting&&topic===TOPIC+"acct/"+hash&&m&&m.ct){
+    if(!collecting||topic!==TOPIC+"acct/"+hash||!m)return;
+    if(m.deleted)deletedAt=Math.max(deletedAt,m.updatedAt||0);
+    else if(m.ct){
       if(!seen||(m.updatedAt||0)>=(seen.updatedAt||0))seen=m;
     }
   });
   setTimeout(function(){
     collecting=false;
     if(Account!==acct)return;
+    /* 削除の墓標が自分の記録より新しければ、記録を出し直さずに
+       ログアウトする（削除が届いていなかった端末の復活防止） */
+    if(deletedAt&&deletedAt>=(acct.updatedAt||0)){
+      markAccountDeleted(hash,deletedAt);
+      if(typeof forceLogout==="function")
+        forceLogout("アカウントが管理者により削除されました");
+      return;
+    }
     if(!seen||(acct.updatedAt||0)>=(seen.updatedAt||0))saveAccount();
   },900);
 }
@@ -4043,6 +4167,7 @@ function missionUnlocked(idx){
 }
 function missionEvent(type,amount,extra){
   if(!Account)return;
+  ensureMissionWeek();
   var changed=false;
   MISSIONS.forEach(function(m,idx){
     if(m.type!==type)return;
@@ -4084,6 +4209,7 @@ function syncUpgradeMissions(){
   });
 }
 function checkAllClear(){
+  ensureMissionWeek();
   var all=MISSIONS.every(function(m){return missionState(m.id).done;});
   if(all&&Account.clearCountedWipe!==Account.wipeId){
     Account.clearCountedWipe=Account.wipeId;
@@ -4255,12 +4381,22 @@ function cryptoReady(){
   return !!(window.crypto&&crypto.subtle&&crypto.getRandomValues);
 }
 var CRYPTO_FAIL_TEXT="このブラウザ／開き方では暗号化機能が使えません。httpsのURLで開くか、最新のChrome／Edge／Safariでお試しください";
-/* 名前のアカウントレコード（暗号文）をブローカー＋端末キャッシュから探す */
-async function fetchAccountRecord(name){
+/* 名前のアカウントレコード（暗号文）をブローカー＋端末キャッシュから探す。
+   削除の墓標（deleted）が記録より新しければ削除済みとして null を返す
+   （古い記録が残ったブローカー／キャッシュがあっても再登録できる）。
+   forRegister=true の時は、サーバーに記録がなければ端末キャッシュだけで
+   登録を止めない（削除済みなのにキャッシュだけ残っている場合）。 */
+async function fetchAccountRecord(name,forRegister){
   myNameHash=(await sha256hex("2dtk:"+name)).slice(0,32);
   var hash=myNameHash,candidates=[],collecting=true,firstFoundAt=0;
+  var tombstoneAt=deletedMarkerAt(hash);
+  lastFetchDeletedAt=tombstoneAt;
   Net.subscribe(TOPIC+"acct/"+hash,function(topic,m){
-    if(collecting&&topic===TOPIC+"acct/"+hash&&m&&m.ct){
+    if(!collecting||topic!==TOPIC+"acct/"+hash||!m)return;
+    if(m.deleted){
+      tombstoneAt=Math.max(tombstoneAt,m.updatedAt||0);
+      if(!firstFoundAt)firstFoundAt=Date.now();
+    }else if(m.ct){
       candidates.push(m);
       if(!firstFoundAt)firstFoundAt=Date.now();
     }
@@ -4271,7 +4407,10 @@ async function fetchAccountRecord(name){
   var httpDone=false,httpCandidate=null;
   var httpPromise=httpBrokerGet(TOPIC+"acct/"+hash).then(function(r){
     httpDone=true;
-    if(r.ok&&r.msg&&r.msg.ct)httpCandidate=r.msg;
+    if(r.ok&&r.msg&&r.msg.deleted){
+      tombstoneAt=Math.max(tombstoneAt,r.msg.updatedAt||0);
+      if(!firstFoundAt)firstFoundAt=Date.now();
+    }else if(r.ok&&r.msg&&r.msg.ct)httpCandidate=r.msg;
     return r;
   });
   /* 接続＋retained受信の合計で最大約12.5秒まで待つ。
@@ -4291,7 +4430,9 @@ async function fetchAccountRecord(name){
   Net.connect(function(){});
   while(true){
     var elapsed=Date.now()-waitStart;
-    if(candidates.length&&Date.now()-firstFoundAt>=600&&
+    /* 記録か墓標のどちらかを見つけたら、他のブローカーから
+       反対側の記録が遅れて届く分を少し待ってから新旧で判定する */
+    if(firstFoundAt&&Date.now()-firstFoundAt>=700&&elapsed>=1200&&
        (httpDone||elapsed>=6000))break;
     if(Net.lastError==="lib"&&httpDone)break;
     var allConnected=Net.clients.length>0&&
@@ -4315,8 +4456,24 @@ async function fetchAccountRecord(name){
     if(!found||(m.updatedAt||0)>=(found.updatedAt||0))found=m;
   });
   if(!found){
-    try{var cached=localStorage.getItem("2dtk-acct-"+hash);
-      if(cached)found=JSON.parse(cached);}catch(e){}
+    var cached=null;
+    try{var raw=localStorage.getItem("2dtk-acct-"+hash);
+      if(raw)cached=JSON.parse(raw);}catch(e){}
+    if(cached&&cached.ct){
+      if(forRegister&&Net.reachable()){
+        /* サーバーに記録がないのに端末キャッシュだけで登録を
+           止めない（削除済みアカウントのキャッシュ残り対策） */
+        try{localStorage.removeItem("2dtk-acct-"+hash);}catch(e){}
+      }else found=cached;
+    }
+  }
+  lastFetchDeletedAt=tombstoneAt;
+  /* 墓標の方が新しければ削除済み。古い記録は無視して、
+     端末キャッシュと保存済みログインも片付ける */
+  if(found&&tombstoneAt&&tombstoneAt>=(found.updatedAt||0))found=null;
+  if(!found&&tombstoneAt){
+    markAccountDeleted(hash,tombstoneAt);
+    clearLoginInfo(name);
   }
   return found;
 }
@@ -4360,7 +4517,7 @@ async function doLogin(auto){
       Account={name:name,pass:pass,money:data.money||0,stash:data.stash||{},
         stashLayout:data.stashLayout||[],stashExpand:data.stashExpand||0,hideout:data.hideout||{},hp:data.hp!=null?clamp(data.hp,1,100):100,hpAt:data.hpAt||data.updatedAt||0,showerReadyAt:data.showerReadyAt||0,crafting:data.crafting||null,
         missions:data.missions||{},clears:data.clears||0,wipeId:data.wipeId||0,raidMark:data.raidMark||"",char:data.char||null,
-        clearCountedWipe:data.clearCountedWipe||0,equipResetId:data.equipResetId||"",loAmmo:data.loAmmo||{},vol:data.vol||null,updatedAt:data.updatedAt||0};
+        clearCountedWipe:data.clearCountedWipe||0,equipResetId:data.equipResetId||"",loAmmo:data.loAmmo||{},vol:data.vol||null,createdAt:data.createdAt||0,updatedAt:data.updatedAt||0};
       msg.textContent="";
       saveLoginInfo(name,pass); /* 次回から自動ログイン */
       applyWipeIfNeeded();
@@ -4401,7 +4558,7 @@ async function doRegister(){
   msg.textContent="名前を確認中…（PC環境では少し時間がかかることがあります）";
   try{
   AudioSys.init();
-  var enc=await fetchAccountRecord(name);
+  var enc=await fetchAccountRecord(name,true);
   if(enc){
     msg.textContent="この名前は登録済みです。パスワードを入れてログインしてください";
     $("in-pass").focus();
@@ -4414,6 +4571,12 @@ async function doRegister(){
     await acquireSessionLock(name,pass); /* 同時ログイン禁止のロックを取る */
     setPresenceAccount(name,pass);
     Account=freshAccount(name,pass);
+    /* 削除の墓標より必ず新しい記録にする（端末の時計がずれていても
+       作り直したアカウントが削除済み扱いにならないように） */
+    if(lastFetchDeletedAt){
+      Account.updatedAt=Math.max(Account.updatedAt,lastFetchDeletedAt+1);
+      Account.createdAt=Account.updatedAt;
+    }
     clearRaidSnapshot();
     saveLoginInfo(name,pass); /* 次回から自動ログイン */
     var saved=await saveAccount(true);
@@ -4443,13 +4606,21 @@ function enterMenu(){
 }
 
 /* ================= ランキング ================= */
-var rankRecords={},rankSubscribed=false;
+var rankRecords={},rankDeletedAt={},rankSubscribed=false;
 function ensureRankSub(){
   if(rankSubscribed)return;
   rankSubscribed=true;
   Net.subscribe(TOPIC+"rank/+",function(topic,m){
+    var key=topic.split("/").pop();
+    if(m&&m.deleted){
+      /* 削除の墓標: ランキングから消し、古い記録の再表示も防ぐ */
+      rankDeletedAt[key]=Math.max(rankDeletedAt[key]||0,m.updatedAt||0);
+      if(rankRecords[key]&&(rankRecords[key].updatedAt||0)<=rankDeletedAt[key])
+        delete rankRecords[key];
+      return;
+    }
     if(m&&typeof m.money==="number"&&m.name){
-      var key=topic.split("/").pop();
+      if((m.updatedAt||0)<(rankDeletedAt[key]||0))return;
       if(!rankRecords[key]||(m.updatedAt||0)>=(rankRecords[key].updatedAt||0))rankRecords[key]=m;
     }
   });
@@ -5848,6 +6019,7 @@ function repairStashTile(key){
   saveAccountSoon();renderMenu();
 }
 function renderMissions(){
+  ensureMissionWeek();
   syncUpgradeMissions();
   checkAllClear(); /* 削除で全22個完了済みになった場合も全クリ判定する */
   var doneCount=MISSIONS.filter(function(m){return missionState(m.id).done;}).length;
@@ -6879,6 +7051,8 @@ function onEventMsg(m){
       killfeed((m.killerName||"?")+" ☠ "+m.name);
       if(m.killerId===Raid.sessionId){
         Raid.stats.killPlayer++;
+        missionEvent("killPlayer",1); /* 対人ミッション（来週から） */
+        if(m.weapon)missionEvent("weaponKill",1,{weapon:m.weapon});
         if(m.weapon==="grenade")missionEvent("grenadeKill",1);
         centerMsg("プレイヤーを倒した！",2200);
         playHit(true);
@@ -6890,6 +7064,7 @@ function onEventMsg(m){
       if(m.killerId===Raid.sessionId){
         Raid.stats.killBot++;
         missionEvent("killBot",1);
+        if(m.weapon)missionEvent("weaponKill",1,{weapon:m.weapon});
         if(m.weapon==="grenade")missionEvent("grenadeKill",1);
         centerMsg((m.botName||"スカブ")+"を倒した",1600);
         playHit(true);
@@ -7767,6 +7942,7 @@ function damageBot(botId,dmg,fromId,fromName,weaponId){
     if(fromId===Raid.sessionId){
       Raid.stats.killBot++;
       missionEvent("killBot",1);
+      if(weaponId)missionEvent("weaponKill",1,{weapon:weaponId});
       if(weaponId==="grenade")missionEvent("grenadeKill",1);
       centerMsg(bot.name+"を倒した",1600);
       playHit(true);
@@ -10724,7 +10900,7 @@ function drawCharacter(x,y,angle,body,vest,hp,name,weaponId,maxHp){
    （オフラインの場合は次回ログイン時、インベントリ宛は次回レイド開始時に適用）。
    注意: コード照合はブラウザ側のみで、公開ブローカーのため迂回可能（友達同士前提）。 */
 var ADMIN_HASH="6677de868efc0827aba93bfe003fc8fe1463bb829f56351f37dab5c5399126b2";
-var adminUnlocked=false,adminAcctHashes={},adminDataSubscribed=false;
+var adminUnlocked=false,adminAcctHashes={},adminDeletedAt={},adminDataSubscribed=false;
 var pendingInvCmds=[],appliedCmdIds={};
 function openAdmin(){
   $("ov-admin").classList.add("on");
@@ -10746,8 +10922,14 @@ function subscribeAdminData(){
   adminDataSubscribed=true;
   Net.subscribe(TOPIC+"acct/+",function(topic,m){
     var key=topic.split("/").pop();
-    if(m&&m.ct)adminAcctHashes[key]=true;
-    else delete adminAcctHashes[key];
+    if(m&&m.deleted){
+      adminDeletedAt[key]=Math.max(adminDeletedAt[key]||0,m.updatedAt||0);
+      delete adminAcctHashes[key];
+    }else if(m&&m.ct){
+      /* 墓標より古い記録は削除済みとして一覧に出さない */
+      if(!adminDeletedAt[key]||(m.updatedAt||0)>adminDeletedAt[key])
+        adminAcctHashes[key]=true;
+    }else delete adminAcctHashes[key];
   });
 }
 function refreshAdminList(){
@@ -10818,11 +11000,14 @@ async function sendAdminCmd(name,cmd){
     "インベントリ宛はキャラのインベントリへ入ります）");
 }
 /* ---- コマンド受信・適用（対象プレイヤー側） ---- */
-var adminCmdSubscribed=false;
+var adminCmdSubscribedHash="";
 function subscribeAdminCmds(){
-  if(adminCmdSubscribed||!myNameHash)return;
-  adminCmdSubscribed=true;
-  Net.subscribe(TOPIC+"admin/cmd/"+myNameHash+"/+",function(topic,m){
+  /* 同じタブでアカウントを切り替えた時も、新しいアカウント宛の
+     コマンドを受け取れるようにする */
+  if(!myNameHash||adminCmdSubscribedHash===myNameHash)return;
+  adminCmdSubscribedHash=myNameHash;
+  var hash=myNameHash;
+  Net.subscribe(TOPIC+"admin/cmd/"+hash+"/+",function(topic,m){
     if(!m||!m.id||appliedCmdIds[m.id])return;
     applyAdminCmd(m,topic);
   });
@@ -10832,6 +11017,13 @@ function clearAdminCmd(topic){
 }
 function applyAdminCmd(cmd,topic){
   if(!Account||cmd.target!==Account.name)return;
+  /* 削除後に同じ名前で作り直したアカウントへ、削除前のコマンド
+     （削除指示など）が残っていても適用しない */
+  if(cmd.at&&Account.createdAt&&cmd.at<Account.createdAt){
+    appliedCmdIds[cmd.id]=true;
+    clearAdminCmd(topic);
+    return;
+  }
   if(cmd.type==="item"&&cmd.where==="inv"&&!(Raid.active&&Raid.me&&Raid.me.alive)){
     /* レイド外: キャラのインベントリへ直接入れる */
     appliedCmdIds[cmd.id]=true;
@@ -10882,6 +11074,7 @@ function applyAdminCmd(cmd,topic){
       }
       break;
     case "delete":
+      markAccountDeleted(myNameHash,cmd.at||Date.now());
       forceLogout("アカウントが管理者により削除されました");
       break;
     case "reissue":
@@ -10925,10 +11118,11 @@ async function adminReissue(){
   if(!name){admStatus("対象プレイヤー名を入力してください");return;}
   var newPass=generatePassword();
   var hash=await adminHashOf(name);
+  var reissueAt=Math.max(Date.now(),deletedMarkerAt(hash)+1);
   var data={name:name,money:money,stash:{pistol:1,ammo_pistol:120,bandage:3},
     stashLayout:[],stashExpand:0,hideout:{},hp:100,hpAt:Date.now(),showerReadyAt:0,crafting:null,
     missions:{},clears:clears,wipeId:wipeStartAt(Date.now()),equipResetId:EQUIP_RESET_ID,
-    clearCountedWipe:0,updatedAt:Date.now()};
+    clearCountedWipe:0,createdAt:reissueAt,updatedAt:reissueAt};
   var enc=await encryptJSON(data,newPass);
   enc.updatedAt=data.updatedAt;
   function publishRecords(){
@@ -10953,6 +11147,7 @@ async function adminReissue(){
     Account.stash={pistol:1,ammo_pistol:120,bandage:3};Account.missions={};
     Account.stashLayout=[];Account.stashExpand=0;Account.hideout={};Account.hp=100;Account.hpAt=Date.now();Account.showerReadyAt=0;Account.crafting=null;Account.char=null;
     Account.wipeId=data.wipeId;Account.clearCountedWipe=0;
+    Account.createdAt=data.createdAt;Account.updatedAt=data.updatedAt;
     saveAccount();renderMenuIfOn();renderAdminSelf();
     admStatus("自分のパスワードを再発行し、データを初期化しました。新しいパスワード: "+newPass);
     showNewPassword("パスワード再発行",name,newPass);
@@ -10971,12 +11166,22 @@ async function adminDelete(){
   var hash=await adminHashOf(name);
   Net.connect(function(){});
   function clearRecords(){
-    Net.publishRaw(TOPIC+"acct/"+hash,"",true);
-    Net.publishRaw(TOPIC+"rank/"+hash,"",true);
-    httpBrokerPut(TOPIC+"acct/"+hash,null);
-    httpBrokerPut(TOPIC+"rank/"+hash,null);
+    /* 空にするのではなく削除の墓標を残す。削除が届かなかった
+       ブローカーに古い記録が残っていても、墓標より古い記録は
+       無視されるので、同じ名前で新規登録できる（β26.12.63）。
+       一覧に載っていない名前でも、名前を指定して削除し直せば
+       墓標が残って再登録できるようになる */
+    var deletedAt=Date.now();
+    var tomb={deleted:true,updatedAt:deletedAt};
+    Net.publish(TOPIC+"acct/"+hash,tomb,true);
+    Net.publish(TOPIC+"rank/"+hash,tomb,true);
+    httpBrokerPut(TOPIC+"acct/"+hash,tomb);
+    httpBrokerPut(TOPIC+"rank/"+hash,tomb);
+    markAccountDeleted(hash,deletedAt);
+    clearLoginInfo(name); /* この端末の保存済みログインも消す */
     delete rankRecords[hash];delete adminAcctHashes[hash];
-    admStatus(name+" のアカウントを削除しました");
+    adminDeletedAt[hash]=deletedAt;rankDeletedAt[hash]=deletedAt;
+    admStatus(name+" のアカウントを削除しました。同じ名前で新規登録できます");
     renderAdminList();
   }
   if(Account&&Account.name===name){
