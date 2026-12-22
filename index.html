@@ -220,10 +220,10 @@ body.rotated #hud-top{max-width:min(580px,calc(var(--gw) - 330px))}
    余白 --inset-l/r/t/b はゲーム座標系の左/右/上/下の余白で、
    --gw/--gh と合わせてJS（layoutInsets）が実寸で設定する。
    縦画面回転時はゲームの左=実画面の上、右=下、上=右、下=左になる。 */
-body.stage-inset{background:#070906;--inset-l:16px;--inset-r:16px;--inset-t:52px;--inset-b:80px;--gw:calc(100dvw - var(--inset-l) - var(--inset-r));--gh:calc(100dvh - var(--inset-t) - var(--inset-b))}
-body.stage-inset.rotated{--gw:calc(100dvh - var(--inset-l) - var(--inset-r));--gh:calc(100dvw - var(--inset-t) - var(--inset-b))}
-body.stage-inset #stage{position:fixed;left:var(--inset-l);top:var(--inset-t);width:calc(100dvw - var(--inset-l) - var(--inset-r));height:calc(100dvh - var(--inset-t) - var(--inset-b));overflow:hidden;background:#10130f;border:1px solid #39422c;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
-body.stage-inset.rotated #stage{width:calc(100dvh - var(--inset-l) - var(--inset-r));height:calc(100dvw - var(--inset-t) - var(--inset-b));left:calc(var(--inset-b) + ((100dvw - var(--inset-t) - var(--inset-b)) - (100dvh - var(--inset-l) - var(--inset-r)))/2);top:calc(var(--inset-l) + ((100dvh - var(--inset-l) - var(--inset-r)) - (100dvw - var(--inset-t) - var(--inset-b)))/2);transform:rotate(90deg);transform-origin:center}
+body.stage-inset{background:#070906;--inset-l:16px;--inset-r:16px;--inset-t:52px;--inset-b:80px;--gw:calc(var(--vw,100dvw) - var(--inset-l) - var(--inset-r));--gh:calc(var(--vh,100dvh) - var(--inset-t) - var(--inset-b))}
+body.stage-inset.rotated{--gw:calc(var(--vh,100dvh) - var(--inset-l) - var(--inset-r));--gh:calc(var(--vw,100dvw) - var(--inset-t) - var(--inset-b))}
+body.stage-inset #stage{position:fixed;left:var(--inset-l);top:var(--inset-t);width:calc(var(--vw,100dvw) - var(--inset-l) - var(--inset-r));height:calc(var(--vh,100dvh) - var(--inset-t) - var(--inset-b));overflow:hidden;background:#10130f;border:1px solid #39422c;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+body.stage-inset.rotated #stage{width:calc(var(--vh,100dvh) - var(--inset-l) - var(--inset-r));height:calc(var(--vw,100dvw) - var(--inset-t) - var(--inset-b));left:calc(var(--inset-b) + ((var(--vw,100dvw) - var(--inset-t) - var(--inset-b)) - (var(--vh,100dvh) - var(--inset-l) - var(--inset-r)))/2);top:calc(var(--inset-l) + ((var(--vh,100dvh) - var(--inset-l) - var(--inset-r)) - (var(--vw,100dvw) - var(--inset-t) - var(--inset-b)))/2);transform:rotate(90deg);transform-origin:center}
 body.stage-inset .screen{height:100%;min-height:0;overflow:hidden}
 body.stage-inset #scr-raid{position:absolute;inset:0;height:auto}
 body.stage-inset .overlay{position:absolute}
@@ -236,6 +236,18 @@ body.stage-inset .login-main,body.stage-inset .login-side{justify-content:safe c
 body.stage-inset .login-side{overflow-y:auto;scrollbar-width:none}
 body.stage-inset .login-note,body.stage-inset .patch-note{font-size:clamp(9px,calc(var(--gh)*.027),11.5px);line-height:1.45}
 body.stage-inset .patch-note{margin-top:6px;padding-top:6px}
+/* スマホ横画面など高さが低い時: ログイン画面が上下に見切れないよう詰める（β26.12.62） */
+body.low-h #scr-login{padding:6px 10px}
+body.low-h .login-box{padding:8px 14px;gap:14px}
+body.low-h .game-title{font-size:clamp(22px,calc(var(--gh)*.075),30px)}
+body.low-h .game-sub{font-size:10.5px;margin:2px 0 3px;line-height:1.35}
+body.low-h .online-line{margin:0 0 4px;font-size:11.5px}
+body.low-h .field{margin-bottom:5px}
+body.low-h .field label{font-size:11px;margin-bottom:2px}
+body.low-h .field input,body.low-h .login-box .btn{min-height:32px;padding:5px 10px}
+body.low-h .login-btn-row{margin-top:6px}
+body.low-h .login-msg{min-height:13px;margin-top:3px;font-size:11.5px}
+body.low-h .saved-accounts{margin-top:5px}
 #btn-inv{position:absolute;z-index:12;touch-action:none;top:calc(var(--raid-edge) + env(safe-area-inset-top,0px));left:calc(var(--raid-edge) + 54px);height:48px;border-radius:12px;padding:0 12px;font-size:14px}
 .inv-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .inv-head h3{flex:1;margin:0;min-width:0}
@@ -245,7 +257,7 @@ body.stage-inset .patch-note{margin-top:6px;padding-top:6px}
 .map-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#cfd6bd;margin-top:8px;line-height:1.5}
 #stick-base.dash{border-color:rgba(200,164,74,.95);background:rgba(200,164,74,.20)}
 #stick-base.dash #stick-knob{background:rgba(232,201,106,.92)}
-.game-title{touch-action:none}
+.game-title{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .adm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .adm-row label{font-size:13px;color:#b9c2a6}
 .adm-row input,.adm-row select{background:#171c12;color:#f0eedd;border:1px solid #454f38;border-radius:8px;padding:8px;font-size:14px;min-height:40px}
@@ -746,6 +758,14 @@ function isPhoneLayout(){
         <li id="li-reset-login">マップリセット：A :00/:10/:20…／B :05/:15/:25…（出撃時は残り時間の長い方へ）</li>
         <li id="li-reset-lose">脱出すれば戦利品を持ち帰れる</li>
         <li>ワイプ：月曜9:00</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.62</b>
+      <ul>
+        <li>PCでも管理者画面を開けるようにした（マウス操作に対応）</li>
+        <li>スマホでも管理者画面を開けるように直した</li>
+        <li>管理者コードはEnterキーでも送信できるようにした</li>
+        <li>スマホ版の画面が少し見切れる問題を直し、画面内に収まるようにした</li>
       </ul>
     </div>
     <div class="patch-note"><b>β26.12.61</b>
@@ -1345,12 +1365,12 @@ function isPhoneLayout(){
 <script>
 "use strict";
 /* ================================================================
-   2Dタルコフ β26.12.61
+   2Dタルコフ β26.12.62
    俯瞰レイドFPS。単一index.html + 公開MQTTブローカーでオンライン。
    アカウントは名前+パスワードで暗号化し retained メッセージに保存
    （アルゴURL版と同方式）。ワイプは毎週月曜9:00 JST。
    ================================================================ */
-var VERSION="β26.12.61";
+var VERSION="β26.12.62";
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy);}
@@ -1372,48 +1392,59 @@ function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt
    index版（PORTRAIT_CHECK=true）のPCは余白なしの全画面・回転なし（警告表示）。 */
 var ROTATED=false;
 var INSET={l:0,r:0,t:0,b:0}; /* ゲーム座標系の左/右/上/下の余白 */
-function gameW(){return ROTATED?window.innerHeight-INSET.l-INSET.r:window.innerWidth-INSET.l-INSET.r;}
-function gameH(){return ROTATED?window.innerWidth-INSET.t-INSET.b:window.innerHeight-INSET.t-INSET.b;}
+/* 実際に見えている範囲（ツールバー表示/非表示で変わる）。100dvh/innerHeight
+   だけだとスマホで少し見切れることがあるため visualViewport を正とする（β26.12.62） */
+var VIEW={w:window.innerWidth,h:window.innerHeight};
+function gameW(){return ROTATED?VIEW.h-INSET.l-INSET.r:VIEW.w-INSET.l-INSET.r;}
+function gameH(){return ROTATED?VIEW.w-INSET.t-INSET.b:VIEW.h-INSET.t-INSET.b;}
+function refreshView(){
+  var vv=window.visualViewport;
+  VIEW.w=vv?vv.width:window.innerWidth;
+  VIEW.h=vv?vv.height:window.innerHeight;
+}
 function layoutInsets(){
-  var W=window.innerWidth,H=window.innerHeight;
+  refreshView();
+  var W=VIEW.w,H=VIEW.h;
   var phone=isPhoneLayout();
   document.body.classList.toggle("stage-inset",!PORTRAIT_CHECK||phone);
   if(!PORTRAIT_CHECK&&ROTATED){
     /* スペース版・縦画面回転: 実画面の上=ゲーム左、下=ゲーム右。
        スマホは上（ゲーム左）の余白を増やして右寄せにしつつ、
        下はスペースのタブバー分をある程度残す */
-    INSET.l=phone?Math.min(88,H*0.105):Math.min(52,H*0.07);
-    INSET.r=phone?Math.min(56,H*0.07):Math.min(80,H*0.11);
-    INSET.t=INSET.b=phone?Math.min(14,W*0.035):Math.min(16,W*0.03);
+    INSET.l=phone?Math.min(96,H*0.11):Math.min(52,H*0.07);
+    INSET.r=phone?Math.min(64,H*0.075):Math.min(80,H*0.11);
+    INSET.t=INSET.b=phone?Math.min(20,W*0.045):Math.min(16,W*0.03);
   }else if(!PORTRAIT_CHECK){
     /* スペース版・横画面: 上下はスペースのUI分。スマホは左を広くして右寄せ */
     INSET.t=Math.min(52,H*0.07);
     INSET.b=Math.min(80,H*0.11);
-    INSET.l=phone?clamp(W*0.07,40,64):Math.min(16,W*0.03);
-    INSET.r=phone?10:Math.min(16,W*0.03);
+    INSET.l=phone?clamp(W*0.08,48,72):Math.min(16,W*0.03);
+    INSET.r=phone?16:Math.min(16,W*0.03);
   }else if(phone){
-    /* index版スマホ: 少し縮小して右側に寄せる */
-    INSET.l=clamp(W*0.07,40,64);
-    INSET.r=10;
-    INSET.t=12;
-    INSET.b=14;
+    /* index版スマホ: 少し縮小して右側に寄せる（β26.12.62で余白を少し増やし見切れ防止） */
+    INSET.l=clamp(W*0.08,48,72);
+    INSET.r=16;
+    INSET.t=16;
+    INSET.b=20;
   }else{
     INSET.l=INSET.r=INSET.t=INSET.b=0;
   }
   var st=document.body.style;
+  st.setProperty("--vw",VIEW.w+"px");
+  st.setProperty("--vh",VIEW.h+"px");
   st.setProperty("--inset-l",INSET.l+"px");
   st.setProperty("--inset-r",INSET.r+"px");
   st.setProperty("--inset-t",INSET.t+"px");
   st.setProperty("--inset-b",INSET.b+"px");
   st.setProperty("--gw",gameW()+"px");
   st.setProperty("--gh",gameH()+"px");
-  document.body.classList.toggle("low-h",gameH()<350);
+  document.body.classList.toggle("low-h",gameH()<380);
 }
 /* 実画面座標(clientX/Y) → ゲーム座標。
    回転時: gameX=clientY-ゲーム左余白（実画面の上余白）,
            gameY=(画面幅-ゲーム上余白)-clientX */
 function toGameXY(cx,cy){
-  return ROTATED?{x:cy-INSET.l,y:(window.innerWidth-INSET.t)-cx}
+  return ROTATED?{x:cy-INSET.l,y:(VIEW.w-INSET.t)-cx}
                 :{x:cx-INSET.l,y:cy-INSET.t};
 }
 /* getBoundingClientRect（実画面座標）をゲーム座標の矩形に変換 */
@@ -1423,7 +1454,8 @@ function rectGame(r){
   return{left:c.x-w/2,top:c.y-h/2,width:w,height:h};
 }
 function updateRotation(){
-  ROTATED=!PORTRAIT_CHECK&&window.innerHeight>window.innerWidth;
+  refreshView();
+  ROTATED=!PORTRAIT_CHECK&&VIEW.h>VIEW.w;
   document.body.classList.toggle("rotated",ROTATED);
   layoutInsets();
 }
@@ -10684,7 +10716,10 @@ function drawCharacter(x,y,angle,body,vest,hp,name,weaponId,maxHp){
 }
 
 /* ================= 管理者 =================
-   開き方: ログイン画面のタイトルを1.5秒長押し→そのまま上へフリック→下へ戻す。
+   開き方: ログイン画面のタイトルを1.5秒長押し→そのまま横へフリック／ドラッグ→戻す
+   （スマホ・PCマウス共通。β26.12.62で縦フリックから横フリックに変更し、
+   スマホ・マウスどちらでも開けるよう修正）。
+   PCはログイン画面で Ctrl+Alt+A（Macは Cmd+Option+A）でも開ける。
    操作は対象プレイヤーのクライアントへコマンドとして送られ、本人の画面で適用される
    （オフラインの場合は次回ログイン時、インベントリ宛は次回レイド開始時に適用）。
    注意: コード照合はブラウザ側のみで、公開ブローカーのため迂回可能（友達同士前提）。 */
@@ -10694,6 +10729,7 @@ var pendingInvCmds=[],appliedCmdIds={};
 function openAdmin(){
   $("ov-admin").classList.add("on");
   if(adminUnlocked){renderAdminSelf();refreshAdminList();}
+  else{var c=$("adm-code");if(c)setTimeout(function(){c.focus();},50);}
 }
 function admStatus(msg){
   var el=$("adm-status");
@@ -10958,6 +10994,9 @@ function setupAdmin(){
   $("btn-admin-close").addEventListener("click",function(){
     $("ov-admin").classList.remove("on");
   });
+  $("adm-code").addEventListener("keydown",function(e){
+    if(e.key==="Enter"){e.preventDefault();$("adm-unlock").click();}
+  });
   $("adm-unlock").addEventListener("click",async function(){
     var code=$("adm-code").value;
     var h=await sha256hex("2dtk-admin:"+code);
@@ -11020,31 +11059,64 @@ function setupAdmin(){
     var btn=this;
     armConfirm(btn,function(){adminDelete();});
   });
-  /* 隠しジェスチャ: タイトル長押し1.5秒→上フリック→下へ戻す */
+  /* 隠しジェスチャ: タイトル長押し1.5秒→横フリック／ドラッグ→戻す
+     （横にフリックしたまま離しても開く）。
+     β26.12.62: 縦フリックは出しにくく、速いフリックでは長押し成立を
+     判定する前に指が動いてしまいスマホでも開けなかった。マウスは
+     タッチと違い暗黙のポインタキャプチャがなく、ドラッグして
+     タイトルから外れた瞬間に pointerleave でキャンセルされていた。
+     明示的にキャプチャし、長押しはタイマーで成立させ、成立後の
+     速いフリックでも同じイベントで次の段階を判定する。 */
   var title=document.querySelector(".game-title");
   if(title){
-    var sx=0,sy=0,startT=0,phase=0;
+    var sx=0,sy=0,startT=0,phase=0,armTimer=0;
+    function resetGesture(){
+      startT=0;phase=0;
+      if(armTimer){clearTimeout(armTimer);armTimer=0;}
+    }
     title.addEventListener("pointerdown",function(e){
+      if(e.pointerType==="mouse"&&e.button!==0)return;
       var p=toGameXY(e.clientX,e.clientY);
       sx=p.x;sy=p.y;startT=Date.now();phase=0;
+      try{title.setPointerCapture(e.pointerId);}catch(err){}
+      if(armTimer)clearTimeout(armTimer);
+      armTimer=setTimeout(function(){
+        armTimer=0;
+        if(startT&&phase===0)phase=1; /* 動かさなくても1.5秒で成立 */
+      },1500);
     });
     title.addEventListener("pointermove",function(e){
       if(!startT)return;
       var p=toGameXY(e.clientX,e.clientY);
       var dx=p.x-sx,dy=p.y-sy;
       if(phase===0){
-        if(Date.now()-startT>=1500&&Math.abs(dx)<45&&Math.abs(dy)<45)phase=1;
-        else if(Math.hypot(dx,dy)>55&&Date.now()-startT<1500)startT=0;
-      }else if(phase===1){
-        if(dy<-70)phase=2;
+        if(Date.now()-startT>=1500)phase=1;
+        else if(Math.hypot(dx,dy)>55){resetGesture();return;}
+        else return;
+      }
+      if(phase===1){
+        if(Math.abs(dx)>=55)phase=2;
       }else if(phase===2){
-        if(dy>-15){startT=0;phase=0;openAdmin();}
+        if(Math.abs(dx)<=30){resetGesture();openAdmin();}
       }
     });
-    ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
-      title.addEventListener(ev,function(){startT=0;phase=0;});
+    title.addEventListener("pointerup",function(){
+      var open=phase===2; /* 横フリックしたまま離しても開く */
+      resetGesture();
+      if(open)openAdmin();
     });
+    title.addEventListener("pointercancel",resetGesture);
   }
+  /* PC用ショートカット: ログイン画面で Ctrl+Alt+A（Macは Cmd+Option+A） */
+  document.addEventListener("keydown",function(e){
+    if(e.repeat||e.isComposing)return;
+    if(!(e.altKey&&(e.ctrlKey||e.metaKey)))return;
+    if((e.key||"").toLowerCase()!=="a"&&e.code!=="KeyA")return;
+    var login=$("scr-login");
+    if(!login||!login.classList.contains("on"))return;
+    e.preventDefault();
+    openAdmin();
+  });
 }
 </script>
 <script>
@@ -11098,6 +11170,7 @@ function init(){
     if(Account&&$("scr-menu").classList.contains("on"))renderStash();
   }
   window.addEventListener("resize",onViewportChange);
+  if(window.visualViewport)window.visualViewport.addEventListener("resize",onViewportChange);
   window.addEventListener("orientationchange",function(){
     setTimeout(onViewportChange,60);
     setTimeout(onViewportChange,320);
