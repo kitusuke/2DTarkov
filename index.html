@@ -138,12 +138,17 @@ input{font-family:inherit}
 #btn-window{left:0;bottom:0;width:158px;height:58px;border-left:none;border-bottom:none;border-radius:0 16px 0 0;padding:4px 8px;font-size:14.5px;line-height:1.2;z-index:13;display:none}
 #scr-raid.window-on #hud-bottom-left{left:166px;bottom:0}
 #btn-window small{display:block;font-size:10.5px;font-weight:700;opacity:.85}
+/* 回復キャンセルボタンは窓ボタンと全く同じ位置（左下の角）。回復中だけ
+   出て、その間は窓ボタンより優先（重なってもこちらが上）。HPのずれは
+   window-on クラスを共用する。PCでは .tbtn ごと消え、Xキーでキャンセル */
+#btn-heal-cancel{left:0;bottom:0;width:158px;height:58px;border-left:none;border-bottom:none;border-radius:0 16px 0 0;padding:4px 8px;font-size:14.5px;line-height:1.2;z-index:14;display:none;background:rgba(122,32,24,.75);border-color:rgba(255,150,130,.65)}
+#btn-heal-cancel small{display:block;font-size:10.5px;font-weight:700;opacity:.9}
 /* 漁るボタンは右下。表示中は武器HUDをその左へずらす */
 #btn-loot{right:var(--raid-edge);bottom:calc(var(--raid-edge) + var(--raid-safe-bottom));width:172px;height:54px;border-radius:16px;padding:0 10px;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none;z-index:13}
 #scr-raid.loot-on #hud-weapon{right:calc(var(--raid-edge) + 180px)}
 #btn-menu-raid{position:absolute;z-index:12;touch-action:none;top:calc(var(--raid-edge) + env(safe-area-inset-top,0px));left:var(--raid-edge);width:48px;height:48px;font-size:18px;border-radius:12px}
 /* PC: マップ（レイド画面）のボタン類UIは全部消す。操作はキーボード＋マウス
-   （WASD/Shift/マウス射撃、Rリロード、Gグレ、F漁る・窓、I持ち物、Mマップ、
+   （WASD/Shift/マウス射撃、Rリロード、Gグレ、F漁る、Space窓、X回復キャンセル、I持ち物、Mマップ、
    Vスコープ、Qナイフ切替、Escメニュー） */
 body.pc #scr-raid .tbtn{display:none!important}
 body.pc #stick-base{display:none!important}
@@ -720,6 +725,47 @@ var PORTRAIT_CHECK=true;
         <li>ワイプ：月曜9:00</li>
       </ul>
     </div>
+    <div class="patch-note"><b>β26.12.45</b>
+      <ul>
+        <li>リロード中も移動速度が回復中と同じ通常の45%に遅くなった。ダッシュしても歩きより遅い。リロードが終われば元の速度に戻る</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.44</b>
+      <ul>
+        <li>回復（包帯・救急キット・軍用救急キット）を途中でキャンセルできるようになった。スマホは回復中に左下（窓を乗り越えるボタンと同じ位置）に出る「回復キャンセル」をタップ、PCはXキー。キャンセルするとHPは回復しない代わりに、使ったアイテムがそのまま手持ちに戻る（移動速度の低下もすぐ終わる）</li>
+        <li>スナイパーライフルの弾速を上げた（1600→2600）。遠距離でも着弾が速く、動く相手を狙いやすくなった</li>
+        <li>ショットガンの弾速も上げた（850→1300）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.43</b>
+      <ul>
+        <li>トレーダーで拳銃弾（ピストル弾）が買えるようになった（60発で₽2,400）</li>
+        <li>クラフトを途中でキャンセルできるようになった。製作中の表示にある「キャンセル」を押すと、使った素材が全部スタッシュに戻る</li>
+        <li>PC：スタック品を右クリックで半分持ち（奇数は切り上げ）。そのままドラッグすれば半分だけ移動・捨てることができ、クリックだけなら移動個数が半分にセットされる（漁り・持ち物でも有効）</li>
+        <li>PC：スタッシュ／インベントリの物をShift＋左クリックすると、確認なしでそのスタック全部を即時売却する</li>
+        <li>精鋭スカブの服の色を紫にした（通常スカブと見分けやすく）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.42</b>
+      <ul>
+        <li>アイテム使用中（回復：包帯・救急キット・軍用救急キット）は移動速度が通常の45%に遅くなった。ダッシュしても歩きより遅い。使用が終われば元の速度に戻る</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.41</b>
+      <ul>
+        <li>窓の乗り越えが暴発する問題を修正。原因は「漁る」と窓が同じ操作に重なっていたこと（窓の近くで漁ろうとすると乗り越えてしまう）</li>
+        <li>PC：窓の乗り越えはFキーからSpaceキーに変更。Fキーは漁る・扉だけになり、押しっぱなし（キー連打）でも暴発しない</li>
+        <li>スマホ：右下の「漁る」ボタンでは窓を乗り越えなくなった。窓は左下の専用ボタンだけ。左下はスティックのつもりで触って指を動かすとキャンセルされ、その場で離すタップの時だけ乗り越える。乗り越えた直後は少しの間ボタンが出ず、すぐ反対側へ戻る暴発もしない</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.40</b>
+      <ul>
+        <li>視野を画面サイズで変わらないように統一し、スマホもPCも狭くした。表示倍率が画面サイズに比例するようになり、どの画面でも同じ範囲（最大で横880×縦440）しか見えない。円形視野の半径も600から450に縮小。PCの大画面でも遠くは見えなくなった</li>
+        <li>スナイパーのスコープで見える距離が今の2倍（1050→2100）になった。射程も合わせて2100に延長。スコープ中／長押し照準中は視点が狙う方向へ寄り、遠くまで見渡せる</li>
+        <li>ボットの視野も同じように狭くした（通常スカブ約238・精鋭スカブ約283。プレイヤーの450より狭いまま）。交戦時の距離の取り方も新しい視野に合わせた</li>
+        <li>ボットは構造物（建物）の中に湧きやすく、外には湧きにくくなった（ランダム配置の約75%が建物内。銀行の固定精鋭2体は従来通り。建物内のボットは巡回も建物の中が中心）</li>
+      </ul>
+    </div>
     <div class="patch-note"><b>β26.12.39</b>
       <ul>
         <li>PCで新規登録・ログインが「サーバーに接続できませんでした」になる問題をさらに直した。標準ポート443の接続先（Eclipse／shiftr）を最初から同時に試すようにし、それでもWebSocketが全部止まる環境では、通常のHTTPS（443）通信でアカウントの確認・登録・保存・引き継ぎができるようにした。スマホで一度ログインしておくと、その記録がHTTPS側にも伝わるので、PCでも名前＋パスワードでそのまま引き継げる</li>
@@ -889,7 +935,7 @@ var PORTRAIT_CHECK=true;
           <li class="warn-note">⚠ スカブは強い。ピストルでの交戦は非推奨</li>
           <li id="li-reset-extract">リセットまでの時間が長いマップに入る。緑の円で5秒待って脱出</li>
           <li>漁り中は無防備。タブ閉じ／リロードは死亡判定</li>
-          <li>PC：WASD＋マウス／Rリロード／Gグレ／F漁る・窓／I持ち物／Mマップ／Vスコープ／Qナイフ／Escメニュー</li>
+          <li>PC：WASD＋マウス／Rリロード／Gグレ／F漁る／Space窓を乗り越える／X回復キャンセル／I持ち物／Mマップ／Vスコープ／Qナイフ／Escメニュー</li>
         </ul>
         </div>
         <button class="raid-start" id="btn-raid">レイドに出撃</button>
@@ -927,7 +973,7 @@ var PORTRAIT_CHECK=true;
       </div>
     </div></div>
     <div id="tab-trader" style="display:none">
-      <div class="panel trader-buy-panel" id="trader-buy-panel"><h3>買う</h3><p class="hint trader-note">買えるのはピストル・包帯・保管庫の鍵・最下位装備のみ。売却はスタッシュ画面で物を選択して「売る」（買値の55%、武器は30%）。</p><div class="grid" id="trader-buy"></div></div>
+      <div class="panel trader-buy-panel" id="trader-buy-panel"><h3>買う</h3><p class="hint trader-note">買えるのはピストル・拳銃弾・包帯・保管庫の鍵・最下位装備のみ。売却はスタッシュ画面で物を選択して「売る」（買値の55%、武器は30%）。</p><div class="grid" id="trader-buy"></div></div>
     </div>
     <div id="tab-craft" style="display:none"><div class="panel craft-panel">
       <div class="craft-head"><h3>クラフト（作業台／調薬台・素材消費）</h3>
@@ -972,7 +1018,8 @@ var PORTRAIT_CHECK=true;
   <button class="tc tbtn" id="btn-knife" aria-label="ナイフと銃を切り替える">🔪 ナイフ</button>
   <button class="tc tbtn" id="btn-nade" aria-label="グレネード（フリックした方向に投げる。タップは真下に落とす）"><span>グレ<small>フリック／タップ足元</small></span></button>
   <div id="nade-flick" aria-hidden="true"></div>
-  <button class="tc tbtn" id="btn-window" aria-label="窓を乗り越える">🪟 窓を乗り越える<small>硬直あり</small></button>
+  <button class="tc tbtn" id="btn-window" aria-label="窓を乗り越える（タップ）">🪟 窓を乗り越える<small>タップのみ・硬直あり</small></button>
+  <button class="tc tbtn" id="btn-heal-cancel" aria-label="回復をキャンセル（タップ）">✖ 回復キャンセル<small>タップのみ・アイテムは戻る</small></button>
   <button class="tc tbtn" id="btn-loot">漁る</button>
   <button class="tbtn" id="btn-menu-raid" aria-label="メニューを開く">☰</button>
   <button class="tbtn" id="btn-inv" aria-label="持ち物を開く">🎒 持ち物</button>
@@ -1169,12 +1216,12 @@ var PORTRAIT_CHECK=true;
 <script>
 "use strict";
 /* ================================================================
-   2Dタルコフ β26.12.39
+   2Dタルコフ β26.12.45
    俯瞰レイドFPS。単一index.html + 公開MQTTブローカーでオンライン。
    アカウントは名前+パスワードで暗号化し retained メッセージに保存
    （アルゴURL版と同方式）。ワイプは毎週月曜9:00 JST。
    ================================================================ */
-var VERSION="β26.12.39";
+var VERSION="β26.12.45";
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy);}
@@ -1389,10 +1436,10 @@ var ITEMS={
   ar:{name:"アサルトライフル",kind:"weapon",price:110000,desc:"中距離の主力。"},
   sniper:{name:"スナイパーライフル",kind:"weapon",price:150000,desc:"一撃必殺の長射程（通常ボットは一発、精鋭はHP500で一発では倒れない）。最初は大きくブレる。長押しで狙い、離して発射。最大まで溜めると直線に飛ぶ。"},
   grenade:{name:"グレネード",kind:"grenade",price:6000,desc:"投げて爆発。範囲ダメージ。手持ち1マス（3個まで重なる）。"},
-  bandage:{name:"包帯",kind:"med",price:1200,heal:10,useMs:4000,desc:"使用4秒。HPを10回復。止血が主。手持ち1マス（3個まで重なる）。"},
-  medkit:{name:"救急キット",kind:"med",price:4500,heal:50,useMs:8000,desc:"使用8秒。HPを50回復。手持ち2マス使う（2個まで重なる）。"},
-  surgkit:{name:"軍用救急キット",kind:"med",price:9000,heal:100,useMs:12000,desc:"使用12秒。HPを100回復。手持ち2マス使う。調薬台Lv3で作れる。"},
-  ammo_pistol:{name:"拳銃弾",kind:"ammo",price:40,desc:"ピストル用。60発で1スタック（1マス）。"},
+  bandage:{name:"包帯",kind:"med",price:1200,heal:10,useMs:4000,desc:"使用4秒。HPを10回復。止血が主。使用中は移動が遅くなる。手持ち1マス（3個まで重なる）。"},
+  medkit:{name:"救急キット",kind:"med",price:4500,heal:50,useMs:8000,desc:"使用8秒。HPを50回復。使用中は移動が遅くなる。手持ち2マス使う（2個まで重なる）。"},
+  surgkit:{name:"軍用救急キット",kind:"med",price:9000,heal:100,useMs:12000,desc:"使用12秒。HPを100回復。使用中は移動が遅くなる。手持ち2マス使う。調薬台Lv3で作れる。"},
+  ammo_pistol:{name:"拳銃弾",kind:"ammo",price:40,desc:"ピストル用。60発で1スタック（1マス）。トレーダーでも買える（60発で₽2,400）。"},
   ammo_smg:{name:"SMG弾",kind:"ammo",price:40,desc:"サブマシンガン用。160発で1スタック（1マス）。"},
   ammo_shell:{name:"散弾",kind:"ammo",price:120,desc:"ショットガン用。24発で1スタック（1マス）。"},
   ammo_rifle:{name:"ライフル弾",kind:"ammo",price:90,desc:"アサルトライフル用。150発で1スタック、2マス使う。"},
@@ -1435,12 +1482,12 @@ var WEAPONS={
   smg:{name:"サブマシンガン",ammo:"ammo_smg",dmg:12,rate:85,mag:32,reload:1700,range:540,spread:0.06,pellets:1,auto:true,bspeed:950,noise:640,kick:1.4},
   /* dmg18×8ペレット=144: 全弾命中で通常ボット（HP100）を一発で倒せる。精鋭はHP500。
      spread0.30＋ペレット散り0.05で、最初の扇は全角約40度（静止・耐久満タン時） */
-  shotgun:{name:"ショットガン",ammo:"ammo_shell",dmg:18,rate:800,mag:6,reload:2400,range:380,spread:0.30,pellets:8,auto:false,bspeed:850,noise:760,kick:6},
+  shotgun:{name:"ショットガン",ammo:"ammo_shell",dmg:18,rate:800,mag:6,reload:2400,range:380,spread:0.30,pellets:8,auto:false,bspeed:1300,noise:760,kick:6},
   ar:{name:"アサルトライフル",ammo:"ammo_rifle",dmg:21,rate:125,mag:30,reload:2000,range:760,spread:0.032,pellets:1,auto:true,bspeed:1150,noise:780,kick:2.6},
   /* dmg150: 通常ボット（HP100）を一発で倒せる。精鋭はHP500。
      spread0.14: 溜めていない時のブレは大きく（±約8度）、
      長押しで溜めるほど細くなり最大で直線になる */
-  sniper:{name:"スナイパーライフル",ammo:"ammo_sniper",dmg:150,rate:1100,mag:5,reload:3600,range:1150,spread:0.14,pellets:1,auto:false,bspeed:1600,noise:1200,kick:9}
+  sniper:{name:"スナイパーライフル",ammo:"ammo_sniper",dmg:150,rate:1100,mag:5,reload:3600,range:2100,spread:0.14,pellets:1,auto:false,bspeed:2600,noise:1200,kick:9}
 };
 /* ストッピング／慣性／移動ブレ（プレイヤー・ボット共通）。
    被弾スローは slowUntil（Date.now基準）まで移動目標速度に slowMul が掛かる。
@@ -1923,11 +1970,18 @@ function tileHTML(p,opts){
          移動はスワイプ／ドラッグのみ。スタッシュ画面で使用）,
          viewCols,viewRows（表示枠。cols/rowsより大きい分は使用不可として暗くする）,
          onSelect(key,tile),onCommit(newPlaced),onTileTap(tile),onCancel(),
+         onHalfPick(key,tile,qty)（PC右クリック。qty=半分。クリックだけ／
+         同じグリッドへ戻した時に呼ばれ、選択＋個数を半分にする想定。
+         右ドラッグで外へ出した場合は onDropExternal/onFlickOut に
+         qty が渡るので半分だけ移動・廃棄できる）,
+         onShiftClick(key,tile)（PC Shift＋左クリック。即時売却など）, 
          onFlickOut(key,tile)（グリッド外へフリック／ドラッグで捨てる）,
          onDragExternal(px,py,tile)->bool（装備スロット上か。ハイライトもここで）,
          onDropExternal(px,py,tile)->bool（装備スロット上で離した。trueで処理済み）,
          onDragExternalEnd()（ハイライト解除）} */
 function trayTilePx(count){return count<=12?42:count<=24?32:count<=48?24:18;}
+/* PC右クリックの半分持ち: スタックの半分（奇数は切り上げ） */
+function halfQty(tile){return Math.max(1,Math.ceil((tile?tile.n:1)/2));}
 /* 未配置トレイが占める高さ（ラベル込み）。グリッドをその分小さくして1画面に収める */
 function trayReserveH(count,colW){
   if(!count)return 0;
@@ -1987,11 +2041,25 @@ function renderGridBoard(el,opts){
       var tile=tileByKey(key);
       if(!tile)return;
       if(opts.hiddenKeys&&opts.hiddenKeys[key])return;
+      var isMouse=e.pointerType==="mouse";
+      /* PC Shift＋左クリック（即時売却など）。ドラッグは始めない */
+      if(isMouse&&e.button===0&&e.shiftKey&&opts.onShiftClick){
+        e.preventDefault();opts.onShiftClick(key,tile);return;
+      }
       if(!opts.editable){
+        /* PC右クリックは半分持ち（取る個数を半分にセット） */
+        if(isMouse&&e.button===2){
+          e.preventDefault();
+          if(opts.onHalfPick)opts.onHalfPick(key,tile,halfQty(tile));
+          return;
+        }
+        if(isMouse&&e.button!==0)return;
         if(opts.onTileTap)opts.onTileTap(tile);
         return;
       }
+      if(isMouse&&e.button!==0&&e.button!==2)return;
       e.preventDefault();
+      var half=isMouse&&e.button===2; /* PC右クリック／右ドラッグ=半分持ち */
       var c=cellAt(e),s=tileSize(tile);
       var fromOverflow=!isPlaced(key);
       drag={key:key,tile:tile,el:tileEl,startX:e.clientX,startY:e.clientY,moved:false,
@@ -1999,6 +2067,7 @@ function renderGridBoard(el,opts){
         fromOverflow:fromOverflow,
         grabDX:fromOverflow?s.w/2:clamp(c.x-tile.x,0,s.w),
         grabDY:fromOverflow?s.h/2:clamp(c.y-tile.y,0,s.h),
+        half:half,qty:half?halfQty(tile):tile.n,
         result:null,ghost:null,hint:null};
       try{tileEl.setPointerCapture(e.pointerId);}catch(err){}
     });
@@ -2015,7 +2084,7 @@ function renderGridBoard(el,opts){
         ghost.style.position="absolute";
         ghost.innerHTML='<span class="ic">'+gridSpec(drag.tile.id).icon+'</span>'+
           '<span class="tn">'+esc(itemShort(drag.tile.id))+'</span>'+
-          (drag.tile.n>1?'<span class="cnt">×'+drag.tile.n+'</span>':"")+
+          (drag.qty>1?'<span class="cnt">×'+drag.qty+'</span>':"")+
           (isGear(drag.tile.id)?'<span class="dur-num">'+
             Math.ceil(drag.tile.dur!=null?drag.tile.dur:gearMaxDur(drag.tile.id))+
             "/"+gearMaxDur(drag.tile.id)+'</span>':"");
@@ -2040,7 +2109,8 @@ function renderGridBoard(el,opts){
       /* インベントリ（グリッド）外へ出したら「捨てる」表示 */
       drag.outside=!!opts.onFlickOut&&!drag.external&&(c.x<0||c.y<0||c.x>viewCols||c.y>viewRows);
       drag.ghost.classList.toggle("drop-out",drag.outside);
-      drag.hint.style.display=(drag.outside||drag.external)?"none":"";
+      var halfPart=drag.half&&drag.qty<drag.tile.n;
+      drag.hint.style.display=(drag.outside||drag.external||halfPart)?"none":"";
       var tx=clamp(Math.round(c.x-drag.grabDX),0,cols-s.w);
       var ty=clamp(Math.round(c.y-drag.grabDY),0,rows-s.h);
       drag.tx=tx;drag.ty=ty;
@@ -2054,6 +2124,9 @@ function renderGridBoard(el,opts){
         drag.result=attemptMove(opts.placed,cols,rows,drag.key,tx,ty,drag.tile.rot);
       }
       if(c.x>=cols||c.y>=rows)drag.result=null; /* 暗い使用不可領域には置けない */
+      /* 半分持ちを同じグリッドへ戻しても分割は保持されない
+         （スタックは詰め直される）ので、離したら選択＋個数半分にする */
+      if(halfPart)drag.result=null;
       drag.hint.style.left=(tx/viewCols*100)+"%";
       drag.hint.style.top=(ty/viewRows*100)+"%";
       drag.hint.style.width=(s.w/viewCols*100)+"%";
@@ -2066,6 +2139,11 @@ function renderGridBoard(el,opts){
       if(d.ghost&&d.ghost.parentNode)d.ghost.parentNode.removeChild(d.ghost);
       if(d.hint&&d.hint.parentNode)d.hint.parentNode.removeChild(d.hint);
       if(!d.moved){
+        /* PC右クリックだけ: 半分持ちとして選択＋個数を半分に */
+        if(d.half){
+          if(opts.onHalfPick)opts.onHalfPick(d.key,d.tile,d.qty);
+          return;
+        }
         /* タップ: 選択中の別タイルがあれば入れ替えを試す
            （swipeOnlyではタップは選択のみ。移動はスワイプだけ） */
         var selKey=opts.selectedKey;
@@ -2080,7 +2158,7 @@ function renderGridBoard(el,opts){
       /* 装備スロットの上で離したら装備する（フリック捨てより優先） */
       if(opts.onDropExternal){
         var ce=cellAt(e);
-        var handled=opts.onDropExternal(ce.px,ce.py,d.tile);
+        var handled=opts.onDropExternal(ce.px,ce.py,d.tile,d.qty);
         if(opts.onDragExternalEnd)opts.onDragExternalEnd();
         if(handled)return;
       }else if(opts.onDragExternalEnd)opts.onDragExternalEnd();
@@ -2102,9 +2180,10 @@ function renderGridBoard(el,opts){
              (projX<r2.left||projX>r2.left+r2.width||projY<r2.top||projY>r2.top+r2.height))
             outside=true;
         }
-        if(outside){opts.onFlickOut(d.key,d.tile);return;}
+        if(outside){opts.onFlickOut(d.key,d.tile,d.qty);return;}
       }
       if(d.result&&opts.onCommit)opts.onCommit(d.result);
+      else if(d.half&&opts.onHalfPick)opts.onHalfPick(d.key,d.tile,d.qty);
       else if(opts.onCancel)opts.onCancel();
     }
     tileEl.addEventListener("pointerup",up);
@@ -2120,6 +2199,7 @@ function renderGridBoard(el,opts){
   });
   board.addEventListener("pointerdown",function(e){
     /* swipeOnlyでは空きマスのタップで選択中の物を動かさない */
+    if(e.pointerType==="mouse"&&e.button!==0)return;
     if(!opts.editable||opts.swipeOnly||!opts.selectedKey)return;
     if(e.target!==board)return;
     var sel=tileByKey(opts.selectedKey);
@@ -4106,6 +4186,19 @@ function layoutTakePart(layout,key,n,tileN){
     return o;
   });
 }
+/* PC Shift＋左クリックの即時売却: 確認なしでそのタイル（スタック）全部を
+   通常の売値で売る。耐久品はその個体の耐久に応じた売値。 */
+function sellTileInstant(tile,from){
+  if(!Account||!tile)return;
+  var gain=isGear(tile.id)?durSellPrice(tile.id,tile.dur):sellPrice(tile.id)*tile.n;
+  if(from==="char")removeCharTile(tile);else removeStashTile(tile);
+  Account.money+=gain;
+  missionEvent("sellValue",gain);
+  if(stashSelKey===tile.key)stashSelKey=null;
+  if(charSelKey===tile.key)charSelKey=null;
+  toast(itemName(tile.id)+(tile.n>1?"×"+tile.n:"")+" を "+fmtMoney(gain)+" で売却");
+  saveAccountSoon();renderMenu();
+}
 function moveStashTileToChar(key,dropPos,qty){
   var tile=stashTileByKey(key);
   if(!tile)return false;
@@ -4302,7 +4395,9 @@ function renderStash(){
   }else{
     detailHTML="ダブルタップ／スワイプでスタッシュ⇔インベントリを移動、装備品は装備枠へスワイプかボタンで装備。"+
       "重なるアイテムは選択すると下に個数パラメータが出て、その個数だけ移動します。"+
-      "売却はスタッシュの物を選択して「売る」。";
+      "売却はスタッシュの物を選択して「売る」。"+
+      "PC：右クリックでスタックの半分持ち（そのままドラッグで半分だけ移動、クリックだけなら個数が半分になる）、"+
+      "Shift＋左クリックでそのスタックを全部即売却。";
   }
   $("stash-detail").innerHTML=detailHTML;
   /* 個数パラメータは被せず、操作欄の空きスペースにだけ出す */
@@ -4370,6 +4465,14 @@ function renderStash(){
       if(charSelKey===key&&tile){moveCharTileToStash(key,null);return;}
       charSelKey=key;stashSelKey=null;charEqSel=null;renderStash();
     },
+    onHalfPick:function(key,tile,qty){
+      charSelKey=key;stashSelKey=null;charEqSel=null;renderStash();
+      qtyParams();
+      if(stashQtyParam&&stashQtyParam.state&&
+         stashQtyParam.state.src==="char"&&stashQtyParam.state.key===key)
+        stashQtyParam.set(qty);
+    },
+    onShiftClick:function(key,tile){sellTileInstant(tile,"char");},
     onCommit:function(newPlaced){
       c.invLayout=layoutAll(crec,newPlaced);saveAccountSoon();renderStash();
     },
@@ -4378,11 +4481,11 @@ function renderStash(){
       if(eqChipAt(px,py,tile))return "⬆ 装備する";
       return inRect(px,py,boardRect("stash-board"))?"スタッシュへ":false;
     },
-    onDropExternal:function(px,py,tile){
+    onDropExternal:function(px,py,tile,qty){
       if(eqChipAt(px,py,tile)){equipTileToChar(tile,"char");return true;}
       var r=boardRect("stash-board");
       if(inRect(px,py,r)){
-        moveCharTileToStash(tile.key,dropCell(px,py,r,STASH_COLS,rows,tile));
+        moveCharTileToStash(tile.key,dropCell(px,py,r,STASH_COLS,rows,tile),qty);
         return true;
       }
       return false;
@@ -4398,6 +4501,14 @@ function renderStash(){
       if(stashSelKey===key&&tile){moveStashTileToChar(key,null);return;}
       stashSelKey=key;charSelKey=null;charEqSel=null;renderStash();
     },
+    onHalfPick:function(key,tile,qty){
+      stashSelKey=key;charSelKey=null;charEqSel=null;renderStash();
+      qtyParams();
+      if(stashQtyParam&&stashQtyParam.state&&
+         stashQtyParam.state.src==="stash"&&stashQtyParam.state.key===key)
+        stashQtyParam.set(qty);
+    },
+    onShiftClick:function(key,tile){sellTileInstant(tile,"stash");},
     onCommit:function(newPlaced){
       Account.stashLayout=layoutAll(rec,newPlaced);saveAccountSoon();renderStash();
     },
@@ -4406,11 +4517,11 @@ function renderStash(){
       if(eqChipAt(px,py,tile))return "⬆ 装備する";
       return inRect(px,py,boardRect("char-board"))?"🎒 インベントリへ":false;
     },
-    onDropExternal:function(px,py,tile){
+    onDropExternal:function(px,py,tile,qty){
       if(eqChipAt(px,py,tile)){equipTileToChar(tile,"stash");return true;}
       var r=boardRect("char-board");
       if(inRect(px,py,r)){
-        moveStashTileToChar(tile.key,dropCell(px,py,r,d.cols,d.rows,tile));
+        moveStashTileToChar(tile.key,dropCell(px,py,r,d.cols,d.rows,tile),qty);
         return true;
       }
       return false;
@@ -4477,10 +4588,11 @@ function stashExpand(){
   toast("スタッシュを拡張しました（"+STASH_COLS+"×"+stashRowsTotal()+"マス）");
   saveAccountSoon();renderMenu();
 }
-/* ショップで買えるのはピストル・包帯・保管庫の鍵と最下位の
-   リュック/アーマー/ヘルメットだけ（火薬はβ26.12.33で販売終了）。
+/* ショップで買えるのはピストル・拳銃弾（β26.12.43から60発₽2,400）・
+   包帯・保管庫の鍵と最下位のリュック/アーマー/ヘルメットだけ
+   （火薬はβ26.12.33で販売終了）。
    他の武器・回復・鍵・弾薬・火薬などは漁り・クラフト・ボットドロップで入手する。 */
-var TRADER_STOCK=["pistol","bandage","key_storage","backpack_s","armor_s","helmet_s"];
+var TRADER_STOCK=["pistol","ammo_pistol","bandage","key_storage","backpack_s","armor_s","helmet_s"];
 var AMMO_PACK={ammo_pistol:60,ammo_smg:160,ammo_shell:24,ammo_rifle:150,ammo_sniper:25};
 function renderTrader(){
   /* トレーダーは購入のみ。売却はスタッシュ画面で物を選択して「売る」 */
@@ -4707,7 +4819,9 @@ function renderCraft(){
       var pct=clamp((1-remain/Math.max(1,cur.dur))*100,0,100);
       prog.innerHTML='<div class="mission"><div class="info"><div class="t">🔨 '+
         esc(itemName(cur.out))+' ×'+cur.n+' 製作中… あと '+Math.ceil(remain/1000)+'秒</div>'+
-        '<div class="bar"><i style="width:'+pct+'%"></i></div></div></div>';
+        '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+        '<div class="d">キャンセルすると素材が全部戻ります</div></div>'+
+        '<button class="btn small" data-craft-cancel="1">キャンセル</button></div>';
     }else prog.innerHTML="";
   }
   var list=CRAFTS.map(function(c,i){return{c:c,i:i};}).filter(function(x){
@@ -4744,6 +4858,25 @@ function checkCraftCompletion(){
   if(isGear(cur.out))assignStashGearDur(cur.out,gearMaxDur(cur.out));
   missionEvent("craft",1);
   toast(itemName(cur.out)+"×"+cur.n+" が完成しました");
+  saveAccountSoon();
+  if($("scr-menu").classList.contains("on"))renderMenu();
+}
+/* クラフトのキャンセル: 使った素材を全部スタッシュに戻す。
+   素材は開始時に crafting.need へ控える。控えのない旧データの製作中は
+   レシピ（完成品・個数・施設が一致するもの）から素材を割り出す。 */
+function cancelCraft(){
+  if(!Account||!Account.crafting)return;
+  if(Date.now()>=Account.crafting.readyAt){checkCraftCompletion();return;}
+  var cur=Account.crafting;Account.crafting=null;
+  var need=cur.need;
+  if(!need){
+    var rec=CRAFTS.filter(function(c){
+      return c.out===cur.out&&c.n===cur.n&&c.fac===cur.fac;
+    })[0];
+    need=rec?rec.need:{};
+  }
+  Object.keys(need).forEach(function(id){stashAdd(id,need[id]);});
+  toast(itemName(cur.out)+"×"+cur.n+" の製作をキャンセル（素材を返却）");
   saveAccountSoon();
   if($("scr-menu").classList.contains("on"))renderMenu();
 }
@@ -5145,6 +5278,8 @@ document.addEventListener("click",function(e){
     if(isGear(id))assignStashGearDur(id,gearMaxDur(id));
     toast(itemName(id)+(pack>1?" "+pack+"発":"")+"を購入");
     saveAccountSoon();renderMenu();
+  }else if(t.dataset.craftCancel){
+    cancelCraft();
   }else if(t.dataset.craft!=null&&t.dataset.craft!==""){
     var c=CRAFTS[+t.dataset.craft];
     if(!craftUnlocked(c)){
@@ -5155,7 +5290,7 @@ document.addEventListener("click",function(e){
     if(!can)return;
     Object.keys(c.need).forEach(function(id2){stashAdd(id2,-c.need[id2]);});
     var durMs=craftDurationMs(c);
-    Account.crafting={out:c.out,n:c.n,fac:c.fac,dur:durMs,readyAt:Date.now()+durMs};
+    Account.crafting={out:c.out,n:c.n,fac:c.fac,need:Object.assign({},c.need),dur:durMs,readyAt:Date.now()+durMs};
     toast(itemName(c.out)+"×"+c.n+" を製作開始（"+Math.round(durMs/1000)+"秒）");
     saveAccountSoon();renderMenu();
   }else if(t.dataset.deliver){
@@ -5178,11 +5313,11 @@ var Raid={
   active:false,me:null,players:{},bots:[],corpses:{},bullets:[],grenades:[],
   tracers:[],particles:[],containersLooted:{},sessionId:"",hostId:"",isHost:false,
   deadline:0,extractIds:[],extractProgress:0,stats:null,lastStateAt:0,lastBotBcAt:0,
-  seenEv:{},footTimer:0,healUntil:0,reloadUntil:0,lastShotAt:0,aimAngle:0,
+  seenEv:{},footTimer:0,healUntil:0,healKind:null,healTimer:null,reloadUntil:0,lastShotAt:0,aimAngle:0,
   lootTarget:null,lootingUntil:0,lootingFrom:0,hitFlash:0,killMsg:"",ended:false,
-  doorsOpen:{},invOpen:false,mapOpen:false,lastMapDrawAt:0,vault:null,
+  doorsOpen:{},invOpen:false,mapOpen:false,lastMapDrawAt:0,vault:null,vaultCooldownUntil:0,
   mapCycle:-1,mapId:"A",warned:{},containerItems:{},lootSearching:false,
-  range:false,scope:false,viewScale:0.8,aimHold:false,aimStartAt:0,aimStartFov:Math.PI*2,aimStartRange:600,aimStartScale:0.8,
+  range:false,scope:false,viewScale:1,aimHold:false,aimStartAt:0,aimStartFov:Math.PI*2,aimStartRange:450,aimStartScale:1,
   noiseEvents:[] /* ホスト用: {x,y,r,t,kind} */
 };
 function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36);}
@@ -5435,7 +5570,7 @@ function startRaid(){
   Raid.players={};Raid.bullets=[];Raid.grenades=[];Raid.tracers=[];Raid.particles=[];
   Raid.noiseEvents=[];
   Raid.deadline=choice.deadline;
-  Raid.scope=false;Raid.aimHold=false;curFov=FOV;curRange=VIEW_RANGE;curScale=BASE_SCALE;Raid.viewScale=BASE_SCALE;
+  Raid.scope=false;Raid.aimHold=false;curFov=FOV;curRange=VIEW_RANGE;curScale=baseScale();Raid.viewScale=curScale;
   var remainMs=Raid.deadline-startNow;
   Raid.warned={m3:remainMs<=3*60*1000,m1:remainMs<=60*1000,m30:remainMs<=30*1000};
   Raid.extractProgress=0;Raid.lootTarget=null;Raid.hitFlash=0;
@@ -5462,7 +5597,7 @@ function startRaid(){
   centerMsg("レイド開始 ― "+mapName(Raid.mapId)+"／"+fmtClockJST(Raid.deadline)+
     "リセット（あと"+fmtRemain(remainMs)+"）脱出地点は緑の円",4200);
   $("ov-inv").classList.remove("on");$("ov-map").classList.remove("on");
-  $("btn-loot").style.display="none";$("btn-window").style.display="none";
+  $("btn-loot").style.display="none";$("btn-window").style.display="none";$("btn-heal-cancel").style.display="none";
   $("scr-raid").classList.remove("loot-on");$("scr-raid").classList.remove("window-on");
   updateHud();
 }
@@ -5473,6 +5608,7 @@ function endRaid(result,killerName){
   clearRaidSnapshot();
   if(Account)Account.raidMark="";
   Input.firing=false;Input.aimId=null;Raid.scope=false;Raid.aimHold=false;Raid.vault=null;
+  if(Raid.healTimer){clearTimeout(Raid.healTimer);Raid.healTimer=null;}Raid.healUntil=0;Raid.healKind=null;$("btn-heal-cancel").style.display="none";
   if(typeof updateScopeButton==="function")updateScopeButton();
   var me=Raid.me;
   var lines=[];
@@ -5557,7 +5693,7 @@ function enterRange(){
     lootingFrom:Raid.lootingFrom,hitFlash:Raid.hitFlash,invOpen:Raid.invOpen,
     mapOpen:Raid.mapOpen,vault:Raid.vault,mapCycle:Raid.mapCycle,mapId:Raid.mapId,
     warned:Raid.warned,scope:Raid.scope,aimHold:Raid.aimHold,
-    lastShotAt:Raid.lastShotAt,healUntil:Raid.healUntil,
+    lastShotAt:Raid.lastShotAt,healUntil:Raid.healUntil,healKind:Raid.healKind,
     reloadUntil:Raid.reloadUntil,aimAngle:Raid.aimAngle,fireHeld:Raid.fireHeld,
     lastSnapAt:Raid.lastSnapAt,tabClosedDeath:Raid.tabClosedDeath,
     noiseEvents:Raid.noiseEvents,active:Raid.active,ended:Raid.ended};
@@ -5581,9 +5717,9 @@ function enterRange(){
   Raid.stats={killBot:0,killPlayer:0,startedAt:Date.now()};
   Raid.invOpen=false;Raid.mapOpen=false;Raid.vault=null;Raid.lootTarget=null;
   Raid.scope=false;Raid.aimHold=false;Raid.aimAngle=0;Raid.fireHeld=false;
-  Raid.lastShotAt=0;Raid.healUntil=0;Raid.reloadUntil=0;Raid.hitFlash=0;
+  Raid.lastShotAt=0;Raid.healUntil=0;Raid.healKind=null;if(Raid.healTimer){clearTimeout(Raid.healTimer);Raid.healTimer=null;}Raid.reloadUntil=0;Raid.hitFlash=0;
   Raid.tabClosedDeath=false;
-  curFov=FOV;curRange=VIEW_RANGE;curScale=BASE_SCALE;Raid.viewScale=BASE_SCALE;
+  curFov=FOV;curRange=VIEW_RANGE;curScale=baseScale();Raid.viewScale=curScale;
   /* 自分を中心に、周りに的を配置（内側6体・外側6体） */
   Raid.bots=[];
   for(var i=0;i<12;i++)
@@ -5592,7 +5728,7 @@ function enterRange(){
   resizeCanvas();
   $("ov-inv").classList.remove("on");$("ov-map").classList.remove("on");
   $("ov-loot").classList.remove("on");$("ov-raidmenu").classList.remove("on");
-  $("btn-loot").style.display="none";$("btn-window").style.display="none";
+  $("btn-loot").style.display="none";$("btn-window").style.display="none";$("btn-heal-cancel").style.display="none";
   $("scr-raid").classList.remove("loot-on");$("scr-raid").classList.remove("window-on");
   centerMsg("🎯 射撃場 ― 周りの的を撃とう。☰メニューで武器変更・ボットを出せる（弾消費なし）",4200);
   updateHud();
@@ -5624,7 +5760,7 @@ function exitRange(){
     if(saved.mapId)Raid.mapId=saved.mapId;
     Raid.warned=saved.warned;Raid.scope=saved.scope;
     Raid.aimHold=saved.aimHold;Raid.lastShotAt=saved.lastShotAt;
-    Raid.healUntil=saved.healUntil;Raid.reloadUntil=saved.reloadUntil;
+    Raid.healUntil=0;Raid.healKind=null;Raid.reloadUntil=saved.reloadUntil; /* 射撃場を挟んだ回復は完了しないので取り消し扱い（アイテムは戻さない） */
     Raid.aimAngle=saved.aimAngle;Raid.fireHeld=saved.fireHeld;
     Raid.lastSnapAt=saved.lastSnapAt;
     Raid.tabClosedDeath=saved.tabClosedDeath;
@@ -6038,15 +6174,38 @@ function applyDoors(){
 }
 
 /* ================= ボット ================= */
-/* ランダム配置の湧き場所を1つ選ぶ。銀行の中（固定の精鋭2体だけ）・
-   鍵部屋・階段・壁の中・脱出地点とプレイヤースポーンの近く・
-   他のボットの近くには置かない */
+/* ランダム配置の湧き場所を1つ選ぶ。構造物（建物）の中に湧きやすく、
+   外には湧きにくくする（約75%が建物内・約25%が屋外）。
+   銀行の中（固定の精鋭2体だけ）・鍵部屋・階段・壁の中・
+   脱出地点とプレイヤースポーンの近く・他のボットの近くには置かない */
+var BOT_INDOOR_RATE=0.75;
 function randomBotHome(rng,tier,placed){
   var bank=BUILDINGS.filter(function(b){return b.id==="bank";})[0];
-  for(var t=0;t<240;t++){
-    var x=140+rng()*(WORLD.w-280),y=140+rng()*(WORLD.h-280);
-    if(bank&&x>bank.x-40&&x<bank.x+bank.w+40&&
-       y>bank.y-40&&y<bank.y+bank.h+40)continue;
+  var houses=BUILDINGS.filter(function(b){return b.id!=="bank";});
+  var totalArea=0;
+  houses.forEach(function(b){totalArea+=b.w*b.h;});
+  /* 建物内か屋外かは最初に決める（試行ごとに引き直すと、壁や間隔で
+     弾かれやすい建物内が実際には減ってしまうため） */
+  var wantIndoor=rng()<BOT_INDOOR_RATE;
+  for(var t=0;t<300;t++){
+    var x,y,bld=null;
+    if(wantIndoor){
+      /* 建物内: 面積に比例して建物を選び、内側に湧く */
+      var pickA=rng()*totalArea;
+      for(var bi=0;bi<houses.length;bi++){
+        pickA-=houses[bi].w*houses[bi].h;
+        if(pickA<=0){bld=houses[bi];break;}
+      }
+      if(!bld)bld=houses[houses.length-1];
+      x=bld.x+44+rng()*(bld.w-88);
+      y=bld.y+44+rng()*(bld.h-88);
+    }else{
+      /* 屋外: 建物の外だけ（建物内に当たったら引き直し） */
+      x=140+rng()*(WORLD.w-280);y=140+rng()*(WORLD.h-280);
+      if(buildingAt(x,y))continue;
+      if(bank&&x>bank.x-40&&x<bank.x+bank.w+40&&
+         y>bank.y-40&&y<bank.y+bank.h+40)continue;
+    }
     if(inLockedRoom(x,y,0)||inStair(x,y)||circleHits(x,y,22,0))continue;
     var bad=false,i;
     for(i=0;i<EXTRACTS.length;i++)
@@ -6055,13 +6214,13 @@ function randomBotHome(rng,tier,placed){
     for(i=0;i<SPAWNS.length;i++)
       if(dist(x,y,SPAWNS[i].x,SPAWNS[i].y)<300){bad=true;break;}
     if(bad)continue;
-    var spacing=t<140?300:180; /* 見つからなければ間隔を緩める */
+    var spacing=t<120?300:(t<220?180:120); /* 見つからなければ間隔を緩める */
     for(i=0;i<placed.length;i++)
       if(dist(x,y,placed[i].x,placed[i].y)<spacing){bad=true;break;}
     if(bad)continue;
-    return{x:x,y:y,tier:tier};
+    return{x:x,y:y,tier:tier,building:bld?bld.id:null};
   }
-  return{x:1080,y:760,tier:tier}; /* 保険（通常はここまで来ない） */
+  return{x:680,y:1940,tier:tier,building:"warehouse"}; /* 保険（通常はここまで来ない） */
 }
 function initBots(){
   /* 配置はリセット周期で決まる（全員同じ）。周期が変われば
@@ -6084,9 +6243,12 @@ function makeBot(i,home,salt){
   function randR(a,b){return a+rng()*(b-a);}
   var weapon=home.tier>=3?pickR(["ar","ar","smg"]):(home.tier===2?pickR(["smg","shotgun","pistol"]):pickR(["pistol","pistol","smg"]));
   var floor=home.floor||0;
+  var homeBld=home.building?BUILDINGS.filter(function(b){return b.id===home.building;})[0]:null;
   var x=home.x,y=home.y;
   for(var t=0;t<12;t++){
     x=home.x+randR(-60,60);y=home.y+randR(-60,60);
+    if(homeBld&&(x<homeBld.x+30||x>homeBld.x+homeBld.w-30||
+       y<homeBld.y+30||y>homeBld.y+homeBld.h-30)){x=home.x;y=home.y;continue;}
     if(!inLockedRoom(x,y,floor)&&!inStair(x,y)&&!circleHits(x,y,22,floor))break;
     x=home.x;y=home.y;
   }
@@ -6111,8 +6273,8 @@ function botPerceive(bot,now){
   candidates.forEach(function(c){
     if(c.floor!==(bot.floor||0))return; /* 階が違う相手は見えない */
     var d=dist(bot.x,bot.y,c.x,c.y);
-    /* ボットの視野はプレイヤー（VIEW_RANGE=600）より小さい。
-       通常は約53%（318）、精鋭でも約63%（378）までしか見えない */
+    /* ボットの視野はプレイヤー（VIEW_RANGE=450）より小さい。
+       通常は約53%（約238）、精鋭でも約63%（約283）までしか見えない */
     var viewRange=VIEW_RANGE*(bot.tier>=3?0.63:0.53);
     /* 円形視野: 全方向が見える（壁で遮られる、窓は通る。階が違う相手は見えない） */
     if(d<viewRange&&losClear(bot.x,bot.y,c.x,c.y,bot.floor)&&d<seenDist){seen=c;seenDist=d;}
@@ -6157,8 +6319,9 @@ function randomWaypoint(bot){
   var bld=bot.building?BUILDINGS.filter(function(b){return b.id===bot.building;})[0]:null;
   for(var t=0;t<12;t++){
     var x,y;
-    if(bld&&(bot.floor||0)===1){
-      /* 2階のボットは建物内を巡回（階段・鍵部屋には入らない） */
+    if(bld){
+      /* 建物内に湧いたボットは巡回も建物の中（階段・鍵部屋には入らない。
+         2階の固定護衛も同じ） */
       x=clamp(bot.home.x+rand(-280,280),bld.x+50,bld.x+bld.w-50);
       y=clamp(bot.home.y+rand(-240,240),bld.y+50,bld.y+bld.h-50);
     }else{
@@ -6219,7 +6382,7 @@ function updateBots(dt,now){
       if(seen){
         /* 距離を保ちつつストレイフ */
         if(now>bot.strafeUntil){bot.strafeDir=Math.random()<0.5?-1:1;bot.strafeUntil=now+rand(700,1600);}
-        var want=bot.weapon==="shotgun"?190:300;
+        var want=bot.weapon==="shotgun"?150:210; /* 新しい視野（通常約238）の中で距離を取る */
         var radial=d>want+50?1:(d<want-70?-0.7:0);
         moveA=bot.angle+bot.strafeDir*1.25;
         var mx=Math.cos(bot.angle)*radial+Math.cos(moveA)*0.8;
@@ -6494,7 +6657,7 @@ function setupInput(){
     /* 左下の窓ボタンの部分はスティック判定を拾わない（ボタン自体が
        上にあるので通常はここに来ないが、念のため矩形でも除外する） */
     if(!Input.isPC){
-      var wb=$("btn-window");
+      var wb=$("btn-heal-cancel").style.display!=="none"?$("btn-heal-cancel"):$("btn-window");
       if(wb&&wb.style.display!=="none"&&wb.offsetParent!==null){
         var wr=rectGame(wb.getBoundingClientRect());
         if(p.x>=wr.left-4&&p.x<=wr.left+wr.width+4&&
@@ -6578,20 +6741,88 @@ function setupInput(){
   });
   setupGrenadeFlick();
   bindHold("btn-loot",function(){tryLoot();});
-  /* 左下の窓ボタン（スティック判定とは分離） */
-  bindHold("btn-window",function(){
-    var t=nearestWindow();if(t)startVault(t.win);
-  });
+  /* 左下の窓ボタン（スティック判定とは分離）。
+     暴発防止（β26.12.41）: 押した瞬間ではなく「その場で離すタップ」
+     の時だけ乗り越える。スティックのつもりで左下を触って指を
+     動かしたらキャンセル、長押しでも発動しない。 */
+  (function(){
+    var el=$("btn-window"),down=null;
+    el.addEventListener("pointerdown",function(e){
+      e.preventDefault();AudioSys.init();
+      down={id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now()};
+      el.classList.add("held");
+      try{el.setPointerCapture(e.pointerId);}catch(err){}
+    });
+    el.addEventListener("pointermove",function(e){
+      if(!down||e.pointerId!==down.id)return;
+      if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>14){
+        down=null;el.classList.remove("held"); /* ドラッグ＝スティック操作 */
+      }
+    });
+    function end(e,fire){
+      if(!down||e.pointerId!==down.id)return;
+      var ok=fire&&performance.now()-down.at<=450&&
+        Math.hypot(e.clientX-down.x,e.clientY-down.y)<=14;
+      down=null;el.classList.remove("held");
+      if(el.blur)el.blur();
+      if(ok)tryVault();
+    }
+    el.addEventListener("pointerup",function(e){end(e,true);});
+    el.addEventListener("pointercancel",function(e){end(e,false);});
+    /* ボタンが途中で消えても up を取りこぼさない */
+    window.addEventListener("pointerup",function(e){end(e,true);});
+    window.addEventListener("pointercancel",function(e){end(e,false);});
+  })();
+  /* 左下の回復キャンセルボタン（窓ボタンと同じ位置・同じ暴発防止）。
+     スティックのつもりで触って指を動かしたらキャンセルされず、
+     その場で離すタップの時だけ回復をキャンセルする */
+  (function(){
+    var el=$("btn-heal-cancel"),down=null;
+    el.addEventListener("pointerdown",function(e){
+      e.preventDefault();AudioSys.init();
+      down={id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now()};
+      el.classList.add("held");
+      try{el.setPointerCapture(e.pointerId);}catch(err){}
+    });
+    el.addEventListener("pointermove",function(e){
+      if(!down||e.pointerId!==down.id)return;
+      if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>14){
+        down=null;el.classList.remove("held"); /* ドラッグ＝スティック操作 */
+      }
+    });
+    function end(e,fire){
+      if(!down||e.pointerId!==down.id)return;
+      var ok=fire&&performance.now()-down.at<=450&&
+        Math.hypot(e.clientX-down.x,e.clientY-down.y)<=14;
+      down=null;el.classList.remove("held");
+      if(el.blur)el.blur();
+      if(ok)cancelHeal();
+    }
+    el.addEventListener("pointerup",function(e){end(e,true);});
+    el.addEventListener("pointercancel",function(e){end(e,false);});
+    window.addEventListener("pointerup",function(e){end(e,true);});
+    window.addEventListener("pointercancel",function(e){end(e,false);});
+  })();
   document.addEventListener("keydown",function(e){
     Input.keys[e.key.toLowerCase()]=true;
     if(!Raid.active)return;
+    var tag=e.target&&e.target.tagName;
+    var typing=tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT";
     if(e.key.toLowerCase()==="r")startReload();
     if(e.key.toLowerCase()==="g")throwGrenade(Raid.aimAngle,520);
-    if(e.key.toLowerCase()==="f")tryLoot();
+    /* Fは漁る・扉だけ（窓は含めない）。押しっぱなしの連打でも暴発しない */
+    if(e.key.toLowerCase()==="f"&&!e.repeat&&!typing&&!e.isComposing)tryLoot();
+    /* 窓の乗り越えはSpace専用（β26.12.41でFから分離） */
+    if((e.code==="Space"||e.key===" ")&&!typing){
+      e.preventDefault(); /* スクロール・ボタン起動を止める */
+      if(!e.repeat&&!e.isComposing)tryVault();
+    }
     if(e.key.toLowerCase()==="i"||e.key==="Tab"){e.preventDefault();toggleInv();}
     if(e.key.toLowerCase()==="m"&&Raid.invOpen&&!e.repeat){
       if(Raid.mapOpen)closeMap();else openMap();
     }
+    /* Xで回復キャンセル（持ち物を開いている間も有効） */
+    if(e.key.toLowerCase()==="x"&&!e.repeat&&!typing&&!e.isComposing)cancelHeal();
     if(e.key.toLowerCase()==="v"&&!e.repeat)toggleScope();
     if(e.key.toLowerCase()==="q"&&!e.repeat)toggleKnife();
     if(e.key==="Escape"&&!e.repeat){
@@ -6604,7 +6835,13 @@ function setupInput(){
       else if(typeof openRaidMenu==="function")openRaidMenu(); /* PCはボタンなし */
     }
   });
-  document.addEventListener("keyup",function(e){Input.keys[e.key.toLowerCase()]=false;});
+  document.addEventListener("keyup",function(e){
+    Input.keys[e.key.toLowerCase()]=false;
+    /* Spaceを離した時のボタン起動（フォーカス中のボタン）も止める */
+    var tag=e.target&&e.target.tagName;
+    if(Raid.active&&(e.code==="Space"||e.key===" ")&&
+       tag!=="INPUT"&&tag!=="TEXTAREA"&&tag!=="SELECT")e.preventDefault();
+  });
 }
 function updateAimFromScreen(sx,sy){
   var cx=gameW()/2,cy=gameH()/2;
@@ -6617,13 +6854,24 @@ function updateAimFromScreen(sx,sy){
 }
 
 /* ================= プレイヤー行動 ================= */
-/* 窓の乗り越え（1階のみ）。近づいて漁るボタン／Fキーで開始し、
-   約1秒の硬直（移動・射撃・回復・持ち物不可）の間に反対側へ出る。
+/* 窓の乗り越え（1階のみ）。近づいて窓ボタン（スマホ）／Spaceキー（PC）
+   でだけ開始し、約1秒の硬直（移動・射撃・回復・持ち物不可）の間に
+   反対側へ出る。漁るボタン／Fキーでは乗り越えない（暴発防止）。
    弾と視線は窓を通るが、通常移動では窓は壁として塞がる。 */
 function isVaulting(){return !!Raid.vault;}
+/* 窓専用の入口。漁り・持ち物を開いている間や、乗り越えた直後の
+   クールダウン中は発動しない（すぐ反対側へ戻る暴発防止） */
+function tryVault(){
+  if(!Raid.active||!Raid.me||!Raid.me.alive||Raid.ended||Raid.range||
+     Raid.lootTarget||Raid.invOpen||isVaulting())return;
+  if($("ov-raidmenu").classList.contains("on"))return; /* メニュー中は発動しない */
+  if(performance.now()<(Raid.vaultCooldownUntil||0))return;
+  var t=nearestWindow();if(t)startVault(t.win);
+}
 function startVault(win){
   var me=Raid.me;
   if(!me||!me.alive||Raid.ended||Raid.invOpen||Raid.vault)return;
+  if(performance.now()<(Raid.vaultCooldownUntil||0))return;
   if((me.floor||0)!==0)return; /* 窓は1階のみ */
   cancelAimHold();
   if(Raid.lootTarget)cancelLoot();
@@ -6661,6 +6909,8 @@ function updateVault(now){
   if(p>=1){
     me.x=v.landX;me.y=v.landY;me.vx=0;me.vy=0;
     Raid.vault=null;
+    /* 着地直後は再乗り越え不可（押しっぱなし・連打で戻る暴発防止） */
+    Raid.vaultCooldownUntil=now+800;
     return false;
   }
   function lerp(a,b,t){return a+(b-a)*t;}
@@ -6863,21 +7113,46 @@ function useHealKind(kind){
     bagRec();
   }
   /* 使用時間: 包帯4秒／救急キット8秒／軍用救急キット12秒。
-     使用中は射撃・ナイフ不可（healUntil で判定） */
+     使用中は射撃・ナイフ不可（healUntil で判定）で、移動も遅くなる
+     （raidLoop の healSlow：通常の45%） */
   var useMs=ITEMS[kind].useMs||4000;
   Raid.healUntil=now+useMs;
   Raid.healKind=kind;
   centerMsg(gridSpec(kind).icon+" "+itemName(kind)+"を使用中…（"+
-    Math.round(useMs/1000)+"秒・HP+"+ITEMS[kind].heal+"）",useMs);
+    Math.round(useMs/1000)+"秒・HP+"+ITEMS[kind].heal+"）"+
+    (Input.isPC?"　Xキーでキャンセル":""),useMs);
   playHeal();
-  if(!Raid.range)missionEvent("heal",1);
-  setTimeout(function(){
+  if(Raid.healTimer)clearTimeout(Raid.healTimer);
+  Raid.healTimer=setTimeout(function(){
+    Raid.healTimer=null;Raid.healKind=null;
+    $("btn-heal-cancel").style.display="none";
     if(!Raid.active||!me.alive)return;
     me.hp=Math.min(100,me.hp+ITEMS[kind].heal);
     if(me.bleeding){me.bleeding=false;centerMsg("🩹 止血した",1600);}
+    if(!Raid.range)missionEvent("heal",1); /* 完了した時だけ数える */
     updateHud();
     if(Raid.invOpen)renderInv();
   },useMs);
+  updateHud();
+  if(Raid.invOpen)renderInv();
+}
+/* 回復キャンセル（β26.12.44）: スマホは左下ボタン（窓ボタンと同じ位置）、
+   PCはXキー。HPは回復しない代わりにアイテムが手持ちに戻り、移動速度の
+   低下（healSlow）もすぐ終わる。射撃場では消費していないので戻さない */
+function cancelHeal(){
+  var me=Raid.me;
+  if(!Raid.active||!me||!me.alive||Raid.ended)return;
+  if(performance.now()>=Raid.healUntil)return; /* 回復中でなければ何もしない */
+  var kind=Raid.healKind;
+  if(Raid.healTimer){clearTimeout(Raid.healTimer);Raid.healTimer=null;}
+  Raid.healUntil=0;Raid.healKind=null;
+  $("btn-heal-cancel").style.display="none";
+  if(kind&&!Raid.range){
+    me.backpack[kind]=(me.backpack[kind]||0)+1;
+    bagRec();
+  }
+  centerMsg("✖ "+(kind?itemName(kind)+"の使用":"回復")+"をキャンセルした"+
+    (kind&&!Raid.range?"（アイテムは戻った）":""),1600);
   updateHud();
   if(Raid.invOpen)renderInv();
 }
@@ -7042,14 +7317,14 @@ function nearestWindow(){
   });
   return best;
 }
+/* 漁るボタン／Fキーの対象は漁りと扉だけ。窓は含めない
+   （窓の近くで漁ろうとして乗り越えてしまう暴発の防止。
+   窓は左下ボタン／Spaceキーの tryVault 専用） */
 function nearestInteractable(){
   if(Raid.range)return null; /* 射撃場に漁り・扉・窓はない */
-  var loot=nearestLootable(),door=nearestDoor(),win=nearestWindow();
-  if(win&&win.d<62)return win; /* 窓に張り付いている時は乗り越え優先 */
-  var best=loot;
-  if(door&&(!best||door.d<best.d))best=door;
-  if(win&&(!best||win.d<best.d))best=win;
-  return best;
+  var loot=nearestLootable(),door=nearestDoor();
+  if(door&&(!loot||door.d<loot.d))return door;
+  return loot;
 }
 function tryUnlock(room){
   var me=Raid.me;
@@ -7104,7 +7379,6 @@ function tryLoot(){
   if(!Raid.active||!Raid.me.alive||Raid.lootTarget||Raid.invOpen||isVaulting())return;
   var t=nearestInteractable();
   if(!t)return;
-  if(t.kind==="window"){startVault(t.win);return;}
   if(t.kind==="door"){tryUnlock(t.room);return;}
   setupLootTarget(t);
   lootSelKey=null;lootBagSelKey=null;
@@ -7262,6 +7536,19 @@ function renderLootItems(){
     cols:LOOT_COLS,rows:LOOT_ROWS,placed:t.placed,overflow:t.overflow,
     editable:false,hiddenKeys:hidden,selectedKey:lootSelKey,
     maxWidth:lootBoardMaxW(LOOT_COLS,LOOT_ROWS,t.overflow.length),
+    onHalfPick:function(key,tile,qty){
+      if(!isStackTile(tile))return;
+      if(lootFitMax(tile)<=0){
+        toast("リュックに入らない（"+itemName(tile.id)+" "+
+          gridSpec(tile.id).w+"×"+gridSpec(tile.id).h+"マス）");
+        playDenied();return;
+      }
+      lootSelKey=key;lootBagSelKey=null;renderLootItems();
+      qtyParams();
+      if(lootQtyParam&&lootQtyParam.state&&
+         lootQtyParam.state.src==="loot"&&lootQtyParam.state.key===key)
+        lootQtyParam.set(qty);
+    },
     onTileTap:function(tile){
       /* 重なる物は1回目のタップで選択（見出し行の空きに個数
          パラメータが出る。被せるUIは出さない）、もう一度タップで
@@ -7300,11 +7587,19 @@ function renderLootItems(){
     editable:true,selectedKey:lootBagSelKey,
     maxWidth:lootBoardMaxW(d.cols,d.rows,rec.overflow.length),
     onSelect:function(key){lootBagSelKey=key;lootSelKey=null;renderLootItems();},
+    onHalfPick:function(key,tile,qty){
+      lootBagSelKey=key;lootSelKey=null;renderLootItems();
+      qtyParams();
+      if(lootQtyParam&&lootQtyParam.state&&
+         lootQtyParam.state.src==="bag"&&lootQtyParam.state.key===key)
+        lootQtyParam.set(qty);
+    },
+    onShiftClick:function(key){lootBagSelKey=key;lootSelKey=null;renderLootItems();},
     onCommit:function(newPlaced){Raid.me.bagLayout=layoutAll(rec,newPlaced);renderLootItems();},
     onCancel:function(){renderLootItems();},
     /* 漁る画面でも自分のマスを外へフリック／ドラッグで捨てられる
        （スタック品は表示中の個数パラメータ通りに捨てる） */
-    onFlickOut:Raid.range?null:function(key){dropFromInv("tile:"+key,true);}
+    onFlickOut:Raid.range?null:function(key,tile,qty){dropFromInv("tile:"+key,true,qty);}
   });
   /* 個数パラメータは被せず、見出し行の空きスペースにだけ出す */
   qtyParams();
@@ -7629,6 +7924,16 @@ function renderInv(){
       }
       invSelKey=key;invDropArm="";renderInv();
     },
+    onHalfPick:function(key,tile,qty){
+      invSelKey=key;invDropArm="";renderInv();
+      qtyParams();
+      if(invQtyParam&&invQtyParam.state&&
+         invQtyParam.state.src==="inv"&&invQtyParam.state.key===key)
+        invQtyParam.set(qty);
+    },
+    /* レイド中は売却できないのでShift＋左クリックは選択だけ
+       （回復の誤使用を防ぐ） */
+    onShiftClick:function(key){invSelKey=key;invDropArm="";renderInv();},
     onCommit:function(newPlaced){me.bagLayout=layoutAll(rec,newPlaced);renderInv();},
     onCancel:function(){renderInv();},
     /* 装備品を装備スロットまで持っていくと装備（交換）できる */
@@ -7648,7 +7953,7 @@ function renderInv(){
     },
     onDragExternalEnd:clearInvEquipHighlight,
     /* 外へフリックで捨てる。地面に落とし物として残り、拾い直せる */
-    onFlickOut:Raid.range?null:function(key){dropFromInv("tile:"+key,true);}
+    onFlickOut:Raid.range?null:function(key,tile,qty){dropFromInv("tile:"+key,true,qty);}
   });
 }
 function invRotateSelected(){
@@ -7923,6 +8228,11 @@ function raidLoop(now){
   /* スコープ中／狙い中は移動が遅い */
   var scopeSlow=(!me.melee&&me.weapon==="sniper"&&(Raid.scope||Raid.aimHold))?0.35:1;
   tx*=scopeSlow;ty*=scopeSlow;
+  /* アイテム使用中（回復：包帯・救急・軍用）とリロード中は移動が遅い
+     （どちらも通常の45%。ダッシュしても歩きより遅い）。
+     両方重なっても45%のままで、二重には遅くならない。終われば元に戻る */
+  var healSlow=(now<Raid.healUntil||now<Raid.reloadUntil)?0.45:1;
+  tx*=healSlow;ty*=healSlow;
   var pSlow=stopMul(me,Date.now());
   tx*=pSlow;ty*=pSlow;
   if(me.vx==null){me.vx=0;me.vy=0;}
@@ -7997,9 +8307,16 @@ function raidLoop(now){
   /* 漁る／開錠ボタン（右下）と窓ボタン（左下）表示 */
   if(!Input.isPC){
     var canAct=me.alive&&!Raid.range&&!Raid.lootTarget&&!Raid.invOpen&&!vaulting;
-    var winNear=canAct?nearestWindow():null;
+    /* 回復中は左下にキャンセルボタン（窓ボタンと同じ位置）を優先表示。
+       持ち物・漁りを開いている間も回復中なら出す（閉じればすぐ押せる） */
+    var healing=me.alive&&performance.now()<Raid.healUntil;
+    $("btn-heal-cancel").style.display=healing?"block":"none";
+    /* 乗り越えた直後のクールダウン中は窓ボタンを出さない（連打で戻る暴発防止）。
+       回復中はキャンセルボタンが同じ位置を占めるので窓ボタンは出さない */
+    var winNear=canAct&&!healing&&performance.now()>=(Raid.vaultCooldownUntil||0)?
+      nearestWindow():null;
     $("btn-window").style.display=winNear?"block":"none";
-    $("scr-raid").classList.toggle("window-on",!!winNear);
+    $("scr-raid").classList.toggle("window-on",!!winNear||healing);
     var near=null;
     if(canAct){
       near=nearestLootable();
@@ -8227,16 +8544,25 @@ function resizeCanvas(){
   darkCanvas.width=viewW*DPR;darkCanvas.height=viewH*DPR;
 }
 var FOV=Math.PI*2; /* 通常視野は円形（全方向が見える。壁で遮られる） */
-var VIEW_RANGE=600,NEAR_R=86; /* プレイヤーの円形視野の半径。
+var VIEW_RANGE=450,NEAR_R=86; /* プレイヤーの円形視野の半径（β26.12.40で600から縮小）。
    ボットの視認距離はこれより小さい（botPerceive参照） */
-var BASE_SCALE=0.8; /* 通常時は少し引いた画角。視野半径VIEW_RANGE自体は変えないので、
-   画面上の視野円が一回り小さくなり、四隅のボタンが視野外に寄る */
+/* 視野の統一: 表示倍率は画面サイズに比例させ、どの画面でも
+   ワールド座標で最大 横VIEW_WORLD_W × 縦VIEW_WORLD_H しか見えないようにする。
+   以前は倍率0.8固定で、PCの大画面では視野円（半径600）が全部見え、
+   スマホでは画面に切れて見える範囲が狭かった（PCが圧倒的に有利）。
+   今は画面が大きいほど倍率が上がって同じ範囲しか見えず、
+   アスペクト比が違っても基準範囲を超えては見えない。 */
+var VIEW_WORLD_W=880,VIEW_WORLD_H=440;
+function baseScale(){return Math.max(gameW()/VIEW_WORLD_W,gameH()/VIEW_WORLD_H);}
 /* スナイパーのスコープ: 引き（ズームアウト）で遠くまで見えるが幅は1/4円の扇型。
+   見える距離はβ26.12.40で今までの2倍（1050→2100）。倍率は通常時の1/4まで
+   引いて、視点も狙う方向へ寄せる（render参照）ので実際に約2100先まで見える。
    通常時は円形視野で、スコープボタンで切り替える（出入りは滑らかに遷移）。
    長押し照準中は、押した時点の視野から溜めに応じて1/6円まで縮小し、
    射程・引きもスコープ値へ寄っていく（スコープ中だけ遠くまで見える）。 */
-var SCOPE_FOV=Math.PI/2,SCOPE_RANGE=1050,SCOPE_SCALE=0.58;
-var curFov=FOV,curRange=VIEW_RANGE,curScale=BASE_SCALE;
+var SCOPE_FOV=Math.PI/2,SCOPE_RANGE=2100,SCOPE_SCALE_MUL=0.25;
+function scopeScale(){return baseScale()*SCOPE_SCALE_MUL;}
+var curFov=FOV,curRange=VIEW_RANGE,curScale=1;
 function viewTarget(now){
   var me=Raid.me;
   if(me&&!me.melee&&me.weapon==="sniper"&&Raid.aimHold){
@@ -8244,12 +8570,12 @@ function viewTarget(now){
     return{
       fov:Raid.aimStartFov+(SNIPER_AIM_FOV-Raid.aimStartFov)*p,
       range:Raid.aimStartRange+(SCOPE_RANGE-Raid.aimStartRange)*p,
-      scale:Raid.aimStartScale+(SCOPE_SCALE-Raid.aimStartScale)*p
+      scale:Raid.aimStartScale+(scopeScale()-Raid.aimStartScale)*p
     };
   }
   var scoped=me&&!me.melee&&me.weapon==="sniper"&&Raid.scope;
-  return scoped?{fov:SCOPE_FOV,range:SCOPE_RANGE,scale:SCOPE_SCALE}
-               :{fov:FOV,range:VIEW_RANGE,scale:BASE_SCALE};
+  return scoped?{fov:SCOPE_FOV,range:SCOPE_RANGE,scale:scopeScale()}
+               :{fov:FOV,range:VIEW_RANGE,scale:baseScale()};
 }
 function toggleScope(){
   if(!Raid.me||Raid.me.melee||Raid.me.weapon!=="sniper")return;
@@ -8422,10 +8748,16 @@ function render(now){
   curScale+=(vt.scale-curScale)*vk;
   Raid.viewScale=curScale;
   var vw=viewW/curScale,vh=viewH/curScale; /* 画面に見えるワールド寸法 */
-  var camX=clamp(me.x-vw/2,0,Math.max(0,WORLD.w-vw));
-  var camY=clamp(me.y-vh/2,0,Math.max(0,WORLD.h-vh));
-  if(WORLD.w<vw)camX=(WORLD.w-vw)/2;
-  if(WORLD.h<vh)camY=(WORLD.h-vh)/2;
+  /* スコープ中／長押し照準中は視点を狙う方向へ寄せて、2100先まで見えるようにする。
+     寄せ量は視野の広がり（curRange）に比例して滑らかに増減する */
+  var scopeAmt=clamp((curRange-VIEW_RANGE)/(SCOPE_RANGE-VIEW_RANGE),0,1);
+  var camOff=scopeAmt*Math.min(vw,vh)*0.28;
+  var focusX=me.x+Math.cos(me.angle)*camOff;
+  var focusY=me.y+Math.sin(me.angle)*camOff;
+  var camX=clamp(focusX-vw/2,-camOff,Math.max(0,WORLD.w-vw)+camOff);
+  var camY=clamp(focusY-vh/2,-camOff,Math.max(0,WORLD.h-vh)+camOff);
+  if(WORLD.w<vw&&scopeAmt<=0)camX=(WORLD.w-vw)/2;
+  if(WORLD.h<vh&&scopeAmt<=0)camY=(WORLD.h-vh)/2;
   Raid.camX=camX;Raid.camY=camY;
   ctx.setTransform(DPR,0,0,DPR,0,0);
   /* 地面 */
@@ -8666,7 +8998,8 @@ function render(now){
       return;
     }
     var mark=(b.floor||0)!==(me.floor||0)?" ▼1階":"";
-    if(b.tier>=3)drawCharacter(b.x,b.y,b.angle,"#6e2f26","#4c1f18",b.hp,"精鋭スカブ"+mark,null,b.maxHp||500);
+    /* 精鋭スカブは紫の服（通常スカブの茶色と見分けられるように） */
+    if(b.tier>=3)drawCharacter(b.x,b.y,b.angle,"#8b46c7","#5e2d8a",b.hp,"精鋭スカブ"+mark,null,b.maxHp||500);
     else drawCharacter(b.x,b.y,b.angle,"#7a4a35","#5d3826",b.hp,"スカブ"+mark,null,b.maxHp||100);
   });
   /* 他プレイヤー */
@@ -9299,7 +9632,7 @@ function openRaidMenu(){
       "ボット討伐 "+Raid.stats.killBot+" / プレイヤー討伐 "+Raid.stats.killPlayer+"<br>"+
       "戦利品の売却額目安 "+fmtMoney(backpackValue())+"<br>"+
       "脱出地点はマップ端の緑の円（緑の三角が方向）"+
-      (Input.isPC?"<br>操作: WASD＋マウス / Rリロード / Gグレ / F漁る・窓 / I持ち物 / Mマップ / Vスコープ / Qナイフ / Esc閉じる":"");
+      (Input.isPC?"<br>操作: WASD＋マウス / Rリロード / Gグレ / F漁る / Space窓 / X回復キャンセル / I持ち物 / Mマップ / Vスコープ / Qナイフ / Esc閉じる":"");
     $("btn-raidmenu-close").textContent="レイドに戻る";
     var quitBtn2=$("btn-raid-quit");
     quitBtn2.textContent="離脱する（装備を失う）";
