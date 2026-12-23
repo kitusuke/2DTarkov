@@ -212,11 +212,12 @@ body.rotated .login-note{margin-top:0;border-top:none;padding-top:0}
 body.rotated .patch-note{margin-top:8px}
 body.rotated #hud-top{max-width:min(580px,calc(var(--gw) - 330px))}
 /* 画面全体を一回り小さくする表示（body.stage-inset）。
-   スペース版（プレビュー、PORTRAIT_CHECK=false）: スペース側のUI
+   URL版（プレビュー、PORTRAIT_CHECK=false）: スペース側のUI
    （上下のバー等）と被らないよう余白を取る。スマホではさらに少し
-   縮小して右側に寄せる（β26.12.61）。
+   縮小して右側に寄せる（β26.12.61。β26.12.74でURL版だけ右寄せを
+   やめ、縦画面回転時は実画面の上へ、横画面は左右中央にした）。
    index書き出し版（PORTRAIT_CHECK=true）: PCは今まで通り全画面、
-   スマホだけ少し縮小して右側に寄せる。
+   スマホだけ少し縮小して右側に寄せる（β26.12.74でも変更なし）。
    余白 --inset-l/r/t/b はゲーム座標系の左/右/上/下の余白で、
    --gw/--gh と合わせてJS（layoutInsets）が実寸で設定する。
    縦画面回転時はゲームの左=実画面の上、右=下、上=右、下=左になる。 */
@@ -288,7 +289,7 @@ html.portrait-lock,html.portrait-lock body{overflow:hidden}
 .item.r5{border-color:#d63a4e;box-shadow:inset 0 3px 0 #ff5a6e}
 .tile.k-weapon{background:#38331d}.tile.k-valuable{background:#3d3420;border-color:#a8894a}
 .tile.k-med{background:#22331f}.tile.k-key{background:#3a3520;border-color:#c8a44a}
-.tile.k-backpack{background:#26323e}.tile.k-armor,.tile.k-helmet{background:#2f2b3e}
+.tile.k-backpack{background:#26323e}.tile.k-armor,.tile.k-helmet,.tile.k-plate{background:#2f2b3e}
 .tile.k-ammo{background:#2a2d1c}.tile.k-material{background:#2e2a22}
 .tile.hidden-item{background:#1d2117;color:#8b947c;border-style:dashed;cursor:default}
 .tile.dragging{opacity:.9;z-index:80;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.55)}
@@ -376,6 +377,12 @@ body.rotated #scr-login{padding:8px 12px}
   .menu-head{gap:8px;font-size:12px}
   .tab{font-size:12.5px}
 }
+/* URL版・縦画面回転スマホ: 上部バーが幅に収まらず右端（実画面の下端）の
+   ログアウトが見切れていたので、名前側を縮めてボタンを全部見せる（β26.12.74） */
+body.rotated.phone .menu-head{gap:6px;padding:4px 8px}
+body.rotated.phone .menu-head .who{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body.rotated.phone .menu-head .spacer{min-width:0}
+body.rotated.phone .menu-head .btn.small{flex:none}
 /* --- ロビー: 出撃 --- */
 .raid-cols{display:flex;gap:10px;height:100%;min-height:0}
 .raid-loadout{flex:1.15;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px;justify-content:flex-start}
@@ -565,8 +572,8 @@ body.low-h .raid-hints .explain li:last-child{display:none}
 .tile.r5{border-color:#d63a4e;box-shadow:inset 0 3px 0 #ff5a6e}
 .tile.sel{border-color:#c8a44a;box-shadow:0 0 0 2px #c8a44a inset}
 /* ===== インベントリ（1画面） =====
-   グリッドは最大リュックの8×7を常時表示し、今のリュックで
-   使えない領域は暗くする。マス目はスタッシュと同じ上限46px。 */
+   グリッドは装備中リュックの実寸だけ表示し、マスを大きくする
+   （β26.12.72。以前は最大8×7枠を常時表示していた） */
 #ov-inv{padding:6px;container-type:inline-size}
 .dialog.inv-dialog{max-width:min(980px,calc(var(--gw) - 12px));max-height:calc(var(--gh) - 12px);overflow:hidden;padding:10px 12px;display:flex;flex-direction:column}
 .inv-head{flex:none;margin-bottom:8px}
@@ -869,17 +876,67 @@ body:not(.pc) .tab.on:active{background:#2c3524}
   letter-spacing:-.2px;font-size:min(10px,calc(var(--cell,46px)*.32))}
 .overflow-tray .tile.k-ammo .cnt{font-size:min(10px,calc(var(--tray,42px)*.32))}
 .item.k-ammo .count-badge{font-size:10.5px;padding:0 6px}
+/* ===== β26.12.70 レイド中の閉じるボタンが押しづらい問題 =====
+   持ち物・マップの✕（42px）と漁りの「閉じる」（高さ34px）が
+   指で狙いにくかったため、スマホ版だけ大きくし、見た目の
+   周囲（ダイアログの余白の範囲内）にも当たり判定を広げる。
+   隣のボタンや下のマスのタップは奪わない範囲に収める。
+   PC版は今まで通り変えない。ヘッダーが高くなった分、
+   グリッド／マップの高さ計算側でも差し引いている */
+body:not(.pc) #ov-inv .x-btn,body:not(.pc) #ov-map .x-btn{
+  position:relative;width:58px;height:58px;border-radius:14px;font-size:27px}
+body:not(.pc) #ov-inv .x-btn::after,body:not(.pc) #ov-map .x-btn::after{
+  content:"";position:absolute;left:-4px;right:-8px;top:-8px;bottom:-6px}
+body:not(.pc) #ov-inv .x-btn:active,body:not(.pc) #ov-map .x-btn:active{
+  background:#7a3a30}
+body:not(.pc) #btn-map-open{min-height:58px;padding:8px 18px;font-size:15px}
+body:not(.pc) #btn-loot-close{position:relative;min-height:56px;
+  padding:8px 28px;font-size:17px}
+body:not(.pc) #btn-loot-close::after{content:"";position:absolute;
+  left:-4px;right:-8px;top:-8px;bottom:-6px}
+body:not(.pc) #btn-loot-close:active{background:#3a4630}
+body:not(.pc) #btn-raidmenu-close{min-height:58px;font-size:17px}
+/* マップの✕を大きくした分、キャンバスを少し小さくして収める */
+body:not(.pc) #map-canvas{width:min(100%,calc((var(--gh) - 134px)*4/3))}
+/* ===== β26.12.72 レイド中の手持ちが見にくい問題 =====
+   持ち物は最大リュック8×7の枠を常時描いていたため、小さいリュックでも
+   マスが小さいままだった。装備中リュックの実寸だけを描き（JS側）、
+   空いた分マスを大きくする。あわせて stage-inset の
+   .dialog{max-height:gh-32px} が持ち物／漁りダイアログの上限を
+   上書きして特大リュックの下段が切れていたので、専用に上限を戻し、
+   スマホでは余白を詰めてグリッドの高さを確保する */
+body.stage-inset .dialog.inv-dialog,body.stage-inset .dialog.loot-dialog{
+  max-height:calc(var(--gh) - 6px)}
+#inv-board{width:100%}
+#inv-board .overflow-label{text-align:center}
+#inv-board .overflow-tray{width:100%;justify-content:center}
+body:not(.pc) #ov-inv,body:not(.pc) #ov-loot{padding:3px}
+body:not(.pc) .dialog.inv-dialog,body:not(.pc) .dialog.loot-dialog{
+  max-width:calc(var(--gw) - 6px);padding:6px 8px}
+body:not(.pc) .inv-head{margin-bottom:4px}
+body:not(.pc) .inv-cols{gap:8px}
+/* 装備欄は4列だと名前・アーマー値が切れるので2列にする */
+body:not(.pc) .inv-side .eq-row{grid-template-columns:1fr 1fr}
+body:not(.pc) .inv-main .sub{margin-bottom:3px;font-size:12px}
+body:not(.pc) #loot-progress{margin:4px 0 5px}
+body:not(.pc) .loot-col-label{height:17px;line-height:17px;margin-bottom:3px}
+/* 手持ちのマス内文字はセルに合わせて少し大きく（名前・アイコン） */
+#inv-board .tile .ic,#loot-bag-board .tile .ic{
+  font-size:clamp(11px,calc(var(--cell)*.42),22px)}
+#inv-board .tile .tn,#loot-bag-board .tile .tn{
+  font-size:clamp(8px,calc(var(--cell)*.24),11px);max-width:2.8em}
 </style>
 </head>
 <body>
 <div id="portrait" role="alert" aria-live="polite"><div class="inner"><span class="phone" aria-hidden="true"></span>横画面にしてください<br><span style="font-size:13px;color:#9aa48c;font-weight:400">2Dタルコフは横画面専用です。端末を横向きにするとそのまま遊べます。</span></div></div>
 <script>
 /* 縦画面の出し分け。
-   スペース版（プレビュー）: false = 縦画面ではゲーム全体を90度回転して
+   URL版（プレビュー）: false = 縦画面ではゲーム全体を90度回転して
    横画面として表示し、画面を一回り小さくしてスペースのUIと
    被らないようにする（タッチ座標も回転・余白対応）。
-   スマホではスペース版・index版とも画面を少し縮小して右側に寄せる
-   （β26.12.61。余白の実寸は layoutInsets が決める）。
+   スマホではURL版・index版とも画面を少し縮小して右側に寄せる
+   （β26.12.61。β26.12.74でURL版だけ右寄せをやめた。
+   余白の実寸は layoutInsets が決める）。
    index.html書き出し版: この false を true に置換すると、PCは全画面表示
    （スマホは上記の縮小・右寄せ）になり、縦画面で「横画面にしてください」
    警告が全面に出てプレイできない（回転はしない）。
@@ -946,6 +1003,48 @@ function isPhoneLayout(){
         <li id="li-reset-login">マップリセット：A :00/:10/:20…／B :05/:15/:25…（出撃時は残り時間の長い方へ）</li>
         <li id="li-reset-lose">脱出すれば戦利品を持ち帰れる</li>
         <li>ワイプ：月曜9:00</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.75</b>
+      <ul>
+        <li>サイト版・URL版・index版・PC版の全部で、同じアカウントならハイドアウト強化（スタッシュ拡張含む）を引き継ぐようにした</li>
+        <li>接続先ごとに記録の新しさが食い違っても、古い記録で新しい強化内容を上書きしないようにした。後から新しい記録が届いたら、その場で取り込む</li>
+        <li>ハイドアウトを強化したら、すぐに全接続先へ保存するようにした（強化直後に閉じても残りやすい）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.74</b>
+      <ul>
+        <li>URL版のスマホ表示でまだ右（縦画面回転時は実画面の下）に寄っていたのを、はっきり左（実画面の上）へ戻した。横画面は左右中央（画面の大きさはそのまま）</li>
+        <li>縦画面回転時に下端で見切れていたログアウトボタンが全部見えるようにした</li>
+        <li>index版とPC版の表示は今まで通り変えていない</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.73</b>
+      <ul>
+        <li>URL版のスマホ表示で右に寄せすぎていたのを少し左に戻した（画面の大きさはそのまま）</li>
+        <li>index版とPC版の表示は今まで通り変えていない</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.72</b>
+      <ul>
+        <li>スカブの武器性能を装備中の銃そのまま反映した（威力・連射間隔・ペレット数・射程・装弾数・耐久・ブレ。ショットガンも1ペレット18で、威力のランダム増減はなし）。通常・精鋭スカブとも撃つたび装弾数と銃耐久が減るが、耐久0・弾なしでも撃てる。銀行の精鋭2体は耐久0のアサルトライフル持ち</li>
+        <li>スカブがアーマー／ヘルメットを装備している時は、防具の効果も反映した。倒すと装備していた武器・防具が、その耐久と装弾数のまま出る</li>
+        <li>アーマーは割合軽減ではなくアーマー値（軽量25／防弾50／重装75／特級100）にした。HPの前にダメージを受け、アーマー値が耐久として減る。ヘルメットは割合軽減のまま。アーマープレート（貴金属2個でクラフト）をレイド中に使うとアーマー値が25回復し、修理をしたらアーマーは全回復する</li>
+        <li>レイド中の持ち物は装備中リュックの実寸だけを表示してマスを大きくした。リュックなし〜特大リュックまで、未配置分も含めて全アイテムが1画面に収まる</li>
+        <li>特大リュックで手持ちの下段が切れることがあった問題を直した（漁り画面の自分のリュックも同じ）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.71</b>
+      <ul>
+        <li>ピストルの威力を17から20に上げた</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.70</b>
+      <ul>
+        <li>ナイフの威力を40から30に下げた</li>
+        <li>スマホ版のレイド中で、持ち物・マップの✕ボタンと漁りの「閉じる」ボタンを大きくして指で押しやすくした（周りの当たり判定も少し広げた）</li>
+        <li>レイドメニューの「レイドに戻る」ボタンも高く大きくした</li>
+        <li>PC版のボタンは今まで通り変えていない</li>
       </ul>
     </div>
     <div class="patch-note"><b>β26.12.69</b>
@@ -1610,12 +1709,12 @@ function isPhoneLayout(){
 <script>
 "use strict";
 /* ================================================================
-   2Dタルコフ β26.12.69
+   2Dタルコフ β26.12.74
    俯瞰レイドFPS。単一index.html + 公開MQTTブローカーでオンライン。
    アカウントは名前+パスワードで暗号化し retained メッセージに保存
    （アルゴURL版と同方式）。ワイプは毎週月曜9:00 JST。
    ================================================================ */
-var VERSION="β26.12.69";
+var VERSION="β26.12.75";
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy);}
@@ -1628,11 +1727,12 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp
 function seedRng(seed){var s=seed>>>0||1;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
 function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0);}
 
-/* ================= 画面回転（スペース版の縦画面）と余白 =================
-   スペース版（PORTRAIT_CHECK=false）で縦画面のとき、#stage 全体をCSSで
-   90度回転して横画面として表示する。スペース版は画面を一回り小さくして
-   スペース側のUIと被らないようにし、スマホではスペース版・index版とも
-   少し縮小して右側に寄せる（β26.12.61。左の余白を大きく、右を小さく）。
+/* ================= 画面回転（URL版の縦画面）と余白 =================
+   URL版（PORTRAIT_CHECK=false）で縦画面のとき、#stage 全体をCSSで
+   90度回転して横画面として表示する。URL版は画面を一回り小さくして
+   スペース側のUIと被らないようにし、スマホではURL版・index版とも
+   少し縮小して右側に寄せる（β26.12.61。左の余白を大きく、右を小さく。
+   β26.12.74でURL版だけ右寄せをやめた。index版・PC版は不変）。
    ゲーム座標系は余白を除いた表示寸法で扱い、タッチ座標は toGameXY で変換する。
    index版（PORTRAIT_CHECK=true）のPCは余白なしの全画面・回転なし（警告表示）。 */
 var ROTATED=false;
@@ -1669,19 +1769,24 @@ function layoutInsets(){
   var W=VIEW.w,H=VIEW.h;
   var phone=isPhoneLayout();
   document.body.classList.toggle("stage-inset",!PORTRAIT_CHECK||phone);
+  document.body.classList.toggle("phone",phone);
   if(!PORTRAIT_CHECK&&ROTATED){
-    /* スペース版・縦画面回転: 実画面の上=ゲーム左、下=ゲーム右。
-       スマホは上（ゲーム左）の余白を増やして右寄せにしつつ、
-       下はスペースのタブバー分をある程度残す */
-    INSET.l=phone?Math.min(96,H*0.11):Math.min(52,H*0.07);
-    INSET.r=phone?Math.min(64,H*0.075):Math.min(80,H*0.11);
+    /* URL版・縦画面回転: 実画面の上=ゲーム左、下=ゲーム右。
+       スマホは実画面の上側にホストUI分の黒余白が入るため、ゲーム左
+       （実画面の上）の余白を小さく、ゲーム右（実画面の下）の余白を
+       大きくして、はっきり実画面の上方向へ寄せる（β26.12.74。
+       β26.12.73で少し左に戻したがまだ下寄りで、下端のログアウトが
+       見切れていた。左右余白の合計は従来通り＝画面サイズ不変） */
+    INSET.l=phone?Math.min(28,H*0.035):Math.min(52,H*0.07);
+    INSET.r=phone?(Math.min(160,H*0.185)-Math.min(28,H*0.035)):Math.min(80,H*0.11);
     INSET.t=INSET.b=phone?Math.min(20,W*0.045):Math.min(16,W*0.03);
   }else if(!PORTRAIT_CHECK){
-    /* スペース版・横画面: 上下はスペースのUI分。スマホは左を広くして右寄せ */
+    /* URL版・横画面: 上下はスペースのUI分。スマホは右寄せをやめて
+       左右中央に置く（β26.12.74。左右余白の合計は従来通りで画面サイズ不変） */
     INSET.t=Math.min(52,H*0.07);
     INSET.b=Math.min(80,H*0.11);
-    INSET.l=phone?clamp(W*0.08,48,72):Math.min(16,W*0.03);
-    INSET.r=phone?16:Math.min(16,W*0.03);
+    INSET.l=phone?clamp(W*0.0495,32,45):Math.min(16,W*0.03);
+    INSET.r=phone?clamp(W*0.0495,32,45):Math.min(16,W*0.03);
   }else if(phone){
     /* index版スマホ: 少し縮小して右側に寄せる（β26.12.62で余白を少し増やし見切れ防止） */
     INSET.l=clamp(W*0.08,48,72);
@@ -1935,10 +2040,12 @@ var ITEMS={
   ammo_rifle:{name:"ライフル弾",kind:"ammo",price:90,rarity:3,desc:"アサルトライフル用。150発で1スタック、2マス使う。レア度はエピック（紫）。"},
   ammo_sniper:{name:"狙撃弾",kind:"ammo",price:350,rarity:4,desc:"スナイパー用。25発で1スタック、2マス使う。レア度はレジェンダリー（橙色）。"},
   metal:{name:"金属片",kind:"material",price:900,desc:"クラフト素材。"},
-  wood:{name:"木材",kind:"material",price:500,desc:"クラフト素材。"},
+  wood:{name:"木材",kind:"material",price:500,desc:"クラフト素材。ショットガン（4個）・小型リュック（2個）のクラフト、作業台Lv2・風呂Lv2/3・スタッシュ拡張の素材、木材回収ミッションの納品に使う。"},
   cloth:{name:"布",kind:"material",price:450,desc:"クラフト素材。"},
   circuit:{name:"電子部品",kind:"material",price:2600,desc:"クラフト素材（貴重）。"},
   powder:{name:"火薬",kind:"material",price:1800,desc:"クラフト素材。"},
+  precious_metal:{name:"貴金属",kind:"material",price:7000,desc:"クラフト素材（貴重）。アーマープレートの材料（2個で1枚）。"},
+  armor_plate:{name:"アーマープレート",kind:"plate",price:16000,armor:25,useMs:4000,desc:"使用4秒。装備中アーマーのアーマー値（耐久）を25回復する（上限まで）。手持ち1マス（3個まで重なる）。貴金属2個でクラフト。"},
   watch:{name:"金時計",kind:"valuable",price:1900,desc:"売れる貴重品。"},
   gem:{name:"宝石",kind:"valuable",price:22000,desc:"ケース入りで2マス使う。非常に高く売れる。"},
   vodka:{name:"ウォッカ",kind:"valuable",price:2000,desc:"大きい瓶で2マス使うウォッカ。"},
@@ -1953,10 +2060,10 @@ var ITEMS={
   backpack_m:{name:"中型リュック",kind:"backpack",price:45000,desc:"装備で持ち物が6×5マスに。"},
   backpack_l:{name:"大型リュック",kind:"backpack",price:95000,desc:"装備で持ち物が7×6マスに。クラフト/漁りで入手。"},
   backpack_xl:{name:"特大リュック",kind:"backpack",price:180000,desc:"装備で持ち物が8×7マスに。入手はかなり難しい。"},
-  armor_s:{name:"軽量ベスト",kind:"armor",price:20000,desc:"装備で被ダメージ-12%・出血確率-5%。"},
-  armor_m:{name:"防弾ベスト",kind:"armor",price:55000,desc:"装備で被ダメージ-24%・出血確率-10%。"},
-  armor_l:{name:"重装アーマー",kind:"armor",price:120000,desc:"装備で被ダメージ-36%・出血確率-15%。クラフト/漁りで入手。"},
-  armor_xl:{name:"特級アーマー",kind:"armor",price:240000,desc:"装備で被ダメージ-48%・出血確率-20%。入手はかなり難しい。"},
+  armor_s:{name:"軽量ベスト",kind:"armor",price:20000,desc:"アーマー値25。HPの前にダメージを受ける（HPの延長）。"},
+  armor_m:{name:"防弾ベスト",kind:"armor",price:55000,desc:"アーマー値50。HPの前にダメージを受ける（HPの延長）。"},
+  armor_l:{name:"重装アーマー",kind:"armor",price:120000,desc:"アーマー値75。HPの前にダメージを受ける（HPの延長）。クラフト/漁りで入手。"},
+  armor_xl:{name:"特級アーマー",kind:"armor",price:240000,desc:"アーマー値100。HPの前にダメージを受ける（HPの延長）。入手はかなり難しい。"},
   helmet_s:{name:"軽量ヘルメット",kind:"helmet",price:15000,desc:"装備で被ダメージ-8%・出血確率-3%。"},
   helmet_m:{name:"防弾ヘルメット",kind:"helmet",price:40000,desc:"装備で被ダメージ-16%・出血確率-6%。"},
   helmet_l:{name:"重装ヘルメット",kind:"helmet",price:90000,desc:"装備で被ダメージ-24%・出血確率-9%。クラフト/漁りで入手。"},
@@ -1968,7 +2075,7 @@ var ITEMS={
 };
 var KEY_IDS=["key_storage","key_med","key_armory","key_vault"];
 var WEAPONS={
-  pistol:{name:"ピストル",ammo:"ammo_pistol",dmg:17,rate:330,mag:12,reload:1300,range:560,spread:0.035,pellets:1,auto:false,bspeed:950,noise:620,kick:2},
+  pistol:{name:"ピストル",ammo:"ammo_pistol",dmg:20,rate:330,mag:12,reload:1300,range:560,spread:0.035,pellets:1,auto:false,bspeed:950,noise:620,kick:2},
   smg:{name:"サブマシンガン",ammo:"ammo_smg",dmg:12,rate:85,mag:32,reload:1700,range:540,spread:0.06,pellets:1,auto:true,bspeed:950,noise:640,kick:1.4},
   /* dmg18×8ペレット=144: 全弾命中で通常ボット（HP100）を一発で倒せる。精鋭はHP300（通常の3倍）。
      spread0.30＋ペレット散り0.05で、最初の扇は全角約40度（静止・耐久満タン時） */
@@ -2023,8 +2130,9 @@ function shotgunSpreadFactor(charge){
 /* ナイフ: 無料で常時所持する近接武器。スタッシュ／リュックのマスを使わず、
    死んでも失わない。銃と切り替えて使う（me.melee=true でナイフ構え）。
    銃を持っていない時（me.weapon=null）もナイフだけで戦える。
-   ナイフ構え中は移動速度が通常の1.2倍（speedMul）。 */
-var KNIFE={name:"ナイフ",dmg:40,rate:420,range:82,speedMul:1.2};
+   ナイフ構え中は移動速度が通常の1.2倍（speedMul）。
+   威力はβ26.12.70で40→30に引き下げ。表示・ダメージともこの値を使う */
+var KNIFE={name:"ナイフ",dmg:30,rate:420,range:82,speedMul:1.2};
 function reserveAmmo(){
   var me=(typeof Raid!=="undefined")?Raid.me:null;
   if(!me||!me.backpack||!me.weapon||!WEAPONS[me.weapon])return 0;
@@ -2056,7 +2164,8 @@ var CRAFTS=[
   {out:"helmet_s",n:1,need:{metal:3,cloth:2},fac:"workbench",lv:1},
   {out:"helmet_m",n:1,need:{metal:5,circuit:1},fac:"workbench",lv:2},
   {out:"helmet_l",n:1,need:{metal:8,circuit:3},fac:"workbench",lv:3},
-  {out:"helmet_xl",n:1,need:{metal:10,circuit:5,powder:2},fac:"workbench",lv:3}
+  {out:"helmet_xl",n:1,need:{metal:10,circuit:5,powder:2},fac:"workbench",lv:3},
+  {out:"armor_plate",n:1,need:{precious_metal:2},fac:"workbench",lv:1}
 ];
 function craftUnlocked(c){return !c.fac||hideoutLv(c.fac)>=(c.lv||1);}
 /* クラフト所要時間。作業台/調薬台のレベルで速くなる */
@@ -2080,6 +2189,7 @@ var ITEM_SHORT={
   ammo_pistol:"拳銃弾",ammo_smg:"SMG弾",ammo_shell:"散弾",
   ammo_rifle:"小銃弾",ammo_sniper:"狙撃弾",
   metal:"金属",wood:"木材",cloth:"布",circuit:"電子",powder:"火薬",
+  precious_metal:"貴金属",armor_plate:"プレート",
   watch:"時計",gem:"宝石",vodka:"ウォッカ",can:"缶詰",cpu:"CPU",gpu:"GPU",
   meds_rare:"医薬",battery:"大型電池",toolbox:"工具箱",painting:"絵画",
   backpack_s:"リュS",backpack_m:"リュM",backpack_l:"リュL",backpack_xl:"リュXL",
@@ -2091,6 +2201,7 @@ function itemShort(id){return ITEM_SHORT[id]||itemName(id);}
 /* 耐久値の表示（耐久のない物は空文字） */
 function durText(id,dur){
   if(!isGear(id))return "";
+  if(ARMORS[id])return "アーマー値"+Math.ceil(gearDurClamp(id,dur))+"/"+gearMaxDur(id);
   return "耐久"+Math.ceil(gearDurClamp(id,dur))+"/"+gearMaxDur(id);
 }
 /* 装弾数: 銃の個体ごとに tile.mag / char.weaponMag / pile.gearMag で保持する。
@@ -2177,6 +2288,7 @@ var ITEM_GRID={ /* id:[横,縦,スタック上限,アイコン] */
   grenade:[1,1,3,"💣"],bandage:[1,1,3,"🩹"],medkit:[2,1,2,"🧰"],surgkit:[2,1,1,"⛑️"],
   ammo_pistol:[1,1,60,"•"],ammo_smg:[1,1,160,"•"],ammo_shell:[1,1,24,"•"],ammo_rifle:[2,1,150,"•"],ammo_sniper:[2,1,25,"•"],
   metal:[1,1,5,"🔩"],wood:[1,1,3,"🪵"],cloth:[1,1,5,"🧵"],circuit:[1,1,3,"🔌"],powder:[1,1,3,"🧨"],
+  precious_metal:[1,1,1,"✨"],armor_plate:[1,1,3,"🛡️"],
   watch:[1,1,3,"⌚"],gem:[2,1,1,"💎"],vodka:[1,2,1,"🍾"],can:[1,1,3,"🥫"],cpu:[2,1,1,"💾"],gpu:[2,2,1,"🖥️"],
   meds_rare:[2,1,1,"💊"],battery:[2,2,1,"🔋"],toolbox:[3,2,1,"🛠️"],painting:[3,2,1,"🖼️"],
   backpack_s:[2,2,1,"🎒"],backpack_m:[3,2,1,"🎒"],backpack_l:[4,3,1,"🎒"],backpack_xl:[4,4,1,"🎒"],
@@ -2186,14 +2298,18 @@ var ITEM_GRID={ /* id:[横,縦,スタック上限,アイコン] */
 };
 var BACKPACKS={backpack_s:{cols:5,rows:4,tier:1},backpack_m:{cols:6,rows:5,tier:2},
   backpack_l:{cols:7,rows:6,tier:3},backpack_xl:{cols:8,rows:7,tier:4}};
-/* red=被ダメージ軽減率、bleed=出血確率の低下率（少しだけ出血しにくくなる） */
-var ARMORS={armor_s:{red:0.12,bleed:0.05,tier:1},armor_m:{red:0.24,bleed:0.10,tier:2},
-  armor_l:{red:0.36,bleed:0.15,tier:3},armor_xl:{red:0.48,bleed:0.20,tier:4}};
+/* アーマーは割合軽減ではなくアーマー値（HPの延長。β26.12.72）。
+   pool=最大アーマー値で、現在の値は armorDur が持つ。被弾時は
+   ヘルメットの割合軽減を先に受け、残りをアーマー値が受け、
+   超えた分だけHPが減る。アーマー値が0になると壊れて防御なし。
+   ヘルメットは従来通り red=被ダメージ軽減率、bleed=出血確率の低下率 */
+var ARMORS={armor_s:{pool:25,tier:1},armor_m:{pool:50,tier:2},
+  armor_l:{pool:75,tier:3},armor_xl:{pool:100,tier:4}};
 var HELMETS={helmet_s:{red:0.08,bleed:0.03,tier:1},helmet_m:{red:0.16,bleed:0.06,tier:2},
   helmet_l:{red:0.24,bleed:0.09,tier:3},helmet_xl:{red:0.32,bleed:0.12,tier:4}};
 var BASE_BAG={cols:4,rows:3}; /* リュックなし（ポケット） */
 /* ピストルは耐久なし（ここに入れない＝耐久表示・修理・破損の対象外） */
-var GEAR_MAX_DUR={armor_s:40,armor_m:70,armor_l:110,armor_xl:160,
+var GEAR_MAX_DUR={armor_s:25,armor_m:50,armor_l:75,armor_xl:100, /* アーマーは耐久=アーマー値 */
   helmet_s:30,helmet_m:50,helmet_l:80,helmet_xl:120,
   smg:100,shotgun:24,ar:150,sniper:25};
 function isGear(id){return !!GEAR_MAX_DUR[id];}
@@ -2308,9 +2424,9 @@ var DISMANTLE_YIELD={
   backpack_s:{cloth:4,wood:2},backpack_m:{cloth:8,metal:2,circuit:1},
   backpack_l:{cloth:12,metal:4,circuit:2},
   backpack_xl:{cloth:16,metal:6,circuit:4,powder:2},
-  armor_s:{cloth:6,metal:2},armor_m:{cloth:8,metal:5,circuit:1},
-  armor_l:{cloth:6,metal:8,circuit:3,powder:2},
-  armor_xl:{metal:12,circuit:5,powder:3},
+  armor_s:{cloth:6,metal:2,precious_metal:1},armor_m:{cloth:8,metal:5,circuit:1,precious_metal:2},
+  armor_l:{cloth:6,metal:8,circuit:3,powder:2,precious_metal:3},
+  armor_xl:{metal:12,circuit:5,powder:3,precious_metal:4},
   helmet_s:{metal:3,cloth:2},helmet_m:{metal:5,circuit:1},
   helmet_l:{metal:8,circuit:3},helmet_xl:{metal:10,circuit:5,powder:2}
 };
@@ -2339,7 +2455,7 @@ function dismantleYield(id,dur){
 function gridSpec(id){
   var g=ITEM_GRID[id]||[1,1,1,"📦"];
   var kind=ITEMS[id]?ITEMS[id].kind:"";
-  var stack=(kind==="med"||kind==="ammo"||kind==="grenade")?g[2]:1;
+  var stack=(kind==="med"||kind==="ammo"||kind==="grenade"||kind==="plate")?g[2]:1;
   return{w:g[0],h:g[1],stack:stack,icon:g[3]};
 }
 function tileSize(p){var s=gridSpec(p.id);return p.rot?{w:s.h,h:s.w}:{w:s.w,h:s.h};}
@@ -2545,7 +2661,7 @@ function trayReserveH(count,colW){
   if(!count)return 0;
   var size=trayTilePx(count);
   var perRow=Math.max(1,Math.floor(colW/(size+6)));
-  return 22+Math.ceil(count/perRow)*(size+6);
+  return 28+Math.ceil(count/perRow)*(size+6); /* ラベル＋余白込みで少し多めに確保 */
 }
 /* ドラッグ中のゴースト（#stage直下に付くタイル表示）の後始末。
    ゴーストはグリッドの外に付くため、ドラッグ中にグリッドが再描画されたり
@@ -2930,7 +3046,7 @@ function tileDetailText(p){
     "（"+itemRarity(p.id).name+"・"+s.w+"×"+s.h+"マス・売値 "+
     fmtMoney(isGear(p.id)?durSellPrice(p.id,p.dur):sellPrice(p.id)*p.n)+
     (WEAPONS[p.id]?"・"+magText(p.id,p.mag):"")+
-    (isGear(p.id)?"・耐久 "+Math.ceil(gearDurClamp(p.id,p.dur))+"/"+gearMaxDur(p.id):"")+
+    (isGear(p.id)?"・"+durText(p.id,p.dur):"")+
     (p.ins?"・🛡️保険加入中":"")+"）";
 }
 /* アイテム詳細。金額（売値・購入価格）・耐久・装弾数・説明などをまとめて出す。
@@ -2948,7 +3064,8 @@ function showItemDetail(p,btnMode){
   row("購入価格",fmtMoney(it.price)+(n>1?" /個":""));
   row("レア度",'<span style="color:'+rar.color+'">'+rar.name+"</span>");
   row("サイズ",s.w+"×"+s.h+"マス");
-  if(isGear(p.id))row("耐久",Math.ceil(gearDurClamp(p.id,p.dur))+"/"+gearMaxDur(p.id));
+  if(isGear(p.id))row(ARMORS[p.id]?"アーマー値":"耐久",
+    Math.ceil(gearDurClamp(p.id,p.dur))+"/"+gearMaxDur(p.id));
   if(WEAPONS[p.id]){
     var w=WEAPONS[p.id];
     row("装弾数",weaponMag(p.id,p.mag)+"/"+w.mag);
@@ -2963,10 +3080,15 @@ function showItemDetail(p,btnMode){
   }
   if(BACKPACKS[p.id])
     row("容量",BACKPACKS[p.id].cols+"×"+BACKPACKS[p.id].rows+"マス");
-  var prot=ARMORS[p.id]||HELMETS[p.id];
-  if(prot){
-    row("被ダメージ","-"+Math.round(prot.red*100)+"%");
-    row("出血確率","-"+Math.round(prot.bleed*100)+"%");
+  if(ARMORS[p.id]){
+    row("効果","HPの前に受ける");
+  }else if(HELMETS[p.id]){
+    row("被ダメージ","-"+Math.round(HELMETS[p.id].red*100)+"%");
+    row("出血確率","-"+Math.round(HELMETS[p.id].bleed*100)+"%");
+  }
+  if(it.kind==="plate"){
+    row("アーマー値","+"+it.armor);
+    row("使用時間",Math.round((it.useMs||4000)/1000)+"秒");
   }
   if(p.ins)row("保険","🛡️加入中");
   card.innerHTML="<h3>"+s.icon+" "+esc(itemName(p.id))+(n>1?" ×"+n:"")+"</h3>"+
@@ -3878,9 +4000,16 @@ var Net={
         client=mqtt.connect(b.url,opts);
       }catch(e){return;}
       client._brokerName=b.name;
+      client._acctSettled=false;client._everConnected=false;client._connectedAt=0;
       self.clients.push(client);
       client.on("connect",function(){
         self.connected=true;self.lastError="";
+        client._acctSettled=true;client._everConnected=true;
+        client._connectedAt=Date.now();self.lastConnectAt=client._connectedAt;
+        /* 再接続したブローカーのretainedは切断中に変わっているかも
+           しれないので、そのブローカーの記録の新しさは未確認に戻す
+           （購読し直したretainedが届いたら記録し直される） */
+        if(typeof acctForgetBroker==="function")acctForgetBroker(b.name);
         if(typeof publishPresence==="function")publishPresence();
         if(typeof publishSessionLock==="function")publishSessionLock(true);
         /* 購読を張り直す */
@@ -3893,6 +4022,7 @@ var Net={
           mirrorAccountOnConnect();
       });
       function onDown(){
+        if(!client._everConnected)client._acctSettled=true;
         self.connected=self.clients.some(function(c){return c.connected;});
         if(typeof renderOnline==="function")renderOnline();
       }
@@ -3902,7 +4032,7 @@ var Net={
         var msg=null;
         try{msg=JSON.parse(payload.toString());}catch(e){msg=null;} /* 空=retained削除 */
         for(var pattern in self.handlers){
-          if(topicMatch(pattern,topic))self.handlers[pattern].forEach(function(h){h(topic,msg);});
+          if(topicMatch(pattern,topic))self.handlers[pattern].forEach(function(h){h(topic,msg,client._brokerName);});
         }
       });
       client.on("error",function(){});
@@ -4251,6 +4381,36 @@ async function sha256hex(s){
 /* ================= アカウント状態 ================= */
 var Account=null; /* {name,pass,money,stash:{},missions:{},clears,wipeId,updatedAt,clearCountedWipe} */
 var myNameHash="";
+/* ---- 全バージョン共通のアカウント同期（β26.12.75） ----
+   サイト版・URL版・index版・PC版は同じ公開ブローカー群の
+   retained記録を共有するが、接続できたブローカーが版・端末ごとに
+   違うと、ブローカー間で記録の新しさが食い違うことがある。
+   以前はログイン時に先に届いた古い記録を掴むと、そのまま
+   updatedAtを新しくして全ブローカーへ上書き保存していたため、
+   別バージョンで強化したハイドアウトが古い状態に巻き戻っていた。
+   対策: (1)ログイン時は接続先が揃うまで待って最新記録を選ぶ
+   (2)伝播だけの保存ではupdatedAtを進めない
+   (3)新しい記録を持つブローカーへは古い記録を書かない
+   (4)ログイン後に新しい記録が遅れて届いたらその場で取り込む */
+var acctKnownByBroker={}; /* ブローカー名 -> {hash,updatedAt} その先で見た記録 */
+var acctKnownHttp=null;   /* {hash,updatedAt} HTTPS経路で見た記録 */
+var acctOwnPublished={};  /* 自分が書いたupdatedAt（自分の記録の反響を無視） */
+var acctLastSaveUpdatedAt=0;
+var acctSyncHash="";      /* 継続同期を購読中のアカウント */
+var acctAdopting=false;
+function acctNoteBroker(broker,hash,updatedAt){
+  if(!broker||!hash)return;
+  var cur=acctKnownByBroker[broker];
+  if(!cur||cur.hash!==hash||(updatedAt||0)>=(cur.updatedAt||0))
+    acctKnownByBroker[broker]={hash:hash,updatedAt:updatedAt||0};
+}
+function acctForgetBroker(broker){delete acctKnownByBroker[broker];}
+function acctNoteHttp(hash,updatedAt){
+  if(!hash)return;
+  if(!acctKnownHttp||acctKnownHttp.hash!==hash||
+     (updatedAt||0)>=(acctKnownHttp.updatedAt||0))
+    acctKnownHttp={hash:hash,updatedAt:updatedAt||0};
+}
 /* アカウント削除の記録（β26.12.63）。
    削除時は acct/rank の retained を空にするのではなく
    {deleted:true,updatedAt:削除時刻} の墓標を残す。削除が届かなかった
@@ -4327,24 +4487,30 @@ var saveChain=Promise.resolve();
 /* 保存は直列化する: 暗号化が非同期なため並行保存すると、古い内容の保存が
    後から retained/端末キャッシュを上書きし、リセット済みの手持ちが
    復活することがあった。呼び出し順に1件ずつ実行し、最後の状態を残す。 */
-function saveAccount(forceHttp){
+function saveAccount(forceHttp,preserveUpdatedAt){
   /* 実行待ちの間にログアウト/アカウント切替があっても、呼び出し時点の
      アカウントを保存する（別アカウントの内容と混ざらないように捕捉）。
      forceHttp=true（登録・ログイン直後）はHTTPSミラーを間引かず即時送る。
+     preserveUpdatedAt=true は内容を変えずに記録を伝播させるだけの保存
+     （ログイン直後・後からつながったブローカーへのミラー）で、
+     updatedAtを進めない。古い記録を掴んでいた場合に、それを
+     「最新」に見せかけて別バージョンの新しい記録を潰さないため。
      戻り値は {mqtt:MQTT接続中か,http:HTTPSへ書けたか} */
+  if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
   var acct=Account,hash=myNameHash;
-  var run=function(){return saveAccountNow(acct,hash,forceHttp);};
+  var run=function(){return saveAccountNow(acct,hash,forceHttp,preserveUpdatedAt);};
   saveChain=saveChain.then(run,run);
   return saveChain;
 }
-async function saveAccountNow(acct,hash,forceHttp){
+async function saveAccountNow(acct,hash,forceHttp,preserveUpdatedAt){
   if(!acct||!hash)return{mqtt:false,http:false};
   /* 削除済みアカウントの保存待ちが後から走って記録を復活させない
      （再登録後のアカウントは updatedAt が削除時刻より新しい） */
   var deletedAt=deletedMarkerAt(hash);
   if(deletedAt&&deletedAt>=(acct.updatedAt||0))
     return{mqtt:false,http:false};
-  acct.updatedAt=Math.max(Date.now(),acct.updatedAt||0);
+  if(!preserveUpdatedAt)
+    acct.updatedAt=Math.max(Date.now(),acct.updatedAt||0);
   /* 配置を整合させてから保存（旧データはここで自動配置される） */
   var saveRec=reconcileLayout(acct.stash,acct.stashLayout||[],
     STASH_COLS,STASH_BASE_ROWS+clamp(acct.stashExpand||0,0,STASH_EXPAND_COSTS.length)*2);
@@ -4356,16 +4522,31 @@ async function saveAccountNow(acct,hash,forceHttp){
   try{
     var enc=await encryptJSON(data,acct.pass);
     enc.updatedAt=data.updatedAt; /* 復号前に新旧判定できるよう封筒にも刻む */
-    try{localStorage.setItem("2dtk-acct-"+hash,JSON.stringify(enc));}catch(e){}
-    Net.publish(TOPIC+"acct/"+hash,enc,true);
+    acctOwnPublished[enc.updatedAt]=true;
+    acctLastSaveUpdatedAt=Math.max(acctLastSaveUpdatedAt,enc.updatedAt);
+    /* 端末キャッシュも、新しい記録を古い記録で上書きしない */
+    try{
+      var cachedRaw=localStorage.getItem("2dtk-acct-"+hash);
+      var cachedAt=cachedRaw?(JSON.parse(cachedRaw).updatedAt||0):0;
+      if(enc.updatedAt>=cachedAt)
+        localStorage.setItem("2dtk-acct-"+hash,JSON.stringify(enc));
+    }catch(e){}
     /* ランキング用公開レコード（所持金のみ） */
     var rank={name:acct.name,money:acct.money,clears:acct.clears,
       wipeId:acct.wipeId,updatedAt:acct.updatedAt};
-    Net.publish(TOPIC+"rank/"+hash,rank,true);
+    publishAccountRecords(hash,enc,rank);
     /* WebSocketが止まるPCでも引き継げるようHTTPSへもミラーする。
        スマホ側の保存でHTTPS側へ伝わっていれば、PCはHTTPSだけで
        名前＋パスワードのログインと全引き継ぎができる */
-    var httpPromise=httpMirrorAccount(hash,enc,rank,!!forceHttp);
+    /* HTTPS側に自分より新しい記録がある時は書かない
+       （別バージョンで進めた記録を古い内容で潰さない） */
+    var httpPromise=(acctKnownHttp&&acctKnownHttp.hash===hash&&
+        acctKnownHttp.updatedAt>enc.updatedAt)?
+      Promise.resolve({ok:Net.httpOk}):
+      httpMirrorAccount(hash,enc,rank,!!forceHttp).then(function(r){
+        if(r&&r.ok)acctNoteHttp(hash,enc.updatedAt);
+        return r;
+      });
     /* MQTTで書けている時はHTTPSの応答を長く待たない（登録を
        待たせない。HTTPSミラー自体は裏で完了する）。
        MQTTが止まっている時はHTTPSで書けたかを確認してから返す */
@@ -4380,34 +4561,127 @@ function saveAccountSoon(){
   if(saveTimer)clearTimeout(saveTimer);
   saveTimer=setTimeout(saveAccount,600);
 }
-/* 新しくつながったブローカーへアカウント記録をミラーする。
-   ただし、そのブローカー側に自分より新しい記録がある場合は
-   上書きしない（別端末で進めたデータを古い記録で潰さないため。
-   次回ログイン時に updatedAt が最新の記録が選ばれる）。 */
-function mirrorAccountOnConnect(){
-  if(!Account||!myNameHash)return;
-  var hash=myNameHash,acct=Account,seen=null,collecting=true;
-  var deletedAt=deletedMarkerAt(hash);
-  Net.subscribe(TOPIC+"acct/"+hash,function(topic,m){
-    if(!collecting||topic!==TOPIC+"acct/"+hash||!m)return;
-    if(m.deleted)deletedAt=Math.max(deletedAt,m.updatedAt||0);
-    else if(m.ct){
-      if(!seen||(m.updatedAt||0)>=(seen.updatedAt||0))seen=m;
-    }
-  });
-  setTimeout(function(){
-    collecting=false;
-    if(Account!==acct)return;
-    /* 削除の墓標が自分の記録より新しければ、記録を出し直さずに
-       ログアウトする（削除が届いていなかった端末の復活防止） */
-    if(deletedAt&&deletedAt>=(acct.updatedAt||0)){
-      markAccountDeleted(hash,deletedAt);
-      if(typeof forceLogout==="function")
-        forceLogout("アカウントが管理者により削除されました");
+/* アカウント記録をブローカーごとに書く。そのブローカーで
+   自分より新しい記録を見ていたら書かない（別バージョンで
+   強化した内容を古い記録で潰さない）。つながった直後で
+   retainedをまだ確認できていないブローカーへは少し待ってから
+   書き、その間に新しい記録が届いたら書くのをやめる。 */
+function publishAccountRecords(hash,enc,rank){
+  Net.clients.forEach(function(c){
+    if(!c.connected)return;
+    var known=acctKnownByBroker[c._brokerName];
+    if(known&&known.hash===hash&&known.updatedAt>enc.updatedAt)return;
+    if((!known||known.hash!==hash)&&c._connectedAt&&
+       Date.now()-c._connectedAt<1200){
+      setTimeout(function(){
+        if(!c.connected)return;
+        if(enc.updatedAt<acctLastSaveUpdatedAt)return; /* もっと新しい保存がある */
+        var k2=acctKnownByBroker[c._brokerName];
+        if(k2&&k2.hash===hash&&k2.updatedAt>enc.updatedAt)return;
+        c.publish(TOPIC+"acct/"+hash,JSON.stringify(enc),{qos:0,retain:true});
+        c.publish(TOPIC+"rank/"+hash,JSON.stringify(rank),{qos:0,retain:true});
+        acctNoteBroker(c._brokerName,hash,enc.updatedAt);
+      },1300-(Date.now()-c._connectedAt));
       return;
     }
-    if(!seen||(acct.updatedAt||0)>=(seen.updatedAt||0))saveAccount();
-  },900);
+    c.publish(TOPIC+"acct/"+hash,JSON.stringify(enc),{qos:0,retain:true});
+    c.publish(TOPIC+"rank/"+hash,JSON.stringify(rank),{qos:0,retain:true});
+    acctNoteBroker(c._brokerName,hash,enc.updatedAt);
+  });
+}
+/* ログイン中ずっと自分のアカウント記録を見張る。別バージョン・
+   別端末で進めた新しい記録が遅れて届いたら取り込むので、
+   サイト版で強化したハイドアウトがURL版にもそのまま出る。 */
+function startAccountSync(hash){
+  if(!hash||acctSyncHash===hash)return;
+  acctSyncHash=hash;
+  Net.subscribe(TOPIC+"acct/"+hash,function(topic,m,broker){
+    if(topic!==TOPIC+"acct/"+hash||!m)return;
+    if(m.updatedAt)acctNoteBroker(broker,hash,m.updatedAt);
+    if(!Account||myNameHash!==hash)return;
+    if(m.deleted){
+      if(m.updatedAt&&(m.updatedAt>=(Account.updatedAt||0))){
+        markAccountDeleted(hash,m.updatedAt);
+        if(typeof forceLogout==="function")
+          forceLogout("アカウントが管理者により削除されました");
+      }
+      return;
+    }
+    if(!m.ct||acctOwnPublished[m.updatedAt])return;
+    if((m.updatedAt||0)<=(Account.updatedAt||0))return;
+    adoptRemoteAccount(m,hash);
+  });
+}
+async function adoptRemoteAccount(enc,hash){
+  if(acctAdopting||!Account||myNameHash!==hash)return;
+  acctAdopting=true;
+  var acctAtStart=Account;
+  try{
+    var data=await decryptJSON(enc,Account.pass);
+    if(!Account||Account!==acctAtStart||myNameHash!==hash)return;
+    if(!data||data.name!==Account.name)return;
+    if(data.createdAt&&Account.createdAt&&
+       data.createdAt!==Account.createdAt)return; /* 作り直し後の記録 */
+    if((data.updatedAt||0)<=(Account.updatedAt||0))return;
+    var hideoutBefore=JSON.stringify(Account.hideout||{});
+    var expandBefore=Account.stashExpand||0;
+    if(saveTimer||(typeof Raid!=="undefined"&&Raid.active)){
+      /* 未保存の変更がある／レイド中は丸ごと差し替えず、
+         強化内容（ハイドアウト・スタッシュ拡張）だけ最大値で取り込む */
+      if(!Account.hideout)Account.hideout={};
+      var rh=data.hideout||{};
+      Object.keys(rh).forEach(function(k){
+        Account.hideout[k]=Math.max(Account.hideout[k]||0,rh[k]||0);
+      });
+      Account.stashExpand=Math.max(Account.stashExpand||0,data.stashExpand||0);
+      if(JSON.stringify(Account.hideout)!==hideoutBefore||
+         (Account.stashExpand||0)!==expandBefore){
+        toast("別バージョンのハイドアウト強化を引き継ぎました");
+        saveAccountSoon();
+        if(typeof renderMenuIfOn==="function")renderMenuIfOn();
+      }
+      return;
+    }
+    Account.money=data.money||0;Account.stash=data.stash||{};
+    Account.stashLayout=data.stashLayout||[];
+    Account.stashExpand=data.stashExpand||0;
+    Account.hideout=data.hideout||{};
+    Account.hp=data.hp!=null?clamp(data.hp,1,100):100;
+    Account.hpAt=data.hpAt||data.updatedAt||0;
+    Account.showerReadyAt=data.showerReadyAt||0;
+    Account.crafting=data.crafting||null;
+    Account.missions=data.missions||{};
+    Account.clears=data.clears||0;Account.wipeId=data.wipeId||0;
+    Account.raidMark=data.raidMark||"";Account.char=data.char||null;
+    Account.clearCountedWipe=data.clearCountedWipe||0;
+    Account.equipResetId=data.equipResetId||"";
+    Account.loAmmo=data.loAmmo||{};Account.vol=data.vol||null;
+    Account.createdAt=data.createdAt||Account.createdAt||0;
+    Account.updatedAt=data.updatedAt||Account.updatedAt;
+    applyWipeIfNeeded();
+    if(typeof applyIdleHpRegen==="function")applyIdleHpRegen();
+    applyAccountVolume();
+    if(JSON.stringify(Account.hideout||{})!==hideoutBefore||
+       (Account.stashExpand||0)!==expandBefore)
+      toast("別バージョンのハイドアウト強化を引き継ぎました");
+    if(typeof renderMenuIfOn==="function")renderMenuIfOn();
+    /* 古い記録のままの接続先へ、取り込んだ最新記録を伝播させる
+       （updatedAtは進めない） */
+    saveAccount(true,true);
+  }catch(e){}finally{acctAdopting=false;}
+}
+/* 新しくつながったブローカーへアカウント記録をミラーする。
+   ただし、そのブローカー側に自分より新しい記録がある場合は
+   上書きしない（publishAccountRecords側で止める）。新しい記録は
+   startAccountSync の購読で届き、その場で取り込まれる。
+   削除の墓標が届いた場合も同じ購読でログアウトする。 */
+function mirrorAccountOnConnect(){
+  if(!Account||!myNameHash)return;
+  var hash=myNameHash,acct=Account;
+  setTimeout(function(){
+    if(Account!==acct||myNameHash!==hash)return;
+    saveAccount(false,true); /* 伝播だけなのでupdatedAtは進めない */
+  },1000);
 }
 /* 音量設定もアカウントに含めて別端末へ引き継ぐ */
 function applyAccountVolume(){
@@ -4455,7 +4729,9 @@ function ensureChar(){
     }
     if(!BACKPACKS[c.bag])c.bag=null;
     if(!ARMORS[c.armor]){c.armor=null;c.armorDur=0;}
+    else c.armorDur=gearDurClamp(c.armor,c.armorDur); /* アーマー値の上限に収める */
     if(!HELMETS[c.helmet]){c.helmet=null;c.helmetDur=0;}
+    else c.helmetDur=gearDurClamp(c.helmet,c.helmetDur);
     if(!c.inv||typeof c.inv!=="object")c.inv={};
     Object.keys(c.inv).forEach(function(id){
       if(!ITEMS[id]||!(c.inv[id]>0))delete c.inv[id];
@@ -4838,7 +5114,8 @@ async function fetchAccountRecord(name,forRegister){
   var hash=myNameHash,candidates=[],collecting=true,firstFoundAt=0;
   var tombstoneAt=deletedMarkerAt(hash);
   lastFetchDeletedAt=tombstoneAt;
-  Net.subscribe(TOPIC+"acct/"+hash,function(topic,m){
+  Net.subscribe(TOPIC+"acct/"+hash,function(topic,m,broker){
+    if(m&&m.updatedAt)acctNoteBroker(broker,hash,m.updatedAt);
     if(!collecting||topic!==TOPIC+"acct/"+hash||!m)return;
     if(m.deleted){
       tombstoneAt=Math.max(tombstoneAt,m.updatedAt||0);
@@ -4857,7 +5134,11 @@ async function fetchAccountRecord(name,forRegister){
     if(r.ok&&r.msg&&r.msg.deleted){
       tombstoneAt=Math.max(tombstoneAt,r.msg.updatedAt||0);
       if(!firstFoundAt)firstFoundAt=Date.now();
-    }else if(r.ok&&r.msg&&r.msg.ct)httpCandidate=r.msg;
+    }else if(r.ok&&r.msg&&r.msg.ct){
+      httpCandidate=r.msg;
+      acctNoteHttp(hash,r.msg.updatedAt||0);
+      if(!firstFoundAt)firstFoundAt=Date.now();
+    }
     return r;
   });
   /* 接続＋retained受信の合計で最大約12.5秒まで待つ。
@@ -4879,17 +5160,23 @@ async function fetchAccountRecord(name,forRegister){
     var elapsed=Date.now()-waitStart;
     /* 記録か墓標のどちらかを見つけたら、他のブローカーから
        反対側の記録が遅れて届く分を少し待ってから新旧で判定する */
+    /* 接続先が揃う（つながる／失敗が確定する）前に確定すると、
+       先に届いた古い記録を掴んで別バージョンの強化を巻き戻す。
+       揃うまでは最大5秒待って、updatedAtが最新の記録を選ぶ */
+    var settled=Net.clients.length>0&&
+      Net.clients.every(function(c){return c._acctSettled||c.connected;});
     if(firstFoundAt&&Date.now()-firstFoundAt>=700&&elapsed>=1200&&
-       (httpDone||elapsed>=6000))break;
+       (httpDone||elapsed>=6000)&&(settled||elapsed>=5000))break;
     if(Net.lastError==="lib"&&httpDone)break;
     var allConnected=Net.clients.length>0&&
       Net.clients.every(function(c){return c.connected;});
-    if(Net.connected&&allConnected&&elapsed>=2600&&httpDone)break;
+    if(Net.connected&&allConnected&&elapsed>=2600&&httpDone&&
+       Date.now()-(Net.lastConnectAt||0)>=700)break;
     var legacyConnected=Net.clients.some(function(c){
       return c.connected&&(c._brokerName==="EMQX"||c._brokerName==="HiveMQ");
     });
-    if(legacyConnected&&elapsed>=3500&&httpDone)break;
-    if(httpCandidate&&elapsed>=4000)break;
+    if(legacyConnected&&elapsed>=5000&&httpDone)break;
+    if(httpCandidate&&elapsed>=5000)break;
     if(Net.httpOk&&httpDone&&!httpCandidate&&elapsed>=6000)break;
     if(elapsed>=12500)break;
     await new Promise(function(r){setTimeout(r,60);});
@@ -4898,22 +5185,22 @@ async function fetchAccountRecord(name,forRegister){
   /* MQTTで何も見つからなければHTTPSの結果を最後まで待つ */
   if(!candidates.length&&!httpDone)await httpPromise;
   if(httpCandidate)candidates.push(httpCandidate);
+  /* 端末キャッシュも候補に入れる（同じ端末の別バージョンで
+     強化した直後など、キャッシュの方が新しい場合がある） */
+  var cached=null;
+  try{var raw=localStorage.getItem("2dtk-acct-"+hash);
+    if(raw)cached=JSON.parse(raw);}catch(e){}
+  if(cached&&cached.ct){
+    if(forRegister&&Net.reachable()&&!candidates.length){
+      /* サーバーに記録がないのに端末キャッシュだけで登録を
+         止めない（削除済みアカウントのキャッシュ残り対策） */
+      try{localStorage.removeItem("2dtk-acct-"+hash);}catch(e){}
+    }else candidates.push(cached);
+  }
   var found=null;
   candidates.forEach(function(m){
     if(!found||(m.updatedAt||0)>=(found.updatedAt||0))found=m;
   });
-  if(!found){
-    var cached=null;
-    try{var raw=localStorage.getItem("2dtk-acct-"+hash);
-      if(raw)cached=JSON.parse(raw);}catch(e){}
-    if(cached&&cached.ct){
-      if(forRegister&&Net.reachable()){
-        /* サーバーに記録がないのに端末キャッシュだけで登録を
-           止めない（削除済みアカウントのキャッシュ残り対策） */
-        try{localStorage.removeItem("2dtk-acct-"+hash);}catch(e){}
-      }else found=cached;
-    }
-  }
   lastFetchDeletedAt=tombstoneAt;
   /* 墓標の方が新しければ削除済み。古い記録は無視して、
      端末キャッシュと保存済みログインも片付ける */
@@ -4974,7 +5261,8 @@ async function doLogin(auto){
       if(idleGain>=1)saveAccountSoon();
       applyAccountVolume();
       enterMenu();
-      saveAccount(true); /* 全ブローカー＋HTTPSへ記録を伝播（別端末引き継ぎ用） */
+      startAccountSync(myNameHash);
+      saveAccount(true,true); /* 全接続先へ記録を伝播（updatedAtは進めない） */
       toast("おかえり、"+name+"（全クリ "+Account.clears+" 回）"+
         (idleGain>=1?"　放置回復でHP+"+Math.floor(idleGain):""));
     }else{
@@ -5037,6 +5325,7 @@ async function doRegister(){
     }
     msg.textContent="";
     enterMenu();
+    startAccountSync(myNameHash);
     showNewPassword("登録完了",name,pass);
     toast("初期資金 "+fmtMoney(INITIAL_MONEY)+" とピストルを支給しました");
   }
@@ -5244,8 +5533,8 @@ function renderRaidSummary(){
     '<span class="warn">なし（ナイフのみ）</span>'));
   lines.push("🎒 リュック："+(c.bag?itemName(c.bag):"なし（ポケット）")+
     "（"+d.cols+"×"+d.rows+"マス）");
-  lines.push("🦺 アーマー："+(c.armor?itemName(c.armor)+"（被ダメ-"+
-    Math.round(ARMORS[c.armor].red*100)+"%・耐久"+Math.ceil(c.armorDur)+"/"+gearMaxDur(c.armor)+"）":"なし")+
+  lines.push("🦺 アーマー："+(c.armor?itemName(c.armor)+"（アーマー値"+
+    Math.ceil(c.armorDur)+"/"+gearMaxDur(c.armor)+"）":"なし")+
     "　🪖 ヘルメット："+(c.helmet?itemName(c.helmet)+"（被ダメ-"+
     Math.round(HELMETS[c.helmet].red*100)+"%・耐久"+Math.ceil(c.helmetDur)+"/"+gearMaxDur(c.helmet)+"）":"なし"));
   var keyCount=0;KEY_IDS.forEach(function(id){keyCount+=charCount(id);});
@@ -5466,7 +5755,7 @@ function repairCharTile(key){
   if(!repairWithStashMaterials(tile.id,durNow))return;
   tile.dur=gearMaxDur(tile.id);
   c.invLayout=layoutAll(rec);
-  toast(itemName(tile.id)+"を修理しました（耐久"+tile.dur+"/"+gearMaxDur(tile.id)+"）");
+  toast(itemName(tile.id)+"を修理しました（"+durText(tile.id,tile.dur)+"）");
   saveAccountSoon();renderMenu();
 }
 function repairCharEq(slot){
@@ -5477,7 +5766,7 @@ function repairCharEq(slot){
   if(!repairWithStashMaterials(id,durNow))return;
   if(slot==="weapon")c.weaponDur=gearMaxDur(id);
   else c[slot+"Dur"]=gearMaxDur(id);
-  toast(itemName(id)+"を修理しました（耐久"+gearMaxDur(id)+"/"+gearMaxDur(id)+"）");
+  toast(itemName(id)+"を修理しました（"+durText(id,gearMaxDur(id))+"）");
   saveAccountSoon();renderMenu();
 }
 /* ---- 銃の保険をかける（スタッシュ画面から） ---- */
@@ -6038,7 +6327,7 @@ function craftCategory(c){
   var kind=ITEMS[c.out].kind;
   if(kind==="weapon"||kind==="grenade")return"weapon";
   if(kind==="med")return"med";
-  if(kind==="backpack"||kind==="armor"||kind==="helmet")return"gear";
+  if(kind==="backpack"||kind==="armor"||kind==="helmet"||kind==="plate")return"gear";
   if(kind==="ammo")return"ammo";
   return"other";
 }
@@ -6231,7 +6520,7 @@ function renderDismantleList(){
           rows.push('<div class="loot-row"><span class="nm">'+esc(itemName(id))+
             ' <span class="hint">'+
             (WEAPONS[id]?magText(id,p.mag)+" ":"")+(p.ins?"🛡️保険加入中（分解で消える） ":"")+
-            (isGear(id)?"耐久 "+Math.ceil(dur)+"/"+gearMaxDur(id)+
+            (isGear(id)?durText(id,dur)+
               (dur<=0?"（破損）":""):"")+'</span></span>'+
             '<span class="vl">→ '+esc(costText(y))+'<br><span class="hint">売却なら '+
             fmtMoney(durSellPrice(id,dur))+'</span></span>'+
@@ -6374,7 +6663,7 @@ function upgradeStashHideout(){
   Object.keys(need).forEach(function(id){stashAdd(id,-need[id]);});
   Account.stashExpand=ex+1;
   toast("スタッシュを拡張しました（"+STASH_COLS+"×"+stashRowsTotal()+"マス）");
-  saveAccountSoon();renderMenu();
+  saveAccount(true);renderMenu(); /* 強化は全バージョンへすぐ保存 */
 }
 function upgradeHideout(key){
   var f=HIDEOUT[key];if(!f)return;
@@ -6406,7 +6695,7 @@ function upgradeHideout(key){
   Account.hideout[key]=lv+1;
   toast(f.name+"を Lv"+(lv+1)+" に強化しました");
   syncUpgradeMissions();
-  saveAccountSoon();renderMenu();
+  saveAccount(true);renderMenu(); /* 強化は全バージョンへすぐ保存 */
 }
 function repairStashTile(key){
   var rec=reconcileLayout(Account.stash,Account.stashLayout||[],
@@ -6428,7 +6717,7 @@ function repairStashTile(key){
   Object.keys(cost).forEach(function(id){stashAdd(id,-cost[id]);});
   tile.dur=gearMaxDur(tile.id);
   Account.stashLayout=layoutAll(rec);
-  toast(itemName(tile.id)+"を修理しました（耐久"+tile.dur+"/"+gearMaxDur(tile.id)+"）");
+  toast(itemName(tile.id)+"を修理しました（"+durText(tile.id,tile.dur)+"）");
   saveAccountSoon();renderMenu();
 }
 function renderMissions(){
@@ -6610,20 +6899,18 @@ function backpackValue(){
   });
   return v;
 }
-/* 防具の合計軽減率（アーマー×ヘルメットの複合） */
-function armorReduction(){
+/* ヘルメットの割合軽減率（アーマーはアーマー値で受けるので割合なし） */
+function helmetReduction(){
   var me=Raid.me;if(!me)return 0;
-  var a=me.armor&&ARMORS[me.armor]&&me.armorDur>0?ARMORS[me.armor].red:0;
-  var h=me.helmet&&HELMETS[me.helmet]&&me.helmetDur>0?HELMETS[me.helmet].red:0;
-  return 1-(1-a)*(1-h);
+  return me.helmet&&HELMETS[me.helmet]&&me.helmetDur>0?HELMETS[me.helmet].red:0;
 }
-/* 防具の出血耐性: アーマー-5〜-20%／ヘルメット-3〜-12%（複合）。
-   耐久0（破損）では効かない。訓練場の出血耐性とは別に掛かる。 */
+/* 出血耐性: ヘルメット-3〜-12%。耐久0（破損）では効かない。
+   アーマーはアーマー値で受け止めた分はHPダメージにならないので、
+   その分だけ出血もしない。訓練場の出血耐性とは別に掛かる */
 function bleedResistMul(){
   var me=Raid.me;if(!me)return 1;
-  var a=me.armor&&ARMORS[me.armor]&&me.armorDur>0?ARMORS[me.armor].bleed:0;
   var h=me.helmet&&HELMETS[me.helmet]&&me.helmetDur>0?HELMETS[me.helmet].bleed:0;
-  return (1-a)*(1-h);
+  return 1-h;
 }
 function assignBagGearDur(id,dur){
   var rec=bagRec();
@@ -6645,14 +6932,14 @@ var LOOT_TABLES={
   material:[["wood",5],["metal",4],["cloth",3],["can",3],["powder",2.8],["ammo_pistol",2]],
   medical:[["bandage",6],["medkit",2.4],["meds_rare",3],["cloth",2],["vodka",1],["ammo_pistol",1],["can",2]],
   tech:[["circuit",3],["cpu",1],["gpu",1],["battery",0.7],["metal",3],["watch",2],["ammo_rifle",2],["ammo_smg",2],["powder",2],["can",2],["cloth",2]],
-  industrial:[["metal",5],["powder",4.4],["circuit",2],["ammo_shell",3],["ammo_rifle",2],["ammo_smg",2],["battery",0.7],["toolbox",0.7],["grenade",1],["wood",2]],
+  industrial:[["metal",5],["powder",4.4],["circuit",2],["precious_metal",0.7],["ammo_shell",3],["ammo_rifle",2],["ammo_smg",2],["battery",0.7],["toolbox",0.7],["grenade",1],["wood",2]],
   goods:[["can",5],["vodka",4],["bandage",2],["cloth",3],["watch",1],["medkit",1],["ammo_pistol",2],["powder",1.6]],
-  valuable:[["watch",2],["gem",1],["cpu",1],["gpu",0.5],["painting",0.6],["circuit",1],["meds_rare",1],["vodka",2],["ammo_sniper",1],["grenade",1],["can",3],["cloth",2],["metal",2]],
+  valuable:[["watch",2],["gem",1],["precious_metal",1.2],["cpu",1],["gpu",0.5],["painting",0.6],["circuit",1],["meds_rare",1],["vodka",2],["ammo_sniper",1],["grenade",1],["can",3],["cloth",2],["metal",2]],
   supply:[["ammo_pistol",3],["ammo_smg",2],["ammo_rifle",2],["battery",0.5],["bandage",2],["can",3],["grenade",1],["metal",2],["medkit",1],["powder",2.8]],
   storage:[["metal",5],["wood",4],["cloth",3],["circuit",2],["powder",3.2],["toolbox",0.6],["vodka",2],["watch",2],["can",2]],
-  armory:[["ammo_rifle",4],["ammo_smg",3],["ammo_shell",3],["ammo_sniper",2],["grenade",2],["powder",3.6],["metal",2]],
+  armory:[["ammo_rifle",4],["ammo_smg",3],["ammo_shell",3],["ammo_sniper",2],["grenade",2],["powder",3.6],["metal",2],["precious_metal",0.8]],
   medstore:[["medkit",5],["bandage",4],["meds_rare",4],["cloth",1],["vodka",1]],
-  vault:[["gem",2],["cpu",2],["gpu",1],["painting",0.8],["watch",2],["circuit",2],["meds_rare",2],["ammo_sniper",1],["grenade",1]]
+  vault:[["gem",2],["cpu",2],["precious_metal",1.5],["gpu",1],["painting",0.8],["watch",2],["circuit",2],["meds_rare",2],["ammo_sniper",1],["grenade",1]]
 };
 /* 武器が出る確率と内訳 [確率, [[武器,重み]...]] */
 var LOOT_WEAPON={
@@ -6745,13 +7032,24 @@ function genContainerLoot(c){
   if(!Object.keys(items).length){add("metal",2);add("powder",2);}
   return items;
 }
+/* スカブの死体の中身。武器・アーマー・ヘルメットは実際に装備していた物が
+   その耐久・装弾数のまま出る（β26.12.72。以前は防具が未装備で、
+   ドロップだけ別抽選だった）。予備弾も残っていた分だけ出る */
 function genBotLoot(bot){
-  var items={};
+  ensureBotLoadout(bot);
+  var items={},gearDur={},gearMag={};
   items[bot.weapon]=1;
-  items[WEAPONS[bot.weapon].ammo]=
-    (bot.weapon==="smg"||bot.weapon==="ar")?randi(30,90):
-    bot.weapon==="shotgun"?randi(8,20):
-    bot.weapon==="sniper"?randi(5,15):randi(15,50);
+  if(isGear(bot.weapon))gearDur[bot.weapon]=[gearDurClamp(bot.weapon,bot.weaponDur)];
+  gearMag[bot.weapon]=[weaponMag(bot.weapon,bot.mag)];
+  if(bot.reserveAmmo>0)items[WEAPONS[bot.weapon].ammo]=bot.reserveAmmo;
+  if(bot.armor){
+    items[bot.armor]=1;
+    gearDur[bot.armor]=[gearDurClamp(bot.armor,bot.armorDur)];
+  }
+  if(bot.helmet){
+    items[bot.helmet]=1;
+    gearDur[bot.helmet]=[gearDurClamp(bot.helmet,bot.helmetDur)];
+  }
   if(Math.random()<0.5)items.bandage=1;
   if(Math.random()<0.3)items.metal=randi(1,3);
   if(bot.tier>=2){if(Math.random()<0.55)items.powder=randi(1,2);}
@@ -6767,20 +7065,16 @@ function genBotLoot(bot){
   if(Math.random()<0.25)
     items[priceWeightedPick(Math.random,[["can",1],["vodka",1],["watch",1]])]=1;
   if(Math.random()<0.18)items.grenade=1;
-  /* ボットの装備（上位ほど落としにくい） */
+  if(bot.tier>=3&&Math.random()<0.18)items.precious_metal=1;
+  else if(bot.tier>=2&&Math.random()<0.06)items.precious_metal=1;
+  /* リュックだけは従来通り抽選（上位ほど落としにくい） */
   if(bot.tier>=3){
     if(Math.random()<0.10)items.backpack_m=1;
     else if(Math.random()<0.03)items.backpack_l=1;
-    if(Math.random()<0.12)items.armor_m=1;
-    else if(Math.random()<0.04)items.armor_l=1;
-    if(Math.random()<0.10)items.helmet_m=1;
-    else if(Math.random()<0.03)items.helmet_l=1;
   }else if(bot.tier>=2){
     if(Math.random()<0.06)items.backpack_s=1;
-    if(Math.random()<0.06)items.armor_s=1;
-    if(Math.random()<0.05)items.helmet_s=1;
   }
-  return items;
+  return{items:items,gearDur:gearDur,gearMag:gearMag};
 }
 
 /* ---- レイド開始/終了 ---- */
@@ -6963,11 +7257,13 @@ function makeRangeTarget(i,angle,dist){
   var x=RANGE_CENTER.x+Math.cos(angle)*dist;
   var y=RANGE_CENTER.y+Math.sin(angle)*dist;
   return{id:"range-target"+i,isTarget:true,rangeHome:{x:x,y:y,angle:angle+Math.PI},
-    home:{x:x,y:y,tier:1},x:x,y:y,tx:x,ty:y,angle:angle+Math.PI,hp:100,
-    weapon:"pistol",tier:1,alive:true,floor:0,building:null,name:"的",
+    home:{x:x,y:y,tier:1},x:x,y:y,tx:x,ty:y,angle:angle+Math.PI,hp:100,maxHp:100,
+    weapon:"pistol",weaponDur:null,mag:0,reserveAmmo:0,
+    armor:null,armorDur:0,helmet:null,helmetDur:0,bleeding:false,bleedAcc:0,
+    tier:1,alive:true,floor:0,building:null,name:"的",
     state:"target",waypoint:null,targetId:null,lastKnown:null,seeSince:0,
     shootCd:999999,burst:0,strafeDir:1,strafeUntil:0,respawnAt:0,stepTimer:0,
-    vx:0,vy:0,curSpeed:0,slowUntil:0,slowMul:1};
+    vx:0,vy:0,curSpeed:0,slowUntil:0,slowMul:1,reloadUntil:0};
 }
 function enterRange(){
   if(!Account||Raid.active)return;
@@ -7080,16 +7376,20 @@ function spawnRangeBot(tier){
   if(dd>RANGE_R-50){x=RANGE_CENTER.x+dx/dd*(RANGE_R-50);
     y=RANGE_CENTER.y+dy/dd*(RANGE_R-50);}
   var elite=tier>=3;
+  var loadout=rollBotLoadout(tier,Math.random);
   var bot={id:"range-bot"+(++Range.botSeq),isTarget:false,
     home:{x:x,y:y,tier:tier},x:x,y:y,tx:x,ty:y,
     angle:Math.atan2(me.y-y,me.x-x),hp:elite?300:100,maxHp:elite?300:100,
-    weapon:elite?pick(["ar","ar","smg"]):pick(["pistol","pistol","smg"]),
+    weapon:loadout.weapon,weaponDur:loadout.weaponDur,mag:loadout.mag,
+    reserveAmmo:loadout.reserveAmmo,armor:loadout.armor,armorDur:loadout.armorDur,
+    helmet:loadout.helmet,helmetDur:loadout.helmetDur,
+    bleeding:false,bleedAcc:0,lastHitId:null,lastHitName:"",lastHitWeapon:"",
     tier:tier,alive:true,floor:0,building:null,
     name:elite?"精鋭スカブ":"スカブ",state:"combat",waypoint:null,
     targetId:Raid.sessionId,lastKnown:{x:me.x,y:me.y,floor:0,t:Date.now()},
     seeSince:Date.now(),shootCd:rand(700,1100),burst:0,strafeDir:1,
     strafeUntil:0,respawnAt:0,stepTimer:0,vx:0,vy:0,curSpeed:0,
-    slowUntil:0,slowMul:1,shootSlowUntil:0};
+    slowUntil:0,slowMul:1,shootSlowUntil:0,reloadUntil:0};
   Raid.bots.push(bot);
   centerMsg((elite?"精鋭ボット":"ボット")+"を出した ― 戦おう！",1800);
   updateHud();
@@ -7330,7 +7630,11 @@ function publishState(force){
       /* tierと配置（home）も送る: ホスト交代時にランダム配置と
          銀行固定の区別を引き継げるように */
       return{id:b.id,x:Math.round(b.x),y:Math.round(b.y),a:+b.angle.toFixed(2),
-        hp:Math.round(b.hp),w:b.weapon,alive:b.alive,f:b.floor||0,
+        hp:Math.round(b.hp),maxHp:b.maxHp||(b.tier>=3?300:100),w:b.weapon,
+        wd:b.weaponDur,mag:b.mag,res:b.reserveAmmo,
+        ar:b.armor||null,ad:Math.round(b.armorDur||0),
+        he:b.helmet||null,hd:Math.round(b.helmetDur||0),bl:b.bleeding?1:0,
+        alive:b.alive,f:b.floor||0,
         tier:b.tier,hx:b.home?Math.round(b.home.x):Math.round(b.x),
         hy:b.home?Math.round(b.home.y):Math.round(b.y),
         hf:b.home?(b.home.floor||0):(b.floor||0),
@@ -7356,6 +7660,7 @@ function electHost(){
   if(Raid.isHost&&!wasHost&&Raid.active){
     /* ホスト交代: 現在のボット状態を引き継いでAI再開 */
     Raid.bots.forEach(function(b){
+      ensureBotLoadout(b);
       if(b.state==null)b.state="patrol";
       if(!b.home)b.home={x:b.x,y:b.y,tier:b.tier||1,floor:b.floor||0,building:b.building||null};
       if(b.building===undefined)b.building=b.home.building||null;
@@ -7380,6 +7685,13 @@ function onStateMsg(m){
       var b=Raid.bots.filter(function(x){return x.id===bm.id;})[0];
       if(!b){b={id:bm.id,x:bm.x,y:bm.y};Raid.bots.push(b);}
       b.tx=bm.x;b.ty=bm.y;b.angle=bm.a;b.hp=bm.hp;b.weapon=bm.w;b.alive=bm.alive;
+      if(bm.maxHp!=null)b.maxHp=bm.maxHp;
+      if(bm.wd!==undefined)b.weaponDur=bm.wd;
+      if(bm.mag!=null)b.mag=bm.mag;
+      if(bm.res!=null)b.reserveAmmo=bm.res;
+      if(bm.ar!==undefined){b.armor=bm.ar;b.armorDur=bm.ad||0;}
+      if(bm.he!==undefined){b.helmet=bm.he;b.helmetDur=bm.hd||0;}
+      if(bm.bl!=null)b.bleeding=!!bm.bl;
       if(bm.f!=null)b.floor=bm.f;
       if(bm.tier!=null)b.tier=bm.tier;
       if(bm.hx!=null)b.home={x:bm.hx,y:bm.hy,tier:bm.tier||b.tier||1,
@@ -7585,6 +7897,85 @@ function randomBotHome(rng,tier,placed){
   }
   return{x:680,y:1940,tier:tier,building:"warehouse",floor:0}; /* 保険（通常はここまで来ない） */
 }
+/* スカブの装備（β26.12.72）: 武器・アーマー・ヘルメットを実際に装備し、
+   性能・耐久・装弾数・予備弾まで戦闘とドロップに反映する。
+   防具の装備率は従来のドロップ率そのまま（tier2: 軽ベスト6%・軽ヘル5%、
+   精鋭: 防ベスト12%／重アーマ4%・防ヘル10%／重ヘル3%）。
+   耐久は使い込んだ状態（アーマー値は上限の45〜95%）で湧く */
+function rollBotLoadout(tier,rng){
+  rng=rng||Math.random;
+  function pickR(arr){return arr[Math.floor(rng()*arr.length)];}
+  var weapon=tier>=3?pickR(["ar","ar","smg"]):
+    (tier===2?pickR(["smg","shotgun","pistol"]):pickR(["pistol","pistol","smg"]));
+  var armor=null,helmet=null,r;
+  if(tier>=3){
+    r=rng();armor=r<0.12?"armor_m":(r<0.16?"armor_l":null);
+    r=rng();helmet=r<0.10?"helmet_m":(r<0.13?"helmet_l":null);
+  }else if(tier>=2){
+    if(rng()<0.06)armor="armor_s";
+    if(rng()<0.05)helmet="helmet_s";
+  }
+  function wornDur(id){
+    return id?Math.max(1,Math.round(gearMaxDur(id)*(0.45+rng()*0.5))):0;
+  }
+  var reserveAmmo=(weapon==="smg"||weapon==="ar")?30+Math.floor(rng()*61):
+    weapon==="shotgun"?8+Math.floor(rng()*13):
+    weapon==="sniper"?5+Math.floor(rng()*11):15+Math.floor(rng()*36);
+  return{weapon:weapon,
+    weaponDur:isGear(weapon)?Math.max(1,Math.round(gearMaxDur(weapon)*(0.55+rng()*0.45))):null,
+    mag:WEAPONS[weapon].mag,reserveAmmo:reserveAmmo,
+    armor:armor,armorDur:wornDur(armor),
+    helmet:helmet,helmetDur:wornDur(helmet)};
+}
+/* 旧ホストから引き継いだ／同期で欠けた装備フィールドを補う */
+function ensureBotLoadout(bot){
+  if(!bot)return bot;
+  if(!WEAPONS[bot.weapon]){
+    var lo=rollBotLoadout(bot.tier||1,Math.random);
+    bot.weapon=lo.weapon;bot.weaponDur=lo.weaponDur;bot.mag=lo.mag;
+    bot.reserveAmmo=lo.reserveAmmo;
+    if(bot.armor===undefined){bot.armor=lo.armor;bot.armorDur=lo.armorDur;}
+    if(bot.helmet===undefined){bot.helmet=lo.helmet;bot.helmetDur=lo.helmetDur;}
+  }
+  if(bot.weaponDur===undefined)
+    bot.weaponDur=isGear(bot.weapon)?gearMaxDur(bot.weapon):null;
+  if(bot.mag==null)bot.mag=WEAPONS[bot.weapon].mag;
+  bot.mag=weaponMag(bot.weapon,bot.mag);
+  if(bot.reserveAmmo==null)bot.reserveAmmo=30;
+  if(bot.armor===undefined){bot.armor=null;bot.armorDur=0;}
+  if(bot.helmet===undefined){bot.helmet=null;bot.helmetDur=0;}
+  if(bot.armor&&ARMORS[bot.armor])bot.armorDur=gearDurClamp(bot.armor,bot.armorDur);
+  if(bot.helmet&&HELMETS[bot.helmet])bot.helmetDur=gearDurClamp(bot.helmet,bot.helmetDur);
+  if(bot.bleeding===undefined){bot.bleeding=false;bot.bleedAcc=0;}
+  if(bot.reloadUntil===undefined)bot.reloadUntil=0;
+  return bot;
+}
+/* スカブの防具計算（プレイヤーと同じ順序）:
+   ヘルメットの割合軽減（爆風は半分）→アーマー値で受ける→残りがHP。
+   戻り値はHPに入るダメージ */
+function applyBotArmor(bot,rawDmg,weaponId){
+  var dmg=rawDmg;
+  var red=bot.helmet&&HELMETS[bot.helmet]&&bot.helmetDur>0?HELMETS[bot.helmet].red:0;
+  if(weaponId==="grenade")red*=0.5;
+  if(red>0){
+    dmg=Math.max(1,Math.round(dmg*(1-red)));
+    var helmetAbsorbed=rawDmg-dmg;
+    if(helmetAbsorbed>0)bot.helmetDur=Math.max(0,bot.helmetDur-Math.max(1,helmetAbsorbed));
+  }
+  if(bot.armor&&ARMORS[bot.armor]&&bot.armorDur>0&&dmg>0){
+    var armorAbsorbed=Math.min(bot.armorDur,dmg);
+    bot.armorDur-=armorAbsorbed;
+    dmg-=armorAbsorbed;
+  }
+  return dmg;
+}
+function botHelmetReduction(bot){
+  return bot.helmet&&HELMETS[bot.helmet]&&bot.helmetDur>0?HELMETS[bot.helmet].red:0;
+}
+function botBleedResistMul(bot){
+  var h=bot.helmet&&HELMETS[bot.helmet]&&bot.helmetDur>0?HELMETS[bot.helmet].bleed:0;
+  return 1-h;
+}
 function initBots(){
   /* 配置はリセット周期で決まる（全員同じ）。周期が変われば
      銀行の精鋭2体以外は別の場所に配置される */
@@ -7630,9 +8021,14 @@ function initBots(){
 function makeBot(i,home,salt){
   /* 初期配置はリセット周期ごとに決まる（全員同じ）。リスポーン時はsaltで変える */
   var rng=seedRng(hashStr("bot"+i+":"+(salt!=null?salt:mapCycleAt(Date.now()))));
-  function pickR(arr){return arr[Math.floor(rng()*arr.length)];}
   function randR(a,b){return a+rng()*(b-a);}
-  var weapon=home.tier>=3?pickR(["ar","ar","smg"]):(home.tier===2?pickR(["smg","shotgun","pistol"]):pickR(["pistol","pistol","smg"]));
+  var loadout=rollBotLoadout(home.tier,rng);
+  /* 銀行の固定精鋭2体は耐久0のアサルトライフル持ち
+     （耐久0でもスカブは撃てる。倒せば耐久0のARが出る） */
+  if(home.fixed&&home.building==="bank"){
+    loadout.weapon="ar";loadout.weaponDur=0;
+    loadout.mag=WEAPONS.ar.mag;
+  }
   var floor=home.floor||0;
   var homeBld=home.building?BUILDINGS.filter(function(b){return b.id===home.building;})[0]:null;
   var x=home.x,y=home.y;
@@ -7646,14 +8042,19 @@ function makeBot(i,home,salt){
     x=home.x;y=home.y;
   }
   return{id:"bot"+i,home:home,x:x,y:y,
-    tx:0,ty:0,angle:randR(0,Math.PI*2),hp:home.tier>=3?300:100,maxHp:home.tier>=3?300:100,weapon:weapon,tier:home.tier,alive:true,
+    tx:0,ty:0,angle:randR(0,Math.PI*2),hp:home.tier>=3?300:100,maxHp:home.tier>=3?300:100,
+    weapon:loadout.weapon,weaponDur:loadout.weaponDur,mag:loadout.mag,
+    reserveAmmo:loadout.reserveAmmo,armor:loadout.armor,armorDur:loadout.armorDur,
+    helmet:loadout.helmet,helmetDur:loadout.helmetDur,
+    bleeding:false,bleedAcc:0,lastHitId:null,lastHitName:"",lastHitWeapon:"",
+    tier:home.tier,alive:true,
     floor:floor,building:home.building||null,
     name:home.tier>=3?"精鋭スカブ":"スカブ",
     state:"patrol",waypoint:null,targetId:null,lastKnown:null,seeSince:0,
     shootCd:randR(400,1200),burst:0,strafeDir:1,strafeUntil:0,respawnAt:0,stepTimer:0,
     path:null,navDest:null,navAt:0,searchKey:0,searchUntil:0,stuckAt:0,
     vault:null,vaultCooldownUntil:0,currentNav:null,vaultBias:randR(0.7,1.4),
-    vx:0,vy:0,curSpeed:0,slowUntil:0,slowMul:1,shootSlowUntil:0};
+    vx:0,vy:0,curSpeed:0,slowUntil:0,slowMul:1,shootSlowUntil:0,reloadUntil:0};
 }
 /* 精鋭スカブの持ち場からの行動範囲。銀行の固定精鋭は特に狭い。
    通常スカブには制限なし（Infinity） */
@@ -8120,6 +8521,20 @@ function updateBots(dt,now){
       }
       return;
     }
+    ensureBotLoadout(bot);
+    /* 出血: プレイヤーと同じく1.2秒ごとにHP-1（止血はしない） */
+    if(bot.bleeding){
+      bot.bleedAcc=(bot.bleedAcc||0)+dt;
+      if(bot.bleedAcc>=1.2){
+        bot.bleedAcc=0;bot.hp-=1;
+        if(bot.hp<=0){
+          killBot(bot,bot.lastHitId,bot.lastHitName,bot.lastHitWeapon);
+          return;
+        }
+      }
+    }
+    /* スカブは弾なしでも撃てるのでリロードはしない */
+    bot.reloadUntil=0;
     /* 窓の乗り越え中は硬直（知覚・射撃・移動は乗り越え処理が進める） */
     if(bot.vault){updateBotVault(bot,dt,now);return;}
     bot.currentNav=null;
@@ -8150,20 +8565,22 @@ function updateBots(dt,now){
           var L=Math.hypot(mx,my)||1;
           desiredVx=mx/L*165;desiredVy=my/L*165;
         }
-        /* 射撃: 反応遅延+バースト+ばらつき */
+        /* 射撃: 反応遅延+バースト+ばらつき。装弾数・耐久は撃つたび
+           減るが、通常・精鋭スカブとも耐久0・弾なしでも撃てる */
         bot.shootCd-=dt*1000;
         var reaction=bot.tier>=3?380:560;
-        if(bot.shootCd<=0&&now-bot.seeSince>reaction&&d<WEAPONS[bot.weapon].range){
+        var w=WEAPONS[bot.weapon];
+        if(bot.shootCd<=0&&now-bot.seeSince>reaction&&d<w.range){
           botShoot(bot,seen,d);
           /* 撃っている間は少し減速する（連射中は毎発で延長される） */
           bot.shootSlowUntil=now+450;
           bot.burst++;
-          var w=WEAPONS[bot.weapon];
-          if(bot.burst>=(w.auto?randi(3,6):1)){bot.burst=0;bot.shootCd=rand(650,1250);
-            /* バースト後の間＝リロード。方向・距離で聞こえる */
-            playReload(false,bot.x,bot.y,bot.floor||0,bot.weapon);
-            sendEv({t:"reload",w:bot.weapon,x:Math.round(bot.x),y:Math.round(bot.y),f:bot.floor||0});}
-          else bot.shootCd=w.rate*rand(1,1.6);
+          if(w.auto&&bot.burst>=randi(3,6)){
+            bot.burst=0;bot.shootCd=rand(650,1250); /* バーストの間 */
+          }else{
+            /* 連射間隔は武器のrate基準（セミは引き金の間隔分だけ遅い） */
+            bot.shootCd=w.rate*(w.auto?rand(1,1.6):rand(1.5,2.2));
+          }
         }
       }else{
         /* 見失った: 最後に見た場所へ（階段へ入って見失ったら反対側の
@@ -8296,59 +8713,106 @@ function updateBots(dt,now){
   Raid.noiseEvents=Raid.noiseEvents.filter(function(n){return now-n.t<3000;});
 }
 function botShoot(bot,target,d){
+  ensureBotLoadout(bot);
   var w=WEAPONS[bot.weapon];
-  var pellets=w.pellets;
+  /* 通常・精鋭スカブとも耐久0・弾なしでも撃てる。
+     装弾数と耐久は撃つたび減り、0で止まる */
+  bot.mag=Math.max(0,(bot.mag||0)-1);
+  if(bot.weaponDur!=null)
+    bot.weaponDur=Math.max(0,bot.weaponDur-weaponDurPerShot(bot.weapon));
   sendEv({t:"shot",w:bot.weapon,x:Math.round(bot.x),y:Math.round(bot.y),a:+bot.angle.toFixed(3),f:bot.floor||0});
   playShot(bot.weapon,bot.x,bot.y,false,bot.floor||0);
+  if(Raid.isHost&&!Raid.range)addNoise(bot.x,bot.y,w.noise,"shot",bot.floor||0);
   if((bot.floor||0)===(Raid.me.floor||0)||((Raid.me.floor||0)===1&&(bot.floor||0)===0)){
     Raid.tracers.push({x:bot.x,y:bot.y,a:bot.angle,range:w.range,t:performance.now(),w:bot.weapon,floor:bot.floor||0});
   }
-  /* 命中判定: 距離と遮蔽で確率。遮蔽物越しは当たらない */
+  /* 命中判定: 距離・遮蔽・武器のブレ・耐久低下・移動ブレで確率。
+     遮蔽物越しは当たらない。威力は武器のdmgそのまま
+     （ショットガンも1ペレット18、ランダム増減なし） */
   if(!losClear(bot.x,bot.y,target.x,target.y,bot.floor))return;
   var hitP=clamp(0.62-d/(w.range*1.7),0.08,0.55);
   if(bot.weapon==="shotgun")hitP=clamp(0.85-d/420,0.1,0.8);
+  hitP*=Math.exp(-w.spread*2); /* ブレが大きい武器ほど当たりにくい */
+  if(bot.weaponDur!=null){
+    var durMul=1+(1-bot.weaponDur/gearMaxDur(bot.weapon))*1.5;
+    hitP/=Math.sqrt(durMul); /* 耐久が減るほどブレ増（プレイヤーと同じ） */
+  }
   hitP/=Math.sqrt(moveSpreadMul(bot.curSpeed||0)); /* 移動中はブレ増（止まると正確） */
-  for(var i=0;i<pellets;i++){
+  for(var i=0;i<w.pellets;i++){
     if(Math.random()<hitP){
-      /* ボットの散弾は従来威力（1ペレット9相当）のまま */
-      var dmg=Math.round(w.dmg*(bot.weapon==="shotgun"?0.5:1)*rand(0.75,1.1));
-      if(target.id===Raid.sessionId)damageMe(dmg,"bot:"+bot.id,bot.name,bot.weapon);
-      else sendEv({t:"phit",target:target.id,dmg:dmg,w:bot.weapon,killerName:bot.name,f:bot.floor||0});
+      if(target.id===Raid.sessionId)damageMe(w.dmg,"bot:"+bot.id,bot.name,bot.weapon);
+      else sendEv({t:"phit",target:target.id,dmg:w.dmg,w:bot.weapon,killerName:bot.name,f:bot.floor||0});
     }
   }
+}
+/* スカブ死亡（射撃・出血共通）。死体には装備していた武器・防具が
+   その耐久・アーマー値・装弾数のまま残る */
+function killBot(bot,fromId,fromName,weaponId){
+  if(!bot||!bot.alive)return;
+  bot.alive=false;bot.hp=0;bot.vault=null;bot.bleeding=false;
+  if(Raid.range){
+    bot.respawnAt=Date.now()+(bot.isTarget?2500:0);
+    if(fromId===Raid.sessionId){
+      Range.kills++;
+      if(bot.isTarget)Range.targetKills++;else Range.botKills++;
+      Raid.stats.killBot++;
+      centerMsg(bot.isTarget?"的を倒した（少しで復活）":bot.name+"を倒した",1600);
+      playHit(true);
+      drawRange();
+    }
+    killfeed((fromName||"?")+" ☠ "+bot.name);
+    updateHud();
+    return;
+  }
+  bot.respawnAt=Date.now()+90000;
+  var loot=genBotLoot(bot);
+  var corpse={id:"corpse-"+bot.id+"-"+Date.now(),x:Math.round(bot.x),y:Math.round(bot.y),
+    name:bot.name,items:loot.items,gearDur:loot.gearDur,gearMag:loot.gearMag,
+    worn:true,floor:bot.floor||0,cycle:mapCycleAt(Date.now()),
+    expire:Math.min(Date.now()+8*60*1000,nextMapResetAt(Date.now()))};
+  Raid.corpses[corpse.id]=corpse;
+  Net.publish(TOPIC+"corpse/"+corpse.id,corpse,true);
+  sendEv({t:"botdeath",killerId:fromId,killerName:fromName||"?",weapon:weaponId||"",botName:bot.name});
+  if(fromId===Raid.sessionId){
+    Raid.stats.killBot++;
+    missionEvent("killBot",1);
+    if(weaponId)missionEvent("weaponKill",1,{weapon:weaponId});
+    if(weaponId==="grenade")missionEvent("grenadeKill",1);
+    centerMsg(bot.name+"を倒した",1600);
+    playHit(true);
+  }
+  killfeed((fromName||"?")+" ☠ "+bot.name);
 }
 function damageBot(botId,dmg,fromId,fromName,weaponId){
   var bot=Raid.bots.filter(function(b){return b.id===botId;})[0];
   if(!bot||!bot.alive)return;
+  ensureBotLoadout(bot);
+  bot.lastHitId=fromId;bot.lastHitName=fromName||"?";bot.lastHitWeapon=weaponId||"";
+  /* 防具反映: ヘルメット割合軽減→アーマー値→HP（的は防具なし） */
+  var hpDmg=bot.isTarget?dmg:applyBotArmor(bot,dmg,weaponId);
+  var beforeHp=bot.hp;
+  bot.hp-=hpDmg;
+  if(!bot.isTarget)applyStopping(bot,weaponId); /* 弾が当たると移動が遅くなる */
+  spawnParticles(bot.x,bot.y,hpDmg>0?"#c0392b":"#9aa48c",5);
+  /* 出血: HPに通った分で確率発生（アーマーで受け止めたら出血しない） */
+  if(!bot.isTarget&&bot.hp>0&&!bot.bleeding&&hpDmg>0){
+    var bleedChance=Math.min(0.5,0.10+hpDmg*0.008)*
+      (1-botHelmetReduction(bot)*0.7)*botBleedResistMul(bot);
+    if(weaponId==="grenade")bleedChance*=1.4;
+    if(Math.random()<bleedChance){bot.bleeding=true;bot.bleedAcc=0;}
+  }
   if(Raid.range){
-    var beforeHp=bot.hp;
-    bot.hp-=dmg;
-    if(!bot.isTarget)applyStopping(bot,weaponId);
-    spawnParticles(bot.x,bot.y,"#c0392b",5);
     if(fromId===Raid.sessionId){
-      Range.hits++;Range.dmg+=Math.min(dmg,Math.max(0,beforeHp));
+      Range.hits++;Range.dmg+=Math.min(hpDmg,Math.max(0,beforeHp));
     }
-    if(bot.hp<=0){
-      bot.alive=false;bot.hp=0;
-      bot.respawnAt=Date.now()+(bot.isTarget?2500:0);
-      if(fromId===Raid.sessionId){
-        Range.kills++;
-        if(bot.isTarget)Range.targetKills++;else Range.botKills++;
-        Raid.stats.killBot++;
-        centerMsg(bot.isTarget?"的を倒した（少しで復活）":bot.name+"を倒した",1600);
-        playHit(true);
-        drawRange();
-      }
-      killfeed((fromName||"?")+" ☠ "+bot.name);
-    }else if(!bot.isTarget){
+    if(bot.hp<=0){killBot(bot,fromId,fromName,weaponId);return;}
+    if(!bot.isTarget){
       bot.state="combat";
       bot.lastKnown={x:Raid.me.x,y:Raid.me.y,floor:0,t:Date.now()};
     }
     updateHud();
     return;
   }
-  bot.hp-=dmg;
-  applyStopping(bot,weaponId); /* 弾が当たると移動が遅くなる */
   bot.state="combat";
   /* 被弾方向から大体の位置を察知（正確な位置は知らない） */
   if(!bot.lastKnown||Date.now()-bot.lastKnown.t>2000){
@@ -8356,62 +8820,42 @@ function damageBot(botId,dmg,fromId,fromName,weaponId){
     if(src)bot.lastKnown={x:src.x+rand(-70,70),y:src.y+rand(-70,70),
       floor:(fromId===Raid.sessionId?(src.floor||0):(src.f||0)),t:Date.now()};
   }
-  spawnParticles(bot.x,bot.y,"#c0392b",5);
-  if(bot.hp<=0){
-    bot.alive=false;bot.hp=0;bot.vault=null;bot.respawnAt=Date.now()+90000;
-    var corpse={id:"corpse-"+bot.id+"-"+Date.now(),x:Math.round(bot.x),y:Math.round(bot.y),
-      name:bot.name,items:genBotLoot(bot),worn:true,floor:bot.floor||0,cycle:mapCycleAt(Date.now()),
-      expire:Math.min(Date.now()+8*60*1000,nextMapResetAt(Date.now()))};
-    Raid.corpses[corpse.id]=corpse;
-    Net.publish(TOPIC+"corpse/"+corpse.id,corpse,true);
-    sendEv({t:"botdeath",killerId:fromId,killerName:fromName||"?",weapon:weaponId||"",botName:bot.name});
-    if(fromId===Raid.sessionId){
-      Raid.stats.killBot++;
-      missionEvent("killBot",1);
-      if(weaponId)missionEvent("weaponKill",1,{weapon:weaponId});
-      if(weaponId==="grenade")missionEvent("grenadeKill",1);
-      centerMsg(bot.name+"を倒した",1600);
-      playHit(true);
-    }
-    killfeed((fromName||"?")+" ☠ "+bot.name);
-  }
+  if(bot.hp<=0)killBot(bot,fromId,fromName,weaponId);
 }
 function damageMe(dmg,fromId,fromName,weaponId){
   var me=Raid.me;
   if(!me.alive||Raid.ended)return;
   var rawDmg=dmg;
-  var red=armorReduction();
-  if(weaponId==="grenade")red*=0.5; /* 爆風は防具の効きが半分 */
+  /* ヘルメットは割合軽減（爆風は効きが半分）。防いだ分だけ耐久が減る */
+  var red=helmetReduction();
+  if(weaponId==="grenade")red*=0.5;
   if(red>0){
     dmg=Math.max(1,Math.round(dmg*(1-red)));
-    /* 防いだ分だけ耐久が減る。0で壊れる */
-    var absorbed=rawDmg-dmg;
-    var aRed=me.armor&&ARMORS[me.armor]&&me.armorDur>0?ARMORS[me.armor].red:0;
-    var hRed=me.helmet&&HELMETS[me.helmet]&&me.helmetDur>0?HELMETS[me.helmet].red:0;
-    var tot=aRed+hRed;
-    if(tot>0&&absorbed>0){
-      if(me.armor){
-        me.armorDur-=Math.max(1,Math.round(absorbed*aRed/tot));
-        if(me.armorDur<=0){
-          me.armorDur=0;
-          centerMsg("🦺 "+itemName(me.armor)+"が壊れた！（防御なし）",2400);
-        }
+    var helmetAbsorbed=rawDmg-dmg;
+    if(me.helmet&&helmetAbsorbed>0){
+      me.helmetDur-=Math.max(1,helmetAbsorbed);
+      if(me.helmetDur<=0){
+        me.helmetDur=0;
+        centerMsg("🪖 "+itemName(me.helmet)+"が壊れた！（防御なし）",2400);
       }
-      if(me.helmet){
-        me.helmetDur-=Math.max(1,Math.round(absorbed*hRed/tot));
-        if(me.helmetDur<=0){
-          me.helmetDur=0;
-          centerMsg("🪖 "+itemName(me.helmet)+"が壊れた！（防御なし）",2400);
-        }
-      }
+    }
+  }
+  /* アーマーはアーマー値（HPの延長）で受ける。超えた分だけHPが減る */
+  if(me.armor&&ARMORS[me.armor]&&me.armorDur>0&&dmg>0){
+    var armorAbsorbed=Math.min(me.armorDur,dmg);
+    me.armorDur-=armorAbsorbed;
+    dmg-=armorAbsorbed;
+    if(me.armorDur<=0){
+      me.armorDur=0;
+      centerMsg("🦺 "+itemName(me.armor)+"のアーマー値がなくなった！",2400);
     }
   }
   me.hp-=dmg;
   applyStopping(me,weaponId); /* 弾が当たると移動が遅くなる */
-  /* 出血: 被弾で確率発生。防具（被ダメ軽減＋出血耐性）と訓練場で
-     確率が下がる。包帯/救急キットで止血 */
-  if(me.hp>0&&!me.bleeding){
-    var bleedChance=Math.min(0.5,0.10+rawDmg*0.008)*(1-armorReduction()*0.7)*
+  /* 出血: HPに通った分で確率発生（アーマーで受け止めたら出血しない）。
+     ヘルメットの軽減・出血耐性と訓練場で確率が下がる。包帯/救急キットで止血 */
+  if(me.hp>0&&!me.bleeding&&dmg>0){
+    var bleedChance=Math.min(0.5,0.10+dmg*0.008)*(1-helmetReduction()*0.7)*
       bleedResistMul()*(1-0.15*hideoutLv("training"));
     if(weaponId==="grenade")bleedChance*=1.4;
     if(Math.random()<bleedChance){
@@ -8998,6 +9442,51 @@ function useHealKind(kind){
   updateHud();
   if(Raid.invOpen)renderInv();
 }
+/* アーマープレート: 持ち物でタップして使う。4秒かけて装備中アーマーの
+   アーマー値（耐久）を25回復する（上限まで）。使用中は回復と同じく
+   射撃不可・移動が遅くなり、キャンセルするとプレートは戻る */
+function useArmorPlate(){
+  var me=Raid.me;
+  if(!me||!me.alive||isVaulting())return;
+  if(!me.armor||!ARMORS[me.armor]){centerMsg("アーマーを装備していない",1400);return;}
+  if(me.armorDur>=gearMaxDur(me.armor)){centerMsg("アーマー値は満タン",1400);return;}
+  var now=performance.now();
+  if(now<Raid.healUntil)return;
+  if(now<Raid.reloadUntil){centerMsg("リロード中は使えない",1400);return;}
+  if(!Raid.range&&medCount("armor_plate")<=0){
+    centerMsg("アーマープレートがない",1400);return;
+  }
+  if(!Raid.range){
+    me.backpack.armor_plate--;
+    if(me.backpack.armor_plate<=0)delete me.backpack.armor_plate;
+    bagRec();
+  }
+  var useMs=ITEMS.armor_plate.useMs||4000;
+  Raid.healUntil=now+useMs;
+  Raid.healKind="armor_plate";
+  centerMsg("🛡️ アーマープレートを使用中…（"+Math.round(useMs/1000)+
+    "秒・アーマー値+"+ITEMS.armor_plate.armor+"）"+
+    (Input.isPC?"　Xキーでキャンセル":""),useMs);
+  playHeal();
+  if(Raid.healTimer)clearTimeout(Raid.healTimer);
+  Raid.healDone=function(){
+    Raid.healTimer=null;Raid.healKind=null;
+    $("btn-heal-cancel").style.display="none";
+    if(!Raid.active||!me.alive)return;
+    if(me.armor&&ARMORS[me.armor]){
+      me.armorDur=Math.min(gearMaxDur(me.armor),
+        me.armorDur+ITEMS.armor_plate.armor);
+      centerMsg("🦺 アーマー値 "+Math.ceil(me.armorDur)+"/"+gearMaxDur(me.armor),1800);
+    }
+    updateHud();
+    if(Raid.invOpen)renderInv();
+  };
+  Raid.healTimer=setTimeout(function(){
+    if(Raid.healDone){var hf=Raid.healDone;Raid.healDone=null;hf();}
+  },useMs);
+  updateHud();
+  if(Raid.invOpen)renderInv();
+}
 /* 回復キャンセル（β26.12.44）: スマホは左下ボタン（窓ボタンと同じ位置）、
    PCはXキー。HPは回復しない代わりにアイテムが手持ちに戻り、移動速度の
    低下（healSlow）もすぐ終わる。射撃場では消費していないので戻さない */
@@ -9387,10 +9876,13 @@ function cancelLoot(){
 }
 /* 漁りダイアログ（左右2列）がスクロールなしで1画面に収まるグリッド幅 */
 function lootBoardMaxW(cols,rows,overflowCount){
-  var dialogW=Math.min(980,gameW()-12);
-  var colW=(dialogW-24-12)/2;
-  var availH=gameH()-12-20-34-15-22-trayReserveH(overflowCount,colW);
-  var cell=Math.min(colW/cols,availH/rows,64);
+  var phone=!Input.isPC;
+  var dialogW=Math.min(980,gameW()-(phone?6:12));
+  var colW=(dialogW-(phone?16:24)-12)/2;
+  /* スマホ版は「閉じる」を大きくした分ヘッダーが高い（β26.12.70）。
+     特大リュック8×7でも下段が切れない高さ計算（β26.12.72） */
+  var availH=gameH()-(phone?110:103)-trayReserveH(overflowCount,colW);
+  var cell=Math.min(colW/cols,availH/rows,72);
   return Math.max(96,Math.floor(cell*cols));
 }
 function renderLootItems(){
@@ -9847,19 +10339,25 @@ function renderInv(){
   var invSideEl=document.querySelector(".inv-side");
   if(invSideEl)invSideEl.classList.toggle("has-qty",
     !!(selTile&&isStackTile(selTile)&&!Raid.range));
-  /* 1画面に収める: 表示枠は最大リュック8×7、マス目はスタッシュと同じ上限46px。
-     今のリュックで使えない領域は暗く表示する。 */
-  var sideW=gameH()<400?clamp(Math.round(gameW()*0.34),196,264):
+  /* 1画面に収める（β26.12.72）: 装備中リュックの実寸だけを描き、
+     空いた分マスを大きくする（以前は最大8×7枠を常時描いていて、
+     小さいリュックでもマスが小さく、特大では下段が切れていた）。
+     リュックなし4×3〜特大8×7、未配置トレイ込みで全て収まる高さ計算 */
+  var phone=!Input.isPC;
+  var sideW=phone?clamp(Math.round(gameW()*0.30),196,264):
     (gameW()<760?150:190);
   if(invSideEl)invSideEl.style.width=sideW+"px";
-  var availW=gameW()-12-24-sideW-12;
-  var availH=gameH()-12-20-50-22-8-trayReserveH(rec.overflow.length,Math.max(160,availW));
-  var cell=Math.min(availW/8,availH/7,46);
+  var dialogW=Math.min(980,gameW()-(phone?6:12));
+  var availW=dialogW-(phone?16:24)-sideW-(phone?8:12);
+  /* スマホ版は✕を大きくした分ヘッダーが高い（β26.12.70） */
+  var availH=gameH()-(phone?102:106)-
+    trayReserveH(rec.overflow.length,Math.max(160,availW));
+  var cell=Math.min(availW/d.cols,availH/d.rows,72);
   renderGridBoard($("inv-board"),{
-    cols:d.cols,rows:d.rows,viewCols:8,viewRows:7,
+    cols:d.cols,rows:d.rows,
     placed:rec.placed,overflow:rec.overflow,
     editable:true,selectedKey:invSelKey,
-    maxWidth:Math.max(160,Math.floor(cell*8)),
+    maxWidth:Math.max(120,Math.floor(cell*d.cols)),
     /* 長押しで詳細（金額など）。離すと消える */
     onLongPress:function(key,tile){showItemDetail(tile);},
     onLongPressEnd:hideItemDetail,
@@ -9868,6 +10366,10 @@ function renderInv(){
       if(tile&&ITEMS[tile.id]&&ITEMS[tile.id].kind==="med"&&
          (me.hp<100||me.bleeding)&&performance.now()>=Raid.healUntil){
         useHealKind(tile.id);return;
+      }
+      /* アーマープレートもタップで使用（アーマー値+25） */
+      if(tile&&tile.id==="armor_plate"&&performance.now()>=Raid.healUntil){
+        useArmorPlate();return;
       }
       /* 選択中の武器・装備マスをもう一度タップしたら装備（交換） */
       if(invSelKey===key&&tile&&
@@ -9973,7 +10475,7 @@ function equipFromBag(){
     }
     me[slot]=id;
     me[durKey]=tile.dur!=null?tile.dur:gearMaxDur(id);
-    toast(itemName(id)+"を装備（耐久"+Math.ceil(me[durKey])+"/"+gearMaxDur(id)+"）");
+    toast(itemName(id)+"を装備（"+durText(id,me[durKey])+"）");
   }else if(WEAPONS[id]){
     /* 装弾数は銃に付いたまま交換する（予備弾はリュックのマスのまま。
        空の銃は装備後にリロードして使う） */
@@ -10574,9 +11076,10 @@ function updateHud(remain){
     $("hud-lootval").textContent="戦利品 "+fmtMoney(backpackValue());
   }
   $("hp-fill").style.width=clamp(me.hp,0,100)+"%";
-  var red=armorReduction();
+  var red=helmetReduction();
   $("hp-num").textContent="HP "+Math.max(0,Math.ceil(me.hp))+
-    (red>0?"　🛡-"+Math.round(red*100)+"%":"")+
+    (me.armor&&ARMORS[me.armor]?"　🦺"+Math.ceil(Math.max(0,me.armorDur))+"/"+gearMaxDur(me.armor):"")+
+    (red>0?"　🪖-"+Math.round(red*100)+"%":"")+
     (performance.now()<Raid.healUntil?
       "（"+(Raid.healKind?itemName(Raid.healKind)+"使用中":"回復中")+" あと"+
       Math.ceil((Raid.healUntil-performance.now())/1000)+"秒）":"");
@@ -11081,9 +11584,12 @@ function render(now){
       return;
     }
     var mark=(b.floor||0)!==(me.floor||0)?" ▼1階":"";
-    /* 精鋭スカブは紫の服（通常スカブの茶色と見分けられるように） */
-    if(b.tier>=3)drawCharacter(b.x,b.y,b.angle,"#8b46c7","#5e2d8a",b.hp,"精鋭スカブ"+mark,null,b.maxHp||300);
-    else drawCharacter(b.x,b.y,b.angle,"#7a4a35","#5d3826",b.hp,"スカブ"+mark,null,b.maxHp||100);
+    if(b.bleeding)mark+=" 🩸";
+    /* 精鋭スカブは紫の服（通常スカブの茶色と見分けられるように）。
+       装備中の武器・アーマー・ヘルメットも見た目に反映する */
+    var bGear={armor:b.armorDur>0?b.armor:null,helmet:b.helmetDur>0?b.helmet:null};
+    if(b.tier>=3)drawCharacter(b.x,b.y,b.angle,"#8b46c7","#5e2d8a",b.hp,"精鋭スカブ"+mark,b.weapon,b.maxHp||300,bGear);
+    else drawCharacter(b.x,b.y,b.angle,"#7a4a35","#5d3826",b.hp,"スカブ"+mark,b.weapon,b.maxHp||100,bGear);
     if(b.vault){
       ctx.font="bold 13px sans-serif";ctx.textAlign="center";
       ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(b.x-38,b.y-58,76,18);
@@ -11099,7 +11605,8 @@ function render(now){
   }
   /* 自分 */
   if(me.alive)drawCharacter(me.x,me.y,me.angle,"#c8a44a","#9a7c33",me.hp,Account.name,
-    (me.melee||!me.weapon)?"knife":me.weapon);
+    (me.melee||!me.weapon)?"knife":me.weapon,100,
+    {armor:me.armorDur>0?me.armor:null,helmet:me.helmetDur>0?me.helmet:null});
   /* 弾丸・トレーサー */
   ctx.strokeStyle="rgba(255,230,150,.9)";ctx.lineWidth=2.4;
   Raid.bullets.forEach(function(b){
@@ -11310,7 +11817,7 @@ function render(now){
     });
   }
 }
-function drawCharacter(x,y,angle,body,vest,hp,name,weaponId,maxHp){
+function drawCharacter(x,y,angle,body,vest,hp,name,weaponId,maxHp,gear){
   ctx.save();ctx.translate(x,y);ctx.rotate(angle);
   if(weaponId==="knife"){
     /* ナイフ */
@@ -11319,15 +11826,36 @@ function drawCharacter(x,y,angle,body,vest,hp,name,weaponId,maxHp){
     ctx.beginPath();ctx.moveTo(22,-3.5);ctx.lineTo(40,0);ctx.lineTo(22,3.5);
     ctx.closePath();ctx.fill();
   }else{
-    /* 銃 */
-    ctx.fillStyle="#26262a";ctx.fillRect(12,-3,30,6);
+    /* 銃は種類で長さ・太さが違う（ピストル短い〜スナイパー長い） */
+    var gunLen={pistol:20,smg:28,shotgun:36,ar:38,sniper:50}[weaponId]||30;
+    var gunW=weaponId==="shotgun"?8:(weaponId==="sniper"?5:6);
+    ctx.fillStyle="#26262a";ctx.fillRect(12,-gunW/2,gunLen,gunW);
+    if(weaponId==="sniper"){
+      ctx.fillStyle="#3a3a42";ctx.beginPath();ctx.arc(24,-6,4,0,7);ctx.fill();
+    }
   }
   /* 体 */
   ctx.fillStyle=body;ctx.beginPath();ctx.arc(0,0,16,0,7);ctx.fill();
   ctx.fillStyle=vest;ctx.beginPath();ctx.arc(0,0,11,0,7);ctx.fill();
+  /* アーマー: 装備中は体の周りに輪（格が高いほど太く・色が変わる） */
+  if(gear&&gear.armor&&ARMORS[gear.armor]){
+    var aTier=ARMORS[gear.armor].tier;
+    ctx.strokeStyle=["","#9aa48c","#7fae5a","#5aa7d6","#e8a33c"][aTier];
+    ctx.lineWidth=2+aTier;
+    ctx.beginPath();ctx.arc(0,0,14.5,0,7);ctx.stroke();
+  }
   /* 頭 */
   ctx.fillStyle="#d9b48c";ctx.beginPath();ctx.arc(3,0,8,0,7);ctx.fill();
-  ctx.fillStyle="#3c4632";ctx.beginPath();ctx.arc(1,0,8,Math.PI*0.55,Math.PI*1.45);ctx.fill();
+  if(gear&&gear.helmet&&HELMETS[gear.helmet]){
+    /* ヘルメット: 頭の後ろ半分を格の色で覆う */
+    var hTier=HELMETS[gear.helmet].tier;
+    ctx.fillStyle=["","#6b7a55","#4c6b3a","#3f6b8a","#8a5fc0"][hTier];
+    ctx.beginPath();ctx.arc(1,0,9,Math.PI*0.45,Math.PI*1.55);ctx.fill();
+    ctx.strokeStyle="rgba(10,12,8,.5)";ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.arc(1,0,9,Math.PI*0.45,Math.PI*1.55);ctx.stroke();
+  }else{
+    ctx.fillStyle="#3c4632";ctx.beginPath();ctx.arc(1,0,8,Math.PI*0.55,Math.PI*1.45);ctx.fill();
+  }
   /* 腕 */
   ctx.fillStyle=body;
   ctx.beginPath();ctx.arc(13,-9,6,0,7);ctx.fill();
@@ -11997,6 +12525,9 @@ function init(){
   /* レイド中にタブを閉じる／リロードしたら死亡判定（死体が残る） */
   window.addEventListener("blur",function(){clearRaidInput();});
   window.addEventListener("pagehide",function(){
+    /* 強化直後に閉じても残るよう、未保存分をすぐ送る
+       （レイド中はonTabCloseInRaid側の死亡判定保存に任せる） */
+    if(Account&&!(typeof Raid!=="undefined"&&Raid.active))saveAccount(true);
     onTabCloseInRaid();
     /* 在席はすぐ消す（オンライン人数に残らないように）。
        セッションロックは消さない: リロードなら同じIDで
