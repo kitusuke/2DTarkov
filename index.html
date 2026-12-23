@@ -1004,6 +1004,11 @@ function isPhoneLayout(){
         <li>ワイプ：月曜9:00</li>
       </ul>
     </div>
+    <div class="patch-note"><b>β26.12.80</b>
+      <ul>
+        <li>アーマープレートのクラフト材料を貴金属2個から金属片2個に変えた</li>
+      </ul>
+    </div>
     <div class="patch-note"><b>β26.12.79</b>
       <ul>
         <li>通常スカブが音を聞く範囲を少し狭くした（銃声・足音・漁り音など全部、従来の約8割の距離まで）。音で周りのスカブが群れて集まりにくくなる</li>
@@ -1741,7 +1746,7 @@ function isPhoneLayout(){
    アカウントは名前+パスワードで暗号化し retained メッセージに保存
    （アルゴURL版と同方式）。ワイプは毎週月曜9:00 JST。
    ================================================================ */
-var VERSION="β26.12.79";
+var VERSION="β26.12.80";
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy);}
@@ -2071,8 +2076,8 @@ var ITEMS={
   cloth:{name:"布",kind:"material",price:450,desc:"クラフト素材。"},
   circuit:{name:"電子部品",kind:"material",price:2600,desc:"クラフト素材（貴重）。"},
   powder:{name:"火薬",kind:"material",price:1800,desc:"クラフト素材。"},
-  precious_metal:{name:"貴金属",kind:"material",price:7000,desc:"クラフト素材（貴重）。アーマープレートの材料（2個で1枚）。"},
-  armor_plate:{name:"アーマープレート",kind:"plate",price:16000,armor:25,useMs:4000,desc:"使用4秒。装備中アーマーのアーマー値（耐久）を25回復する（上限まで）。手持ち1マス（3個まで重なる）。貴金属2個でクラフト。"},
+  precious_metal:{name:"貴金属",kind:"material",price:7000,desc:"クラフト素材（貴重）。"},
+  armor_plate:{name:"アーマープレート",kind:"plate",price:16000,armor:25,useMs:4000,desc:"使用4秒。装備中アーマーのアーマー値（耐久）を25回復する（上限まで）。手持ち1マス（3個まで重なる）。金属片2個でクラフト。"},
   watch:{name:"金時計",kind:"valuable",price:1900,desc:"売れる貴重品。"},
   gem:{name:"宝石",kind:"valuable",price:22000,desc:"ケース入りで2マス使う。非常に高く売れる。"},
   vodka:{name:"ウォッカ",kind:"valuable",price:2000,desc:"大きい瓶で2マス使うウォッカ。"},
@@ -2192,7 +2197,7 @@ var CRAFTS=[
   {out:"helmet_m",n:1,need:{metal:5,circuit:1},fac:"workbench",lv:2},
   {out:"helmet_l",n:1,need:{metal:8,circuit:3},fac:"workbench",lv:3},
   {out:"helmet_xl",n:1,need:{metal:10,circuit:5,powder:2},fac:"workbench",lv:3},
-  {out:"armor_plate",n:1,need:{precious_metal:2},fac:"workbench",lv:1}
+  {out:"armor_plate",n:1,need:{metal:2},fac:"workbench",lv:1}
 ];
 function craftUnlocked(c){return !c.fac||hideoutLv(c.fac)>=(c.lv||1);}
 /* クラフト所要時間。作業台/調薬台のレベルで速くなる */
