@@ -838,6 +838,37 @@ body.pc #stick-boundary{display:none}
 /* 持ち物とメニューの場所を入れ替え（持ち物が左端、メニューはその右） */
 #btn-inv{left:var(--raid-edge);width:104px;padding:0 6px}
 #btn-menu-raid{left:calc(var(--raid-edge) + 110px)}
+/* ===== β26.12.69 スマホ版タブが押しづらい問題 =====
+   タブの高さが33pxしかなく指で狙いにくかったため、スマホ版だけ
+   高さ約48px・文字も大きくし、見た目の上下左右に数pxずつ
+   当たり判定を広げる（PC版のタブは今まで通り変えない）。
+   当たり判定の拡張はタブ上下の余白の範囲内だけに収め、
+   上のメニューバーや下の内容のタップは奪わない */
+body:not(.pc) .tabs{gap:4px;padding:6px 8px 0}
+body:not(.pc) .tab{position:relative;
+  min-height:clamp(44px,calc(var(--gh)*.135),52px);
+  padding:11px 2px;border-radius:12px 12px 0 0;
+  font-size:clamp(13px,calc(var(--gw)*.021),15.5px)}
+body:not(.pc) .tab::after{content:"";position:absolute;
+  left:-2px;right:-2px;top:-6px;bottom:-6px}
+body:not(.pc) .tab:active{background:#3a4630}
+body:not(.pc) .tab.on:active{background:#2c3524}
+/* 弾はレア度が全部別々（拳銃弾コモン灰／SMG弾アンコモン緑／散弾レア青／
+   ライフル弾エピック紫／狙撃弾レジェンダリー橙）。小さいマスでも
+   色の違いが分かるよう、弾タイルだけ上辺の色帯を太くする */
+.tile.k-ammo.r0{box-shadow:inset 0 5px 0 #9aa48c}
+.tile.k-ammo.r1{box-shadow:inset 0 5px 0 #7fae5a}
+.tile.k-ammo.r2{box-shadow:inset 0 5px 0 #5aa7d6}
+.tile.k-ammo.r3{box-shadow:inset 0 5px 0 #b07fe8}
+.tile.k-ammo.r4{box-shadow:inset 0 5px 0 #e8a33c}
+.tile.k-ammo.sel{box-shadow:inset 0 0 0 2px #c8a44a}
+/* 弾の個数（×160など3桁）は、スタッシュの1マス（スマホで約20px）に
+   収まる小ささにする。文字幅は約2.8emあるため、セル幅の0.32倍に
+   すれば右端に寄せても左が切れない（未配置トレイも同じ計算） */
+.tile.k-ammo .cnt{right:1px;bottom:0;font-weight:800;line-height:1;
+  letter-spacing:-.2px;font-size:min(10px,calc(var(--cell,46px)*.32))}
+.overflow-tray .tile.k-ammo .cnt{font-size:min(10px,calc(var(--tray,42px)*.32))}
+.item.k-ammo .count-badge{font-size:10.5px;padding:0 6px}
 </style>
 </head>
 <body>
@@ -915,6 +946,15 @@ function isPhoneLayout(){
         <li id="li-reset-login">マップリセット：A :00/:10/:20…／B :05/:15/:25…（出撃時は残り時間の長い方へ）</li>
         <li id="li-reset-lose">脱出すれば戦利品を持ち帰れる</li>
         <li>ワイプ：月曜9:00</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.69</b>
+      <ul>
+        <li>スマホ版のタブ（出撃・スタッシュ・トレーダーなど）を高く大きくして、指で押しやすくした</li>
+        <li>タブは指を触れた瞬間に切り替わるようになった（離す位置が少しずれても切り替わる）</li>
+        <li>PC版のタブは今まで通り変えていない</li>
+        <li>弾のレア度を全部別々に：拳銃弾コモン（灰）→SMG弾アンコモン（緑）→散弾レア（青）→ライフル弾エピック（紫）→狙撃弾レジェンダリー（橙）</li>
+        <li>弾のタイルは枠と上辺の色帯を太くして小さいマスでも色の違いが分かるようにし、個数表示（×160など）はスタッシュの1マスに3桁収まる小ささにした</li>
       </ul>
     </div>
     <div class="patch-note"><b>β26.12.68</b>
@@ -1570,12 +1610,12 @@ function isPhoneLayout(){
 <script>
 "use strict";
 /* ================================================================
-   2Dタルコフ β26.12.67
+   2Dタルコフ β26.12.69
    俯瞰レイドFPS。単一index.html + 公開MQTTブローカーでオンライン。
    アカウントは名前+パスワードで暗号化し retained メッセージに保存
    （アルゴURL版と同方式）。ワイプは毎週月曜9:00 JST。
    ================================================================ */
-var VERSION="β26.12.67";
+var VERSION="β26.12.69";
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy);}
@@ -1885,11 +1925,15 @@ var ITEMS={
   bandage:{name:"包帯",kind:"med",price:1200,heal:10,useMs:4000,desc:"使用4秒。HPを10回復。止血が主。使用中は移動が遅くなる。手持ち1マス（3個まで重なる）。"},
   medkit:{name:"救急キット",kind:"med",price:4500,heal:50,useMs:8000,desc:"使用8秒。HPを50回復。使用中は移動が遅くなる。手持ち2マス使う（2個まで重なる）。"},
   surgkit:{name:"軍用救急キット",kind:"med",price:9000,heal:100,useMs:12000,desc:"使用12秒。HPを100回復。使用中は移動が遅くなる。手持ち2マス使う。調薬台Lv3で作れる。"},
-  ammo_pistol:{name:"拳銃弾",kind:"ammo",price:40,desc:"ピストル用。60発で1スタック（1マス）。トレーダーでも買える（60発で₽2,400）。"},
-  ammo_smg:{name:"SMG弾",kind:"ammo",price:40,desc:"サブマシンガン用。160発で1スタック（1マス）。"},
-  ammo_shell:{name:"散弾",kind:"ammo",price:120,desc:"ショットガン用。24発で1スタック（1マス）。"},
-  ammo_rifle:{name:"ライフル弾",kind:"ammo",price:90,desc:"アサルトライフル用。150発で1スタック、2マス使う。"},
-  ammo_sniper:{name:"狙撃弾",kind:"ammo",price:350,desc:"スナイパー用。25発で1スタック、2マス使う。"},
+  /* 弾のレア度は金額基準だと全部コモン（灰色）で見分けが付かないため、
+     武器の格の順に1段ずつ別々のレア度にする（β26.12.69）:
+     拳銃弾コモン灰 → SMG弾アンコモン緑 → 散弾レア青 →
+     ライフル弾エピック紫 → 狙撃弾レジェンダリー橙 */
+  ammo_pistol:{name:"拳銃弾",kind:"ammo",price:40,rarity:0,desc:"ピストル用。60発で1スタック（1マス）。トレーダーでも買える（60発で₽2,400）。レア度はコモン（灰色）。"},
+  ammo_smg:{name:"SMG弾",kind:"ammo",price:40,rarity:1,desc:"サブマシンガン用。160発で1スタック（1マス）。レア度はアンコモン（緑）。"},
+  ammo_shell:{name:"散弾",kind:"ammo",price:120,rarity:2,desc:"ショットガン用。24発で1スタック（1マス）。レア度はレア（青）。"},
+  ammo_rifle:{name:"ライフル弾",kind:"ammo",price:90,rarity:3,desc:"アサルトライフル用。150発で1スタック、2マス使う。レア度はエピック（紫）。"},
+  ammo_sniper:{name:"狙撃弾",kind:"ammo",price:350,rarity:4,desc:"スナイパー用。25発で1スタック、2マス使う。レア度はレジェンダリー（橙色）。"},
   metal:{name:"金属片",kind:"material",price:900,desc:"クラフト素材。"},
   wood:{name:"木材",kind:"material",price:500,desc:"クラフト素材。"},
   cloth:{name:"布",kind:"material",price:450,desc:"クラフト素材。"},
@@ -2077,7 +2121,8 @@ function sellPrice(id){
 function stackValue(items){var v=0;for(var id in items)v+=sellPrice(id)*(items[id]||0);return v;}
 /* レア度: 基本はアイテム1個の金額（price）で決めるが、アイテムに
    rarity（RARITIESの添字）が指定されていればそちらを優先する
-   （CPUは₽20,000でもレジェンダリー）。
+   （CPUは₽20,000でもレジェンダリー。弾5種も金額だと全部コモンに
+   なるため、武器の格順にコモン〜レジェンダリーを1段ずつ割り当て）。
    タイルの枠・上辺、マップ／フィールドのコンテナ・死体の色に使う。 */
 var RARITIES=[
   {name:"コモン",max:1500,color:"#9aa48c"},
@@ -5219,7 +5264,7 @@ function renderRaidSummary(){
 function itemCardHTML(id,count,buttons){
   var it=ITEMS[id];
   var rar=itemRarity(id);
-  return '<div class="item r'+rar.tier+'" title="'+esc(it.name+"（"+rar.name+"・"+fmtMoney(it.price)+"）")+
+  return '<div class="item k-'+it.kind+' r'+rar.tier+'" title="'+esc(it.name+"（"+rar.name+"・"+fmtMoney(it.price)+"）")+
     '"><div class="row"><span class="nm">'+it.name+'</span>'+
     (count!=null?'<span class="count-badge">×'+count+'</span>':"")+'</div>'+
     '<div class="ds desc">'+rar.name+'・'+it.desc+'（'+gridSpec(id).w+'×'+gridSpec(id).h+'マス）</div>'+buttons+'</div>';
@@ -5599,7 +5644,8 @@ function renderStash(){
      スマホ等の低い画面ではマス目が高さで決まって横が余るので、
      余った分を操作欄に回して「売る」や個数パラメータを収める。
      幅は選択状態で変えない（全体がずれないように） */
-  var availH=gameH()-118;
+  /* スマホ版はタブを高くした分（β26.12.69）だけ使える高さが減る */
+  var availH=gameH()-(Input.isPC?118:134);
   var cellH=Math.min((availH-24-trayReserveH(rec.overflow.length,320))/rows,
     (availH-96-trayReserveH(crec.overflow.length,320))/d.rows,46);
   var sideW=gameH()<400?
@@ -11804,14 +11850,27 @@ function init(){
   });
   $("btn-ranking").addEventListener("click",openRanking);
   $("btn-ranking-close").addEventListener("click",function(){$("ov-ranking").classList.remove("on");});
-  /* タブ */
+  /* タブ。スマホ版は指を触れた瞬間（pointerdown）に切り替える。
+     click（離した時）だけだと、薄いタブの上で指が少しずれると
+     切り替わらず押しづらかったため（β26.12.69）。
+     PC版は今まで通りclickで切り替える */
   document.querySelectorAll(".tab").forEach(function(tab){
-    tab.addEventListener("click",function(){
+    function activateTab(){
       document.querySelectorAll(".tab").forEach(function(t){t.classList.toggle("on",t===tab);});
       ["raid","stash","trader","craft","mission","hideout"].forEach(function(name){
         $("tab-"+name).style.display=name===tab.dataset.tab?"":"none";
       });
       renderMenu();
+    }
+    tab.addEventListener("pointerdown",function(){
+      if(Input.isPC)return;
+      tab._pdAt=Date.now();
+      activateTab();
+    });
+    tab.addEventListener("click",function(){
+      /* pointerdownで切り替え済みのタップのclickは二重に処理しない */
+      if(tab._pdAt&&Date.now()-tab._pdAt<700)return;
+      activateTab();
     });
   });
   $("btn-stash-rotate").addEventListener("click",stashRotateSelected);
