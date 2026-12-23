@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>2Dタルコフ</title>
@@ -212,7 +212,7 @@ body.rotated .login-note{margin-top:0;border-top:none;padding-top:0}
 body.rotated .patch-note{margin-top:8px}
 body.rotated #hud-top{max-width:min(580px,calc(var(--gw) - 330px))}
 /* 画面全体を一回り小さくする表示（body.stage-inset）。
-   スペース版（プレビュー、PORTRAIT_CHECK=true）: スペース側のUI
+   スペース版（プレビュー、PORTRAIT_CHECK=false）: スペース側のUI
    （上下のバー等）と被らないよう余白を取る。スマホではさらに少し
    縮小して右側に寄せる（β26.12.61）。
    index書き出し版（PORTRAIT_CHECK=true）: PCは今まで通り全画面、
@@ -306,7 +306,6 @@ html.portrait-lock,html.portrait-lock body{overflow:hidden}
 .eq-slot{flex:1;min-width:118px;background:#252d1c;border:1px solid #3d4830;border-radius:10px;padding:8px 10px}
 .eq-slot .lb{font-size:11px;color:#9aa48c}
 .eq-slot .vl{font-weight:800;font-size:14px;margin-top:2px}
-.eq-slot .sb{font-size:11.5px;color:#9aa48c}
 .durbar{position:absolute;left:3px;right:3px;bottom:3px;height:4px;background:rgba(0,0,0,.55);border-radius:2px;pointer-events:none}
 /* 耐久値の数値（バーの上・左下。個数表示は右下なので被らない） */
 .tile .dur-num{position:absolute;left:3px;bottom:8px;font-size:9.5px;font-weight:900;line-height:1.25;color:#eef3da;background:rgba(10,12,8,.72);border-radius:99px;padding:0 5px;pointer-events:none;z-index:1;white-space:nowrap}
@@ -581,7 +580,6 @@ body.low-h .raid-hints .explain li:last-child{display:none}
 .inv-side .eq-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
 .inv-side .eq-slot{flex:none;min-width:0;padding:6px 9px}
 .inv-side .eq-slot .vl{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.inv-side .eq-slot .sb{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .inv-side .grid-detail{margin:0;font-size:12px;line-height:1.55}
 .inv-side .hint{margin:auto 0 0;font-size:10.5px}
 .inv-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center}
@@ -639,7 +637,8 @@ body.low-h .raid-hints .explain li:last-child{display:none}
 .inv-side .qty-param{margin-top:2px}
 /* 持ち物の装備スロット内ボタン（切替・捨てる） */
 .eq-slot{cursor:pointer}
-.eq-slot .lb,.eq-slot .vl,.eq-slot .sb{pointer-events:none} /* 枠内のどこを押しても装備スロット自体が対象になる（捨てるボタンは除く） */
+.eq-slot .lb,.eq-slot .vl,.eq-slot .sub{pointer-events:none} /* 枠内のどこを押しても装備スロット自体が対象になる */
+.eq-slot .sub{font-size:10px;font-weight:700;color:#c9d2ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
 .eq-slot.sel{border-color:#c8a44a;box-shadow:0 0 0 2px #c8a44a inset}
 .eq-slot.eq-drop-over{border-color:#7fae5a;background:#33452a;box-shadow:0 0 0 2px #7fae5a inset}
 .eq-btns{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
@@ -661,7 +660,7 @@ body.low-h .raid-hints .explain li:last-child{display:none}
 .eq-chip{background:#252d1c;border:1px solid #3d4830;border-radius:8px;padding:3px 5px;min-width:0;cursor:pointer;text-align:left;color:#e8e6da;font-family:inherit}
 .eq-chip .lb{font-size:9px;color:#9aa48c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eq-chip .vl{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
-.eq-chip .sb{font-size:9px;color:#9aa48c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.eq-chip .sub{font-size:9px;font-weight:700;color:#c9d2ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
 .eq-chip>*{pointer-events:none} /* 枠内のどこを押しても装備チップ自体が対象になる */
 .eq-chip.sel{border-color:#c8a44a;box-shadow:0 0 0 2px #c8a44a inset}
 .eq-chip.eq-drop-over{border-color:#7fae5a;background:#33452a;box-shadow:0 0 0 2px #7fae5a inset}
@@ -683,6 +682,162 @@ body.low-h .raid-hints .explain li:last-child{display:none}
 #tab-trader .trader-buy-panel{flex:1}
 #trader-buy{grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr}
 @media (max-width:760px){#trader-buy{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== β26.12.64 画面固定・スマホ操作 =====
+   操作中にページ全体がスクロール／ずれないよう、html/body/stageを固定し、
+   タッチのスクロール・ピンチ・長押し拡大鏡を止める。
+   スクロールが要る一覧（ミッション・ハイドアウト・ダイアログ・
+   ログイン右欄）だけ、その中でのみ縦スクロールを許可する。 */
+html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;
+  overscroll-behavior:none;overflow-anchor:none}
+body{padding-bottom:0;touch-action:none}
+#stage{overflow:hidden;overscroll-behavior:none;touch-action:none}
+.screen{overflow:hidden}
+body.rotated .screen{overflow:hidden}
+*{ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.gridwrap{touch-action:none}
+button,.tab,.eq-chip,.eq-slot{touch-action:manipulation}
+.tile{touch-action:none}
+#mission-list,#hideout-list,.dialog,body.stage-inset .login-side{
+  touch-action:pan-y;overscroll-behavior:contain}
+.dialog.loot-dialog,.dialog.inv-dialog,.dialog.map-dialog,.dialog.hideout-dialog{touch-action:none}
+.toast{pointer-events:none}
+/* スマホ版レイド中の「〜を捨てました」は画面上部に出し、手持ちのマスと被らせない */
+body:not(.pc) .toast.toast-top{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto}
+/* 入力欄フォーカス時の自動ズームで画面がずれないよう16px以上にする */
+input,select,textarea{font-size:16px}
+.equip-cell select,.consum-row input,.range-row select,.adm-row input,.adm-row select{font-size:16px}
+.qty-param input[type=number]{font-size:16px}
+/* --- スタッシュ操作欄: スマホでも「売る」と個数パラメータが必ず見える --- */
+.stash-side.has-qty,.inv-side.has-qty{width:auto} /* 選択で幅が変わって全体がずれない */
+.side-top{display:flex;flex-direction:column;gap:4px;flex:none}
+.side-top .cap{flex:none}
+.side-tools{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:none}
+.side-tools .btn{width:100%}
+#stash-detail{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px}
+.detail-text{flex:0 1 auto;min-height:0;overflow:hidden}
+.detail-btns{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.detail-btns .btn{width:100%;min-height:34px;margin:0;padding:4px 6px;font-size:12.5px;white-space:normal;line-height:1.25}
+.detail-btns .btn.sell-main{grid-column:1/-1;min-height:40px;font-size:15px;font-weight:900;
+  background:#c8a44a;border-color:#c8a44a;color:#1c1a10}
+.detail-btns .btn.wide{grid-column:1/-1}
+.detail-btns .hint{grid-column:1/-1}
+/* 個数パラメータ: ボタンが全幅に伸びて縦に溢れるのを止め、2行に収める */
+.qty-param{gap:4px;padding:5px 6px}
+.qty-param .btn.small{width:auto;flex:none}
+.qty-param .qp-label{font-size:10.5px}
+.qty-param .btn.small.qp-btn{min-width:30px;min-height:32px;padding:2px 4px}
+.qty-param input[type=number]{width:46px;min-height:32px;padding:2px}
+.qty-param .qp-max{font-size:10.5px}
+.qty-param input[type=range]{flex:1 1 64px;min-width:56px;min-height:30px}
+.qty-param .btn.small.qp-quick{min-height:30px;padding:2px 7px;font-size:11.5px}
+.stash-side .qty-param,.inv-side .qty-param{flex:none}
+/* 低い画面（スマホ横・縦画面回転）: 操作欄を詰めて全部収める */
+body.low-h .side-top{flex-direction:row;align-items:center;gap:5px}
+body.low-h .side-top .cap{flex:1;min-width:0;font-size:11.5px}
+body.low-h .side-tools{flex:none;display:flex;gap:5px}
+body.low-h .side-tools .btn{width:auto;min-height:30px;padding:3px 9px;font-size:12px;white-space:nowrap}
+body.low-h .stash-side>.btn{min-height:27px;padding:2px 8px;font-size:11.5px}
+body.low-h #stash-detail{font-size:10.5px;line-height:1.35}
+body.low-h .detail-text{flex:0 1 auto;max-height:2.7em}
+body.low-h #stash-detail:has(.detail-btns){justify-content:flex-end}
+body.low-h .detail-btns .btn.sell-main{grid-column:auto}
+body.low-h .detail-btns .btn.insure-btn{grid-column:auto}
+body.low-h .inv-side .eq-row{grid-template-columns:repeat(4,1fr);gap:4px}
+body.low-h .inv-side .eq-slot{padding:4px 5px}
+body.low-h .detail-btns .btn{min-height:31px;font-size:12px}
+body.low-h .detail-btns .btn.sell-main{min-height:36px;font-size:14px}
+body.low-h .qty-param{padding:4px 5px}
+body.low-h .qty-param .btn.small.qp-btn{min-height:30px}
+body.low-h .qty-param input[type=number]{min-height:30px}
+body.low-h .qty-param input[type=range]{min-height:28px}
+body.low-h .qty-param .btn.small.qp-quick{min-height:28px}
+/* 売却ダイアログも低い画面でボタンまで必ず収める */
+.dialog.sell-dialog{max-height:calc(var(--gh) - 16px);overflow:hidden}
+body.low-h .dialog.sell-dialog{padding:10px 14px}
+body.low-h .dialog.sell-dialog h3{font-size:15px;margin:0 0 2px}
+body.low-h .dialog.sell-dialog .sub{font-size:11px;line-height:1.4;margin-bottom:2px}
+body.low-h .sell-qty-row{margin:4px 0}
+body.low-h .sell-qty-row .btn.small{min-height:38px}
+body.low-h .sell-qty-row input{min-height:40px;padding:5px}
+body.low-h #sell-range{min-height:28px;margin:0}
+body.low-h .sell-quick{margin:2px 0 4px}
+body.low-h .sell-quick .btn{min-height:32px}
+body.low-h .sell-total{font-size:15px;margin:3px 0 6px}
+body.low-h .sell-actions .btn{min-height:42px}
+/* ===== β26.12.67 スマホでアカウント選択ボタンが見えない問題 =====
+   ログイン左欄の下端にある保存済みアカウントが、スマホの低い画面では
+   欄の高さに収まらず画面外に切れて押せなかった。
+   左欄は中だけスクロールできるようにして切れないようにし、
+   スマホ幅・低い画面では名前／パスワードを横並びにして縦を空け、
+   アカウント選択ボタンが最初から見えるようにする */
+.login-main{min-height:0;overflow-y:auto;scrollbar-width:none;
+  touch-action:pan-y;overscroll-behavior:contain;justify-content:safe center}
+.login-main::-webkit-scrollbar{display:none}
+.saved-accounts{flex:none}
+.saved-chip button{min-height:34px}
+@container (max-width:760px){
+  .login-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .login-fields .field{margin-bottom:7px;min-width:0}
+  .login-btn-row .btn{font-size:12.5px;padding:6px 8px;line-height:1.3}
+  .saved-label{font-size:10.5px}
+  .saved-chip button{padding:5px 9px;font-size:12.5px}
+  .saved-chip .saved-del{padding:5px 7px 5px 2px}
+}
+body.low-h .login-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body.low-h .login-fields .field{margin-bottom:5px;min-width:0}
+.login-fields .field label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px}
+body.low-h .login-fields .field label{font-size:10px}
+body.low-h .login-btn-row .btn{font-size:12.5px;padding:5px 8px;line-height:1.3}
+body.low-h .saved-accounts{margin-top:4px}
+body.low-h .saved-label{font-size:10.5px;margin-bottom:3px}
+body.low-h .saved-chip button{min-height:32px;padding:4px 9px;font-size:12.5px}
+body.low-h .saved-chip .saved-del{padding:4px 7px 4px 2px}
+body.low-h .login-msg{margin-top:4px}
+/* レイド中アイテム長押し詳細: 押している間だけ表示し、離すと消える。
+   指のイベントを奪わないよう pointer-events:none */
+.tile.pressing,.eq-slot.pressing{box-shadow:0 0 0 2px #c8a44a inset}
+#item-detail-pop{position:absolute;inset:0;z-index:58;display:none;
+  align-items:center;justify-content:center;padding:12px;pointer-events:none}
+#item-detail-pop.on{display:flex}
+.item-detail-card{width:min(430px,94%);max-height:calc(var(--gh) - 24px);
+  overflow:hidden;background:rgba(24,29,19,.97);border:1px solid #c8a44a;
+  border-radius:14px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.item-detail-card h3{margin:0 0 8px;font-size:18px;line-height:1.3}
+.item-detail-rows{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;
+  font-size:13px;line-height:1.5}
+.item-detail-rows .id-row{display:flex;justify-content:space-between;gap:8px;
+  border-bottom:1px solid #333b29;padding:2px 0}
+.item-detail-rows .id-row span{color:#9aa48c;flex:none}
+.item-detail-rows .id-row b{text-align:right;font-variant-numeric:tabular-nums}
+.item-detail-desc{margin:9px 0 0;font-size:12.5px;line-height:1.65;color:#d8dcc6}
+.item-detail-hint{margin-top:8px;font-size:11px;color:#9aa48c;text-align:center}
+@media (max-width:520px){.item-detail-rows{grid-template-columns:1fr}}
+/* スタッシュの「詳細」ボタンはスマホ版だけ（PC版は今まで通り変えない） */
+body.pc .detail-btns .btn.detail-open{display:none}
+/* スタッシュの「詳細」ボタンで開く詳細: 長押しと違い、タップで閉じるまで出す */
+#item-detail-pop.btn-mode{pointer-events:auto;background:rgba(6,8,5,.55);
+  touch-action:manipulation}
+#item-detail-pop.btn-mode .item-detail-card{overflow-y:auto;touch-action:pan-y;
+  overscroll-behavior:contain;scrollbar-width:none}
+#item-detail-pop.btn-mode .item-detail-card::-webkit-scrollbar{display:none}
+/* 縦画面の回転表示でもカードが縦に伸びて閉じるボタンがはみ出さないよう2列固定 */
+#item-detail-pop.btn-mode .item-detail-rows{grid-template-columns:1fr 1fr}
+.item-detail-close{display:block;width:100%;min-height:38px;margin-top:10px}
+body.low-h:not(.pc) .item-detail-card{padding:10px 12px}
+body.low-h:not(.pc) .item-detail-card h3{font-size:15px;margin-bottom:5px}
+body.low-h:not(.pc) .item-detail-rows{font-size:12px;line-height:1.4}
+body.low-h:not(.pc) .item-detail-desc{margin-top:6px;font-size:11.5px;line-height:1.5}
+body.low-h:not(.pc) .item-detail-close{min-height:34px;margin-top:7px}
+/* スティック操作エリア（画面左2割）の境目を薄く表示する。
+   入力判定は p.x<gameW()*0.2 なので、線も左から20%の位置に置く */
+#stick-boundary{position:absolute;top:0;bottom:0;left:20%;width:0;z-index:9;
+  border-left:1px dashed rgba(255,255,255,.18);pointer-events:none}
+body.pc #stick-boundary{display:none}
+/* 持ち物とメニューの場所を入れ替え（持ち物が左端、メニューはその右） */
+#btn-inv{left:var(--raid-edge);width:104px;padding:0 6px}
+#btn-menu-raid{left:calc(var(--raid-edge) + 110px)}
 </style>
 </head>
 <body>
@@ -738,15 +893,17 @@ function isPhoneLayout(){
     <h1 class="game-title">2D<span>タルコフ</span></h1>
     <p class="game-sub">俯瞰レイドFPS ― 漁って、戦って、脱出せよ。<br>死ねば持ち込んだ装備は全て失う。</p>
     <div class="online-line" id="online-login">🟢 オンライン：--人</div>
-    <div class="field"><label for="in-name">名前</label><input id="in-name" maxlength="16" autocomplete="username" placeholder="プレイヤー名"></div>
-    <div class="field"><label for="in-pass">パスワード（登録済みの方）</label><input id="in-pass" type="password" maxlength="64" autocomplete="current-password" placeholder="登録時に発行されたパスワード"></div>
+    <div class="login-fields">
+     <div class="field"><label for="in-name">名前</label><input id="in-name" maxlength="16" autocomplete="username" placeholder="プレイヤー名"></div>
+     <div class="field"><label for="in-pass">パスワード（登録済みの方）</label><input id="in-pass" type="password" maxlength="64" autocomplete="current-password" placeholder="発行パスワード"></div>
+    </div>
     <button id="btn-login" class="btn primary">ログイン</button>
     <div class="login-btn-row">
       <button id="btn-register" class="btn">新規登録（パスワード自動生成）</button>
       <button id="btn-ranking" class="btn">🏆 ランキング</button>
     </div>
-    <div class="login-msg" id="login-msg"></div>
     <div class="saved-accounts" id="saved-accounts" style="display:none"></div>
+    <div class="login-msg" id="login-msg"></div>
    </div>
    <div class="login-side">
     <div class="login-note">
@@ -758,6 +915,42 @@ function isPhoneLayout(){
         <li id="li-reset-login">マップリセット：A :00/:10/:20…／B :05/:15/:25…（出撃時は残り時間の長い方へ）</li>
         <li id="li-reset-lose">脱出すれば戦利品を持ち帰れる</li>
         <li>ワイプ：月曜9:00</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.68</b>
+      <ul>
+        <li>スマホ版のスタッシュ画面でアイテムを選択すると「詳細」ボタンが出るようになった。押すと説明・金額・耐久・装弾数が見られて、タップで閉じる</li>
+        <li>装備中の装備品も「詳細」ボタンから説明を見られる（装備欄自体は名前・耐久・装弾数のまま）</li>
+        <li>PC版のスタッシュ画面は今まで通り変えていない</li>
+        <li>スマホ版のレイド中で「〜を捨てました」の表示を画面上部に出すようにした（手持ちのマスと被らない）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.67</b>
+      <ul>
+        <li>スマホで保存済みアカウントの選択ボタンが画面外に隠れて見えない問題を直した（ログイン画面に収まるよう名前・パスワードを横並びにした）</li>
+        <li>レイド中にアイテムを長押しすると詳細（売値・購入価格などの金額、耐久、装弾数、説明）が出るようになった。持ち物・漁り・装備欄で使えて、指を離すと消える</li>
+        <li>スティック操作エリア（画面左2割）の境目を薄い破線で表示し、レイド画面左上の「持ち物」とメニュー（☰）の場所を入れ替えた</li>
+        <li>スマホでパスワード入力時にキーボードで画面がずれてペーストしづらい問題を直した（入力中は画面の位置と大きさを固定する）</li>
+        <li>スタッシュのタブにあった「拡張」ボタンを削除した（スタッシュの拡張はハイドアウト強化からできる）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.66</b>
+      <ul>
+        <li>装備欄に耐久と装弾数だけ戻した（スタッシュとレイド中の持ち物の両方。説明文は出ないまま）</li>
+        <li>レイド中のインベントリの「捨てる」ボタンを消した（捨てる時はマスを外へフリック／ドラッグ）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.65</b>
+      <ul>
+        <li>装備欄にある装備品の説明を消した（枠には装備名だけ表示。外す・捨てるなどのボタンは今まで通り）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.64</b>
+      <ul>
+        <li>操作中に画面全体がスクロールしたりずれたりしないよう固定した（右寄せ表示のまま）</li>
+        <li>スマホのスタッシュで「売る」ボタンや個数パラメータが画面外に隠れて押せない問題を直した</li>
+        <li>個数をパラメータで指定してから指でドラッグすると、その個数だけ移動・廃棄するようになった</li>
+        <li>ゲーム中に長押ししても拡大鏡が出ないようにした</li>
       </ul>
     </div>
     <div class="patch-note"><b>β26.12.63</b>
@@ -1108,10 +1301,13 @@ function isPhoneLayout(){
         <div id="stash-board"></div>
       </div>
       <div class="stash-side">
-        <span class="cap">スタッシュ <span id="stash-cap"></span></span>
-        <button class="btn small" id="btn-stash-rotate">回転</button>
-        <button class="btn small" id="btn-stash-sort">自動整理</button>
-        <button class="btn small" id="btn-stash-expand">拡張</button>
+        <div class="side-top">
+          <span class="cap" id="stash-cap"></span>
+          <div class="side-tools">
+            <button class="btn small" id="btn-stash-rotate">回転</button>
+            <button class="btn small" id="btn-stash-sort">自動整理</button>
+          </div>
+        </div>
         <div class="grid-detail" id="stash-detail"></div>
         <div class="qty-param" id="sq-qty-param" hidden>
           <span class="qp-label" id="sq-label">移動個数</span>
@@ -1160,6 +1356,7 @@ function isPhoneLayout(){
 <!-- RAID -->
 <section id="scr-raid" class="screen">
   <canvas id="game"></canvas>
+  <div id="stick-boundary" aria-hidden="true"></div>
   <div class="hud" id="hud-top"><span id="hud-timer">リセットまで --:--</span><span id="hud-players"></span><span id="hud-lootval"></span></div>
   <div class="hud" id="killfeed"></div>
   <div class="hud" id="center-msg"></div>
@@ -1235,6 +1432,9 @@ function isPhoneLayout(){
     </div>
   </div>
 </div></div>
+
+<!-- アイテム詳細（レイド中に長押ししている間だけ表示。離すと消える） -->
+<div id="item-detail-pop" aria-live="polite"><div class="item-detail-card" id="item-detail-card"></div></div>
 
 <!-- MAP（持ち物から開く。現在位置のみ、敵は表示しない） -->
 <div class="overlay" id="ov-map"><div class="dialog map-dialog">
@@ -1370,12 +1570,12 @@ function isPhoneLayout(){
 <script>
 "use strict";
 /* ================================================================
-   2Dタルコフ β26.12.63
+   2Dタルコフ β26.12.67
    俯瞰レイドFPS。単一index.html + 公開MQTTブローカーでオンライン。
    アカウントは名前+パスワードで暗号化し retained メッセージに保存
    （アルゴURL版と同方式）。ワイプは毎週月曜9:00 JST。
    ================================================================ */
-var VERSION="β26.12.63";
+var VERSION="β26.12.67";
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy);}
@@ -1389,7 +1589,7 @@ function seedRng(seed){var s=seed>>>0||1;return function(){s=(s*1664525+10139042
 function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0);}
 
 /* ================= 画面回転（スペース版の縦画面）と余白 =================
-   スペース版（PORTRAIT_CHECK=true）で縦画面のとき、#stage 全体をCSSで
+   スペース版（PORTRAIT_CHECK=false）で縦画面のとき、#stage 全体をCSSで
    90度回転して横画面として表示する。スペース版は画面を一回り小さくして
    スペース側のUIと被らないようにし、スマホではスペース版・index版とも
    少し縮小して右側に寄せる（β26.12.61。左の余白を大きく、右を小さく）。
@@ -1400,12 +1600,29 @@ var INSET={l:0,r:0,t:0,b:0}; /* ゲーム座標系の左/右/上/下の余白 */
 /* 実際に見えている範囲（ツールバー表示/非表示で変わる）。100dvh/innerHeight
    だけだとスマホで少し見切れることがあるため visualViewport を正とする（β26.12.62） */
 var VIEW={w:window.innerWidth,h:window.innerHeight};
+var VIEW_LOCK=null; /* 固定した表示サイズ（右寄せ位置もこれで決まる） */
 function gameW(){return ROTATED?VIEW.h-INSET.l-INSET.r:VIEW.w-INSET.l-INSET.r;}
 function gameH(){return ROTATED?VIEW.w-INSET.t-INSET.b:VIEW.h-INSET.t-INSET.b;}
 function refreshView(){
   var vv=window.visualViewport;
-  VIEW.w=vv?vv.width:window.innerWidth;
-  VIEW.h=vv?vv.height:window.innerHeight;
+  var w=Math.round(vv?vv.width:window.innerWidth);
+  var h=Math.round(vv?vv.height:window.innerHeight);
+  /* 入力欄フォーカス中はキーボードで表示範囲が縮んでも画面を固定する。
+     追随するとステージ全体が縮んでずれて、パスワードの長押しペーストが
+     しづらくなる（URL版・縦画面回転時）。フォーカスを外した後の
+     リサイズで通常の寸法に戻る */
+  var ae=document.activeElement;
+  if(VIEW_LOCK&&ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"||
+     ae.tagName==="SELECT")){
+    VIEW.w=VIEW_LOCK.w;VIEW.h=VIEW_LOCK.h;return;
+  }
+  /* ツールバーの表示/非表示程度（110px以下）の変化では画面を動かさない。
+     向きが変わった時など大きく変わった時だけ追随する */
+  if(VIEW_LOCK&&Math.abs(w-VIEW_LOCK.w)<=110&&Math.abs(h-VIEW_LOCK.h)<=110&&
+     (w>h)===(VIEW_LOCK.w>VIEW_LOCK.h)){
+    VIEW.w=VIEW_LOCK.w;VIEW.h=VIEW_LOCK.h;return;
+  }
+  VIEW.w=w;VIEW.h=h;VIEW_LOCK={w:w,h:h};
 }
 function layoutInsets(){
   refreshView();
@@ -1434,6 +1651,8 @@ function layoutInsets(){
   }else{
     INSET.l=INSET.r=INSET.t=INSET.b=0;
   }
+  INSET.l=Math.round(INSET.l);INSET.r=Math.round(INSET.r);
+  INSET.t=Math.round(INSET.t);INSET.b=Math.round(INSET.b);
   var st=document.body.style;
   st.setProperty("--vw",VIEW.w+"px");
   st.setProperty("--vh",VIEW.h+"px");
@@ -1464,6 +1683,7 @@ function updateRotation(){
   document.body.classList.toggle("rotated",ROTATED);
   layoutInsets();
 }
+updateRotation(); /* 最初の描画から右寄せの固定位置で出す */
 
 /* 長押しのルーペ/コピー/メニュー抑止（入力欄は除く） */
 document.addEventListener("contextmenu",function(e){
@@ -1477,6 +1697,45 @@ document.addEventListener("selectstart",function(e){
   e.preventDefault();
 });
 document.addEventListener("dragstart",function(e){e.preventDefault();});
+/* 操作中のページスクロール・ピンチ拡大・長押し拡大鏡を止める。
+   一覧やダイアログの中だけは、その中でのスクロールを許可する */
+function scrollableAncestor(t){
+  while(t&&t!==document.body&&t.nodeType===1){
+    if(t.id==="mission-list"||t.id==="hideout-list")return t;
+    var cs=window.getComputedStyle(t);
+    if((cs.overflowY==="auto"||cs.overflowY==="scroll")&&
+       t.scrollHeight>t.clientHeight+1)return t;
+    t=t.parentNode;
+  }
+  return null;
+}
+document.addEventListener("touchmove",function(e){
+  var t=e.target;
+  if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"))return;
+  if(scrollableAncestor(t))return;
+  if(e.cancelable)e.preventDefault();
+},{passive:false});
+document.addEventListener("wheel",function(e){
+  if(scrollableAncestor(e.target))return;
+  if(e.cancelable)e.preventDefault();
+},{passive:false});
+document.addEventListener("gesturestart",function(e){e.preventDefault();});
+document.addEventListener("gesturechange",function(e){e.preventDefault();});
+document.addEventListener("dblclick",function(e){e.preventDefault();});
+function resetPageScroll(){
+  /* 入力中でもページ自体はスクロールさせない（キーボード表示で
+     ブラウザが入力欄へ寄せると画面がずれてペーストしづらくなる） */
+  if(window.scrollX||window.scrollY)window.scrollTo(0,0);
+}
+window.addEventListener("scroll",resetPageScroll,{passive:true});
+if(window.visualViewport)
+  window.visualViewport.addEventListener("scroll",resetPageScroll);
+document.addEventListener("focusin",function(e){
+  var t=e.target;
+  if(!t||(t.tagName!=="INPUT"&&t.tagName!=="TEXTAREA"&&t.tagName!=="SELECT"))return;
+  setTimeout(resetPageScroll,60);
+  setTimeout(resetPageScroll,350);
+});
 
 /* ================= ワイプ（月曜9:00 JST） ================= */
 var JST=9*3600*1000;
@@ -1801,6 +2060,14 @@ function weaponMag(id,mag){
 }
 function magText(id,mag){
   return WEAPONS[id]?"装弾"+weaponMag(id,mag)+"/"+WEAPONS[id].mag:"";
+}
+/* 装備欄の補足は耐久と装弾数だけ（説明文は出さない） */
+function eqSubText(id,dur,mag){
+  if(!id)return "";
+  var parts=[];
+  if(isGear(id))parts.push(durText(id,dur));
+  if(WEAPONS[id])parts.push(magText(id,mag));
+  return parts.join("・");
 }
 function sellPrice(id){
   var it=ITEMS[id];if(!it)return 0;
@@ -2222,7 +2489,9 @@ function tileHTML(p,opts){
          onFlickOut(key,tile)（グリッド外へフリック／ドラッグで捨てる）,
          onDragExternal(px,py,tile)->bool（装備スロット上か。ハイライトもここで）,
          onDropExternal(px,py,tile)->bool（装備スロット上で離した。trueで処理済み）,
-         onDragExternalEnd()（ハイライト解除）} */
+         onDragExternalEnd()（ハイライト解除）,
+         dragQty(key,tile)->qty|null（個数パラメータ指定中ならその個数。
+         指ドラッグでの移動・廃棄はその個数だけ行う）} */
 function trayTilePx(count){return count<=12?42:count<=24?32:count<=48?24:18;}
 /* PC右クリックの半分持ち: スタックの半分（奇数は切り上げ） */
 function halfQty(tile){return Math.max(1,Math.ceil((tile?tile.n:1)/2));}
@@ -2288,6 +2557,15 @@ function renderGridBoard(el,opts){
     return opts.placed.some(function(p){return p.key===key;});
   }
   var drag=null;
+  /* 長押し（非編集タイル用）: 押している間だけ詳細を出し、離すと消す */
+  var curPress=null;
+  function clearCurPress(hide){
+    if(!curPress)return;
+    var pr=curPress;curPress=null;
+    if(pr.timer)clearTimeout(pr.timer);
+    if(pr.el)pr.el.classList.remove("pressing");
+    if(hide&&pr.fired&&opts.onLongPressEnd)opts.onLongPressEnd();
+  }
   function cellAt(e){
     var r=rectGame(board.getBoundingClientRect());
     var p=toGameXY(e.clientX,e.clientY);
@@ -2313,6 +2591,9 @@ function renderGridBoard(el,opts){
   function cancelDrag(notify){
     if(!drag)return;
     var d=drag;drag=null;
+    if(d.lpTimer)clearTimeout(d.lpTimer);
+    if(d.el)d.el.classList.remove("pressing");
+    if(d.longPressed&&opts.onLongPressEnd)opts.onLongPressEnd();
     detachDragWin(d);
     removeDragVisual(d);
     if(notify){
@@ -2320,7 +2601,7 @@ function renderGridBoard(el,opts){
       if(opts.onCancel)opts.onCancel();
     }
   }
-  el._dragCleanup=function(){cancelDrag(false);};
+  el._dragCleanup=function(){cancelDrag(false);clearCurPress(true);};
   el.querySelectorAll(".tile").forEach(function(tileEl){
     tileEl.addEventListener("pointerdown",function(e){
       /* ドラッグ中の別指／別ボタンのpointerdownで進行中のドラッグを
@@ -2351,12 +2632,32 @@ function renderGridBoard(el,opts){
           return;
         }
         if(isMouse&&e.button!==0)return;
+        if(opts.onLongPress){
+          /* 長押しで詳細（離すと消える）。短いタップは離した時に
+             今まで通り onTileTap を実行する */
+          e.preventDefault();
+          clearCurPress(true);
+          curPress={el:tileEl,pointerId:e.pointerId,tile:tile,key:key,
+            startX:e.clientX,startY:e.clientY,moved:false,fired:false,timer:null};
+          tileEl.classList.add("pressing");
+          try{tileEl.setPointerCapture(e.pointerId);}catch(err){}
+          curPress.timer=setTimeout(function(){
+            if(!curPress||curPress.el!==tileEl||curPress.moved)return;
+            curPress.fired=true;
+            tileEl.classList.remove("pressing");
+            if(navigator.vibrate)try{navigator.vibrate(10);}catch(err){}
+            opts.onLongPress(key,tile);
+          },450);
+          return;
+        }
         if(opts.onTileTap)opts.onTileTap(tile);
         return;
       }
       if(isMouse&&e.button!==0&&e.button!==2)return;
       e.preventDefault();
       var half=isMouse&&e.button===2; /* PC右クリック／右ドラッグ=半分持ち */
+      /* 個数パラメータ指定中の指ドラッグは、その個数だけ持つ */
+      var paramQty=(!half&&opts.dragQty)?opts.dragQty(key,tile):null;
       var c=cellAt(e),s=tileSize(tile);
       var fromOverflow=!isPlaced(key);
       drag={key:key,tile:tile,el:tileEl,pointerId:e.pointerId,
@@ -2365,9 +2666,21 @@ function renderGridBoard(el,opts){
         fromOverflow:fromOverflow,
         grabDX:fromOverflow?s.w/2:clamp(c.x-tile.x,0,s.w),
         grabDY:fromOverflow?s.h/2:clamp(c.y-tile.y,0,s.h),
-        half:half,qty:half?halfQty(tile):tile.n,
-        result:null,ghost:null,hint:null};
+        half:half,partial:paramQty!=null&&paramQty<tile.n,
+        qty:half?halfQty(tile):(paramQty!=null?clamp(paramQty,1,tile.n):tile.n),
+        result:null,ghost:null,hint:null,lpTimer:null,longPressed:false};
       try{tileEl.setPointerCapture(e.pointerId);}catch(err){}
+      /* 長押しで詳細（押している間だけ。動かしたらドラッグ優先で取消） */
+      if(opts.onLongPress&&!half){
+        tileEl.classList.add("pressing");
+        drag.lpTimer=setTimeout(function(){
+          if(!drag||drag.el!==tileEl||drag.moved)return;
+          drag.longPressed=true;
+          tileEl.classList.remove("pressing");
+          if(navigator.vibrate)try{navigator.vibrate(10);}catch(err){}
+          opts.onLongPress(drag.key,drag.tile);
+        },450);
+      }
       /* タイル要素が再描画で消える・画面が閉じる・タブが切り替わる等で
          tileEl側のpointerupを受け取れなくても、ゴーストが残らないよう
          window側でも終了を見張る（通常はtileEl側が先に処理して
@@ -2387,8 +2700,21 @@ function renderGridBoard(el,opts){
       document.addEventListener("visibilitychange",drag.winVis);
     });
     tileEl.addEventListener("pointermove",function(e){
+      if(curPress&&curPress.el===tileEl&&e.pointerId===curPress.pointerId){
+        if(Math.hypot(e.clientX-curPress.startX,e.clientY-curPress.startY)>10){
+          curPress.moved=true;
+          if(curPress.timer)clearTimeout(curPress.timer);
+          tileEl.classList.remove("pressing");
+        }
+        return;
+      }
       if(!drag||drag.el!==tileEl||e.pointerId!==drag.pointerId)return;
+      if(drag.longPressed)return; /* 詳細表示中はドラッグにしない */
       if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<8)return;
+      if(!drag.moved){
+        if(drag.lpTimer)clearTimeout(drag.lpTimer);
+        tileEl.classList.remove("pressing");
+      }
       var c=cellAt(e),s=tileSize(drag.tile);
       var cellPx=c.r.width/viewCols;
       if(!drag.moved){
@@ -2427,7 +2753,7 @@ function renderGridBoard(el,opts){
       /* インベントリ（グリッド）外へ出したら「捨てる」表示 */
       drag.outside=!!opts.onFlickOut&&!drag.external&&(c.x<0||c.y<0||c.x>viewCols||c.y>viewRows);
       drag.ghost.classList.toggle("drop-out",drag.outside);
-      var halfPart=drag.half&&drag.qty<drag.tile.n;
+      var halfPart=(drag.half||drag.partial)&&drag.qty<drag.tile.n;
       drag.hint.style.display=(drag.outside||drag.external||halfPart)?"none":"";
       var tx=clamp(Math.round(c.x-drag.grabDX),0,cols-s.w);
       var ty=clamp(Math.round(c.y-drag.grabDY),0,rows-s.h);
@@ -2444,8 +2770,8 @@ function renderGridBoard(el,opts){
         drag.result=attemptMove(opts.placed,cols,rows,drag.key,tx,ty,drag.tile.rot);
       }
       if(c.x>=cols||c.y>=rows)drag.result=null; /* 暗い使用不可領域には置けない */
-      /* 半分持ちを同じグリッドへ戻しても分割は保持されない
-         （スタックは詰め直される）ので、離したら選択＋個数半分にする */
+      /* 一部だけ持って同じグリッドへ戻しても分割は保持されない
+         （スタックは詰め直される）ので、全体は動かさない */
       if(halfPart)drag.result=null;
       drag.hint.style.left=(tx/viewCols*100)+"%";
       drag.hint.style.top=(ty/viewRows*100)+"%";
@@ -2454,10 +2780,27 @@ function renderGridBoard(el,opts){
       drag.hint.classList.toggle("bad",!drag.result);
     });
     function up(e){
+      if(curPress&&curPress.el===tileEl&&e.pointerId===curPress.pointerId){
+        var pr=curPress;curPress=null;
+        if(pr.timer)clearTimeout(pr.timer);
+        tileEl.classList.remove("pressing");
+        if(pr.fired){ /* 離したら詳細を消す。タップ扱いにはしない */
+          if(opts.onLongPressEnd)opts.onLongPressEnd();
+          return;
+        }
+        if(!pr.moved&&opts.onTileTap)opts.onTileTap(pr.tile);
+        return;
+      }
       if(!drag||drag.el!==tileEl||e.pointerId!==drag.pointerId)return;
       var d=drag;drag=null;
+      if(d.lpTimer)clearTimeout(d.lpTimer);
+      tileEl.classList.remove("pressing");
       detachDragWin(d);
       removeDragVisual(d);
+      if(d.longPressed){ /* 離したら詳細を消す。選択・使用・装備はしない */
+        if(opts.onLongPressEnd)opts.onLongPressEnd();
+        return;
+      }
       if(!d.moved){
         /* PC右クリックだけ: 半分持ちとして選択＋個数を半分に */
         if(d.half){
@@ -2504,10 +2847,19 @@ function renderGridBoard(el,opts){
       }
       if(d.result&&opts.onCommit)opts.onCommit(d.result);
       else if(d.half&&opts.onHalfPick)opts.onHalfPick(d.key,d.tile,d.qty);
-      else if(opts.onCancel)opts.onCancel();
+      else{
+        if(d.partial&&d.qty<d.tile.n){
+          var cp=cellAt(e);
+          if(cp.x>=0&&cp.y>=0&&cp.x<=viewCols&&cp.y<=viewRows)
+            toast("同じマス内では分けられません。相手のマスへドラッグしてください");
+        }
+        if(opts.onCancel)opts.onCancel();
+      }
     }
     tileEl.addEventListener("pointerup",up);
     tileEl.addEventListener("pointercancel",function(e){
+      if(curPress&&curPress.el===tileEl&&e.pointerId===curPress.pointerId)
+        clearCurPress(true);
       if(drag&&drag.el===tileEl&&e.pointerId===drag.pointerId)cancelDrag(true);
     });
   });
@@ -2535,6 +2887,55 @@ function tileDetailText(p){
     (WEAPONS[p.id]?"・"+magText(p.id,p.mag):"")+
     (isGear(p.id)?"・耐久 "+Math.ceil(gearDurClamp(p.id,p.dur))+"/"+gearMaxDur(p.id):"")+
     (p.ins?"・🛡️保険加入中":"")+"）";
+}
+/* アイテム詳細。金額（売値・購入価格）・耐久・装弾数・説明などをまとめて出す。
+   レイド中は長押ししている間だけ表示し、離すと消える。
+   btnMode（スタッシュの「詳細」ボタン）はタップ／クリックで閉じるまで出す */
+function showItemDetail(p,btnMode){
+  var pop=$("item-detail-pop"),card=$("item-detail-card");
+  if(!pop||!card||!p||!ITEMS[p.id])return;
+  var it=ITEMS[p.id],rar=itemRarity(p.id),s=gridSpec(p.id),n=p.n||1;
+  var sell=isGear(p.id)?durSellPrice(p.id,p.dur):sellPrice(p.id)*n;
+  var rows=[];
+  function row(label,value){rows.push('<div class="id-row"><span>'+label+
+    '</span><b>'+value+'</b></div>');}
+  row("売値",fmtMoney(sell)+(n>1?"（1個 "+fmtMoney(sellPrice(p.id))+"）":""));
+  row("購入価格",fmtMoney(it.price)+(n>1?" /個":""));
+  row("レア度",'<span style="color:'+rar.color+'">'+rar.name+"</span>");
+  row("サイズ",s.w+"×"+s.h+"マス");
+  if(isGear(p.id))row("耐久",Math.ceil(gearDurClamp(p.id,p.dur))+"/"+gearMaxDur(p.id));
+  if(WEAPONS[p.id]){
+    var w=WEAPONS[p.id];
+    row("装弾数",weaponMag(p.id,p.mag)+"/"+w.mag);
+    row("使用弾",esc(itemName(w.ammo)));
+    row("ダメージ",w.dmg+(w.pellets>1?"×"+w.pellets+"ペレット":""));
+    row("発射",w.auto?"フルオート":"セミオート");
+    row("リロード",(w.reload/1000)+"秒");
+  }
+  if(it.kind==="med"){
+    row("回復量","HP+"+it.heal);
+    row("使用時間",Math.round((it.useMs||4000)/1000)+"秒");
+  }
+  if(BACKPACKS[p.id])
+    row("容量",BACKPACKS[p.id].cols+"×"+BACKPACKS[p.id].rows+"マス");
+  var prot=ARMORS[p.id]||HELMETS[p.id];
+  if(prot){
+    row("被ダメージ","-"+Math.round(prot.red*100)+"%");
+    row("出血確率","-"+Math.round(prot.bleed*100)+"%");
+  }
+  if(p.ins)row("保険","🛡️加入中");
+  card.innerHTML="<h3>"+s.icon+" "+esc(itemName(p.id))+(n>1?" ×"+n:"")+"</h3>"+
+    '<div class="item-detail-rows">'+rows.join("")+"</div>"+
+    (it.desc?'<p class="item-detail-desc">'+esc(it.desc)+"</p>":"")+
+    (btnMode?
+      '<button class="btn small item-detail-close" data-item-detail-close="1">閉じる</button>':
+      '<div class="item-detail-hint">指を離すと閉じます</div>');
+  pop.classList.toggle("btn-mode",!!btnMode);
+  pop.classList.add("on");
+}
+function hideItemDetail(){
+  var pop=$("item-detail-pop");
+  if(pop)pop.classList.remove("on","btn-mode");
 }
 
 
@@ -4228,8 +4629,9 @@ function showScreen(id){
   document.body.classList.toggle("raid-on",id==="scr-raid");
 }
 var toastTimer=null;
-function toast(msg){
+function toast(msg,top){
   var el=$("toast");el.textContent=msg;el.style.display="block";
+  el.classList.toggle("toast-top",!!top); /* top=画面上部に出す（スマホ版のみ有効） */
   if(toastTimer)clearTimeout(toastTimer);
   toastTimer=setTimeout(function(){el.style.display="none";},3400);
 }
@@ -4355,12 +4757,12 @@ async function copyNewPassword(){
   }catch(e){}
   if(!ok){
     try{
-      input.focus();input.select();
+      input.focus({preventScroll:true});input.select();
       ok=document.execCommand("copy");
     }catch(e){}
   }
   btn.textContent=ok?"コピーしました ✓":"選択しました。長押しでコピー";
-  if(!ok){input.focus();input.select();}
+  if(!ok){input.focus({preventScroll:true});input.select();}
   setTimeout(function(){btn.textContent="コピー";},2600);
 }
 var loggingIn=false;
@@ -4561,7 +4963,7 @@ async function doRegister(){
   var enc=await fetchAccountRecord(name,true);
   if(enc){
     msg.textContent="この名前は登録済みです。パスワードを入れてログインしてください";
-    $("in-pass").focus();
+    $("in-pass").focus({preventScroll:true});
   }else if(!Net.reachable()){
     /* MQTT・HTTPSのどちらも届かない時は名前の重複を確認できないため
        登録しない（他人のアカウント上書き防止） */
@@ -5078,15 +5480,15 @@ function insuranceBtnHTML(id,insured,attr){
   if(!WEAPONS[id])return "";
   if(insured)return ' <span class="hint">🛡️保険加入中（死んでも戻る）</span>';
   var fee=insuranceFee(id);
-  return '<button class="btn small" '+attr+(Account.money<fee?" disabled":"")+
-    '>🛡️ 保険をかける（'+fmtMoney(fee)+'）</button>';
+  return '<button class="btn small wide insure-btn" '+attr+(Account.money<fee?" disabled":"")+
+    '>🛡️ 保険（'+fmtMoney(fee)+'）</button>';
 }
-function charEqChipHTML(slot,label,value,sub,titleText){
+/* 装備欄の枠には装備名と耐久・装弾数だけ出す（説明は出さない） */
+function charEqChipHTML(slot,label,value,sub){
   return '<button class="eq-chip'+(charEqSel===slot?" sel":"")+
-    '" data-eq-chip="'+slot+'" data-eq-slot="'+slot+'" title="'+
-    esc(titleText||(label+"："+value+(sub?"（"+sub+"）":"")))+'">'+
+    '" data-eq-chip="'+slot+'" data-eq-slot="'+slot+'">'+
     '<div class="lb">'+label+'</div><div class="vl">'+esc(value)+'</div>'+
-    '<div class="sb">'+esc(sub||"　")+'</div></button>';
+    (sub?'<div class="sub">'+esc(sub)+'</div>':"")+'</button>';
 }
 function renderStash(){
   var c=ensureChar(),d=charDims();
@@ -5097,49 +5499,21 @@ function renderStash(){
   var used=layoutUsedCells(rec.placed),total=STASH_COLS*rows;
   $("stash-cap").textContent="スタッシュ "+used+" / "+total+"マス"+
     (rec.overflow.length?"（未配置 "+rec.overflow.length+"）":"");
-  var ex=clamp(Account.stashExpand||0,0,STASH_EXPAND_COSTS.length);
-  var expandBtn=$("btn-stash-expand");
-  if(ex>=STASH_EXPAND_COSTS.length){
-    expandBtn.textContent="拡張（最大）";expandBtn.disabled=true;
-  }else{
-    expandBtn.disabled=false;
-    if(!expandBtn.dataset.armed)
-      expandBtn.textContent="拡張 +2行 "+fmtMoney(STASH_EXPAND_COSTS[ex])+
-        "＋"+costText(STASH_EXPAND_NEED[ex]);
-  }
   $("char-hp-info").textContent="❤️ HP "+
     Math.ceil(Account.hp!=null?Account.hp:100)+" / 100";
-  /* 装備欄も省略マーク＋耐久値。防御率はラベル側に入れて
-     耐久値が省略（…）で切れないようにする */
+  /* 装備欄は装備名＋耐久・装弾数だけ。説明は出さない */
   $("char-eq").innerHTML=
     charEqChipHTML("weapon","武器",
       c.weapon?gridSpec(c.weapon).icon+" "+itemShort(c.weapon)+(c.weaponInsured?" 🛡️":""):"🔪 ナイフ",
-      c.weapon?(magText(c.weapon,c.weaponMag)+
-        (c.weaponDur!=null?"・"+durText(c.weapon,c.weaponDur):
-          "・予備"+charCount(WEAPONS[c.weapon].ammo)+"発")):"無料・常時所持",
-      c.weapon?WEAPONS[c.weapon].name+(c.weaponInsured?"（🛡️保険加入中）":"")+"（"+magText(c.weapon,c.weaponMag)+
-        "・予備弾"+charCount(WEAPONS[c.weapon].ammo)+"発"+
-        (c.weaponDur!=null?"・"+durText(c.weapon,c.weaponDur):"")+"）":"ナイフのみ")+
+      eqSubText(c.weapon,c.weaponDur,c.weaponMag))+
     charEqChipHTML("bag","リュック",
-      c.bag?gridSpec(c.bag).icon+" "+itemShort(c.bag):"なし",
-      d.cols+"×"+d.rows+"マス",
-      (c.bag?itemName(c.bag):"ポケット")+"（"+d.cols+"×"+d.rows+"マス）")+
-    charEqChipHTML("armor","アーマー"+(c.armor?
-        " -"+Math.round(ARMORS[c.armor].red*100)+"%":""),
+      c.bag?gridSpec(c.bag).icon+" "+itemShort(c.bag):"なし","")+
+    charEqChipHTML("armor","アーマー",
       c.armor?gridSpec(c.armor).icon+" "+itemShort(c.armor):"なし",
-      c.armor?durText(c.armor,c.armorDur):"",
-      c.armor?itemName(c.armor)+"（被ダメ-"+
-        Math.round(ARMORS[c.armor].red*100)+"%・出血-"+
-        Math.round(ARMORS[c.armor].bleed*100)+"%・"+
-        durText(c.armor,c.armorDur)+"）":"アーマーなし")+
-    charEqChipHTML("helmet","ヘルメット"+(c.helmet?
-        " -"+Math.round(HELMETS[c.helmet].red*100)+"%":""),
+      eqSubText(c.armor,c.armorDur))+
+    charEqChipHTML("helmet","ヘルメット",
       c.helmet?gridSpec(c.helmet).icon+" "+itemShort(c.helmet):"なし",
-      c.helmet?durText(c.helmet,c.helmetDur):"",
-      c.helmet?itemName(c.helmet)+"（被ダメ-"+
-        Math.round(HELMETS[c.helmet].red*100)+"%・出血-"+
-        Math.round(HELMETS[c.helmet].bleed*100)+"%・"+
-        durText(c.helmet,c.helmetDur)+"）":"ヘルメットなし");
+      eqSubText(c.helmet,c.helmetDur));
   $("char-inv-label").textContent="🎒 "+(c.bag?itemShort(c.bag):"ポケット")+" "+
     layoutUsedCells(crec.placed)+" / "+(d.cols*d.rows)+"マス"+
     (crec.overflow.length?"（未配置 "+crec.overflow.length+"）":"")+
@@ -5159,49 +5533,52 @@ function renderStash(){
     if(!isGear(id))return "";
     var durNow=dur!=null?dur:gearMaxDur(id);
     if(durNow>=gearMaxDur(id))return "";
-    return '<button class="btn small" '+attr+'>修理（'+
+    return '<button class="btn small wide" '+attr+'>修理（'+
       esc(costText(repairCost(id,durNow)))+'）</button>';
   }
   if(charEqSel){
     var eqId=c[charEqSel];
-    var eqStat=charEqSel==="weapon"?"・"+magText(eqId,c.weaponMag)+
-        "・予備弾"+charCount(WEAPONS[eqId].ammo)+"発":
-      charEqSel==="bag"?"・"+d.cols+"×"+d.rows+"マス":
-      charEqSel==="armor"?"・被ダメ-"+Math.round(ARMORS[eqId].red*100)+
-        "%・出血-"+Math.round(ARMORS[eqId].bleed*100)+"%":
-      "・被ダメ-"+Math.round(HELMETS[eqId].red*100)+
-        "%・出血-"+Math.round(HELMETS[eqId].bleed*100)+"%";
-    detailHTML=esc(gridSpec(eqId).icon+" "+itemName(eqId)+"（装備中"+eqStat+
-      (isGear(eqId)?"・"+durText(eqId,charEqDur(c,charEqSel)):"")+
-      (charEqSel==="weapon"&&c.weaponInsured?"・🛡️保険加入中":"")+
-      "・売値 "+fmtMoney(isGear(eqId)?durSellPrice(eqId,charEqDur(c,charEqSel)):sellPrice(eqId))+"）")+
-      '<br><button class="btn small" data-unequip="'+charEqSel+'">スタッシュへ外す</button>'+
+    /* 装備品の説明は常時出さず、「詳細」ボタンで見られるようにする */
+    detailHTML='<div class="detail-btns">'+
+      '<button class="btn small" data-unequip="'+charEqSel+'">スタッシュへ外す</button>'+
       '<button class="btn small" data-unequip-inv="'+charEqSel+'">インベントリへ外す</button>'+
+      '<button class="btn small detail-open" data-eq-detail="'+charEqSel+'">詳細</button>'+
       (charEqSel==="weapon"?insuranceBtnHTML(eqId,c.weaponInsured,'data-insure-eq="1"'):"")+
-      repairBtnHTML(eqId,charEqDur(c,charEqSel),'data-eq-repair="'+charEqSel+'"');
+      repairBtnHTML(eqId,charEqDur(c,charEqSel),'data-eq-repair="'+charEqSel+'"')+
+      '</div>';
   }else if(selStash){
-    detailHTML=esc(tileDetailText(selStash))+"<br>"+
+    detailHTML='<div class="detail-text">'+esc(tileDetailText(selStash))+
+      '</div><div class="detail-btns">'+
+      '<button class="btn small sell-main" data-sell="'+selStash.id+'">💰 売る</button>'+
       (charSlotForItem(selStash.id)?
         '<button class="btn small" data-stash-equip="'+selStash.key+'">装備する</button>':"")+
       '<button class="btn small" data-stash-to-char="'+selStash.key+'">🎒 インベントリへ</button>'+
-      '<button class="btn small" data-sell="'+selStash.id+'">💰 売る</button>'+
+      '<button class="btn small detail-open" data-stash-detail="'+selStash.key+'">詳細</button>'+
       insuranceBtnHTML(selStash.id,selStash.ins,'data-insure-stash="'+selStash.key+'"')+
-      repairBtnHTML(selStash.id,selStash.dur,'data-repair="'+selStash.key+'"');
+      repairBtnHTML(selStash.id,selStash.dur,'data-repair="'+selStash.key+'"')+
+      '</div>';
   }else if(selChar){
-    detailHTML=esc(tileDetailText(selChar))+"<br>"+
+    detailHTML='<div class="detail-text">'+esc(tileDetailText(selChar))+
+      '</div><div class="detail-btns">'+
+      '<button class="btn small" data-char-to-stash="'+selChar.key+'">スタッシュへ戻す</button>'+
       (charSlotForItem(selChar.id)?
         '<button class="btn small" data-char-equip="'+selChar.key+'">装備する</button>':"")+
-      '<button class="btn small" data-char-to-stash="'+selChar.key+'">スタッシュへ戻す</button>'+
+      '<button class="btn small detail-open" data-char-detail="'+selChar.key+'">詳細</button>'+
       insuranceBtnHTML(selChar.id,selChar.ins,'data-insure-char="'+selChar.key+'"')+
       repairBtnHTML(selChar.id,selChar.dur,'data-char-repair="'+selChar.key+'"')+
-      '<div class="hint">売却はスタッシュへ戻してから「売る」</div>';
+      '<div class="hint">売却はスタッシュへ戻してから「売る」</div></div>';
   }else{
-    detailHTML="ダブルタップ／スワイプでスタッシュ⇔インベントリを移動、装備品は装備枠へスワイプかボタンで装備。"+
+    detailHTML='<div class="detail-text">'+(gameH()<400?
+      "タップで選択、ダブルタップ／ドラッグでスタッシュ⇔インベントリを移動。"+
+      "重なる物は個数を指定してからドラッグするとその個数だけ動きます。"+
+      "売却はスタッシュの物を選択して「売る」。":
+      "ダブルタップ／スワイプでスタッシュ⇔インベントリを移動、装備品は装備枠へスワイプかボタンで装備。"+
       "重なるアイテムは選択すると下に個数パラメータが出て、その個数だけ移動します。"+
       "売却はスタッシュの物を選択して「売る」。銃を選択すると保険（値段の10%。死んでもその銃がスタッシュへ戻る）をかけられる。"+
       "PC：Ctrl＋左クリックでスタック全部、Ctrl＋右クリックで半分を即移動。"+
       "右クリックでスタックの半分持ち（そのままドラッグで半分だけ移動、クリックだけなら個数が半分になる）、"+
-      "Shift＋左クリックでそのスタックを全部即売却。装備枠は枠内のどこを押しても選択できる。";
+      "Shift＋左クリックでそのスタックを全部即売却。装備枠は枠内のどこを押しても選択できる。")+
+      '</div>';
   }
   $("stash-detail").innerHTML=detailHTML;
   /* 個数パラメータは被せず、操作欄の空きスペースにだけ出す */
@@ -5212,12 +5589,24 @@ function renderStash(){
       id:selQtyTile.id,max:selQtyTile.n,label:"移動個数"});
   }else if(stashQtyParam)stashQtyParam.hide();
   var stashSideEl=document.querySelector(".stash-side");
-  if(stashSideEl)stashSideEl.classList.toggle("has-qty",
-    !!(selQtyTile&&isStackTile(selQtyTile)));
-  /* 1画面に収める: 左にキャラ（装備＋インベントリ）、右にスタッシュ、端に操作 */
-  var sideW=gameW()<760?160:210;
-  var availW=gameW()-24-24-sideW-20;
+  if(stashSideEl){
+    stashSideEl.classList.toggle("has-qty",
+      !!(selQtyTile&&isStackTile(selQtyTile)));
+    /* 選択中は売る・個数パラメータの場所を確保する */
+    stashSideEl.classList.toggle("has-sel",!!(selStash||selChar||charEqSel));
+  }
+  /* 1画面に収める: 左にキャラ（装備＋インベントリ）、右にスタッシュ、端に操作。
+     スマホ等の低い画面ではマス目が高さで決まって横が余るので、
+     余った分を操作欄に回して「売る」や個数パラメータを収める。
+     幅は選択状態で変えない（全体がずれないように） */
   var availH=gameH()-118;
+  var cellH=Math.min((availH-24-trayReserveH(rec.overflow.length,320))/rows,
+    (availH-96-trayReserveH(crec.overflow.length,320))/d.rows,46);
+  var sideW=gameH()<400?
+    clamp(gameW()-68-Math.max(184,cellH*d.cols)-Math.ceil(cellH*STASH_COLS),176,264):
+    (gameW()<760?176:210);
+  if(stashSideEl)stashSideEl.style.width=sideW+"px";
+  var availW=gameW()-24-24-sideW-20;
   var charW=clamp(Math.round(availW*0.42),190,340);
   $("char-panel").style.width=charW+"px";
   var stashW=Math.max(120,availW-charW);
@@ -5277,6 +5666,8 @@ function renderStash(){
         stashQtyParam.set(qty);
     },
     onShiftClick:function(key,tile){sellTileInstant(tile,"char");},
+    dragQty:function(key){qtyParams();
+      return stashQtyParam?stashQtyParam.valueFor("char",key):null;},
     /* Ctrl＋左=全部／Ctrl＋右=半分をスタッシュへ即移動 */
     onCtrlClick:function(key,tile,qty){moveCharTileToStash(key,null,qty);},
     onCommit:function(newPlaced){
@@ -5315,6 +5706,8 @@ function renderStash(){
         stashQtyParam.set(qty);
     },
     onShiftClick:function(key,tile){sellTileInstant(tile,"stash");},
+    dragQty:function(key){qtyParams();
+      return stashQtyParam?stashQtyParam.valueFor("stash",key):null;},
     /* Ctrl＋左=全部／Ctrl＋右=半分をインベントリへ即移動 */
     onCtrlClick:function(key,tile,qty){moveStashTileToChar(key,null,qty);},
     onCommit:function(newPlaced){
@@ -5371,32 +5764,6 @@ function stashAutoSort(){
   Account.stashLayout=layoutAll(sorted);
   saveAccountSoon();renderStash();
   toast(sorted.overflow.length?"整理しました（未配置が残っています）":"整理しました");
-}
-function stashExpand(){
-  var ex=clamp(Account.stashExpand||0,0,STASH_EXPAND_COSTS.length);
-  if(ex>=STASH_EXPAND_COSTS.length)return;
-  var cost=STASH_EXPAND_COSTS[ex];
-  var btn=$("btn-stash-expand");
-  if(!btn.dataset.armed){
-    btn.dataset.armed="1";
-    btn.textContent="本当に拡張？ "+fmtMoney(cost);
-    setTimeout(function(){btn.dataset.armed="";renderStash();},4000);
-    return;
-  }
-  btn.dataset.armed="";
-  var need=STASH_EXPAND_NEED[ex];
-  if(Account.money<cost){toast("お金が足りません");renderStash();return;}
-  var lack=Object.keys(need).filter(function(id){return stashCount(id)<need[id];});
-  if(lack.length){
-    toast("素材が足りません: "+lack.map(function(id){
-      return itemName(id)+" "+stashCount(id)+"/"+need[id];
-    }).join("、"));renderStash();return;
-  }
-  Account.money-=cost;
-  Object.keys(need).forEach(function(id){stashAdd(id,-need[id]);});
-  Account.stashExpand=ex+1;
-  toast("スタッシュを拡張しました（"+STASH_COLS+"×"+stashRowsTotal()+"マス）");
-  saveAccountSoon();renderMenu();
 }
 /* ショップで買えるのはピストル・拳銃弾（β26.12.43から60発₽2,400）・
    包帯・保管庫の鍵と最下位のリュック/アーマー/ヘルメットだけ
@@ -5939,7 +6306,7 @@ function setupRange(){
   });
   drawRange();
 }
-/* 強化一覧からのスタッシュ増量（スタッシュタブの拡張と同じ費用・素材） */
+/* 強化一覧からのスタッシュ増量（拡張はハイドアウト強化からのみ） */
 function upgradeStashHideout(){
   var ex=clamp(Account.stashExpand||0,0,STASH_EXPAND_COSTS.length);
   if(ex>=STASH_EXPAND_COSTS.length)return;
@@ -6048,6 +6415,8 @@ function renderMissions(){
 document.addEventListener("click",function(e){
   var t=e.target;
   if(!Account||!t.dataset)return;
+  /* スタッシュの「詳細」で開いた詳細は、どこをタップしても閉じる */
+  if(t.closest&&t.closest("#item-detail-pop.btn-mode")){hideItemDetail();return;}
   /* 装備枠は枠内のどこ（文字の上でも）を押してもその装備を選択 */
   var eqChip=t.closest?t.closest("[data-eq-chip]"):null;
   if(eqChip){
@@ -6078,6 +6447,17 @@ document.addEventListener("click",function(e){
   }else if(t.dataset.charEquip){
     var chTile=charTileByKey(t.dataset.charEquip);
     if(chTile)equipTileToChar(chTile,"char");
+  }else if(t.dataset.stashDetail){
+    var sdTile=stashTileByKey(t.dataset.stashDetail);
+    if(sdTile)showItemDetail(sdTile,true);
+  }else if(t.dataset.charDetail){
+    var cdTile=charTileByKey(t.dataset.charDetail);
+    if(cdTile)showItemDetail(cdTile,true);
+  }else if(t.dataset.eqDetail){
+    var eqC=ensureChar(),eqSlot=t.dataset.eqDetail,eqId2=eqC[eqSlot];
+    if(eqId2)showItemDetail({id:eqId2,n:1,dur:charEqDur(eqC,eqSlot),
+      mag:eqSlot==="weapon"?eqC.weaponMag:null,
+      ins:eqSlot==="weapon"&&eqC.weaponInsured},true);
   }else if(t.dataset.stashToChar){
     moveStashTileToChar(t.dataset.stashToChar,null);
   }else if(t.dataset.charToStash){
@@ -8956,6 +9336,7 @@ function cancelLoot(){
   if(Raid.me)Raid.me.looting=false;
   $("ov-loot").classList.remove("on");
   $("loot-progress").style.display="none";
+  hideItemDetail();
   clearDragGhosts(); /* ドラッグ中に閉じても表示を残さない */
 }
 /* 漁りダイアログ（左右2列）がスクロールなしで1画面に収まるグリッド幅 */
@@ -8975,7 +9356,7 @@ function renderLootItems(){
     (t.obj.drop?"🎒 落とし物":t.obj.name+"の所持品");
   $("loot-sub").textContent=Raid.lootSearching?
     "🔍 検索中… "+revealedCount+" / "+tiles.length+"（無防備。動く・被弾・射撃で中断）":
-    "タップで取る／重なる物はタップで個数選択→もう一度タップで取る／自分のマスを外へフリックで捨てる／PCはCtrl＋左クリックで全部・Ctrl＋右クリックで半分を即移動";
+    "タップで取る／長押しで詳細（金額など・離すと消える）／重なる物はタップで個数選択→もう一度タップで取る／自分のマスを外へフリックで捨てる／PCはCtrl＋左クリックで全部・Ctrl＋右クリックで半分を即移動";
   var prog=$("loot-progress");
   prog.style.display="block";
   prog.firstElementChild.style.width=
@@ -8986,6 +9367,9 @@ function renderLootItems(){
     cols:LOOT_COLS,rows:LOOT_ROWS,placed:t.placed,overflow:t.overflow,
     editable:false,hiddenKeys:hidden,selectedKey:lootSelKey,
     maxWidth:lootBoardMaxW(LOOT_COLS,LOOT_ROWS,t.overflow.length),
+    /* 長押しで詳細（金額など）。離すと消え、取る操作にはならない */
+    onLongPress:function(key,tile){showItemDetail(tile);},
+    onLongPressEnd:hideItemDetail,
     /* Ctrl＋左=全部／Ctrl＋右=半分を即取る（入りきらない分は入るだけ） */
     onCtrlClick:function(key,tile,qty){
       var fit=lootFitMax(tile);
@@ -9047,6 +9431,8 @@ function renderLootItems(){
     cols:d.cols,rows:d.rows,placed:rec.placed,overflow:rec.overflow,
     editable:true,selectedKey:lootBagSelKey,
     maxWidth:lootBoardMaxW(d.cols,d.rows,rec.overflow.length),
+    onLongPress:function(key,tile){showItemDetail(tile);},
+    onLongPressEnd:hideItemDetail,
     onSelect:function(key){lootBagSelKey=key;lootSelKey=null;renderLootItems();},
     onHalfPick:function(key,tile,qty){
       lootBagSelKey=key;lootSelKey=null;renderLootItems();
@@ -9064,6 +9450,8 @@ function renderLootItems(){
     onCancel:function(){renderLootItems();},
     /* 漁る画面でも自分のマスを外へフリック／ドラッグで捨てられる
        （スタック品は表示中の個数パラメータ通りに捨てる） */
+    dragQty:function(key){qtyParams();
+      return lootQtyParam?lootQtyParam.valueFor("bag",key):null;},
     onFlickOut:Raid.range?null:function(key,tile,qty){dropFromInv("tile:"+key,true,qty);}
   });
   /* 個数パラメータは被せず、見出し行の空きスペースにだけ出す */
@@ -9170,6 +9558,7 @@ function openInv(){
 }
 function closeInv(){
   Raid.invOpen=false;
+  hideItemDetail();
   closeMap();
   var el=$("ov-inv");
   if(el)el.classList.remove("on");
@@ -9277,18 +9666,15 @@ function drawMap(){
 }
 var invSelKey=null;
 var invEqSel=null; /* 持ち物の装備枠で選択中のスロット */
+var eqLongPressAt=0; /* 装備枠長押し直後のclickで選択し直さないため */
 var invDropArm=""; /* 捨てるボタンの確認状態（誤タップ防止） */
-function dropBtnHTML(key){
-  var armed=invDropArm===key;
-  return '<button class="btn small'+(armed?" armed":"")+'" data-drop="'+key+'">'+
-    (armed?"本当に捨てる":"捨てる")+'</button>';
-}
-function eqSlotHTML(label,value,sub,btns,slot){
+/* 装備欄の枠には装備名と耐久・装弾数だけ出す（説明・捨てるボタンは出さない） */
+function eqSlotHTML(label,value,sub,slot){
   return '<div class="eq-slot'+(slot&&invEqSel===slot?" sel":"")+'"'+
     (slot?' data-eq-slot="'+slot+'"':"")+
     '><div class="lb">'+label+'</div>'+
-    '<div class="vl">'+esc(value)+'</div><div class="sb">'+esc(sub)+'</div>'+
-    (btns?'<div class="eq-btns">'+btns+'</div>':"")+'</div>';
+    '<div class="vl">'+esc(value)+'</div>'+
+    (sub?'<div class="sub">'+esc(sub)+'</div>':"")+'</div>';
 }
 /* 装備品の装備場所（スロット名）。装備できない物は null */
 function equipSlotForItem(id){
@@ -9327,69 +9713,83 @@ function renderInv(){
   $("btn-map-open").style.display=Raid.range?"none":"";
   $("inv-sub").textContent=invSubText();
   var d=bagDims();
-  var canDrop=!Raid.range;
   if(invEqSel&&!me[invEqSel])invEqSel=null;
-  /* 装備欄も省略マーク＋耐久値。防御率はラベル側、弾数はHUDにも出るので
-     ここでは耐久値が切れない短さにする */
+  /* 装備欄は装備名＋耐久・装弾数だけ。説明・捨てるボタンは出さない */
   $("inv-eq").innerHTML=
-    eqSlotHTML("装備・武器"+(me.weapon&&me.melee?"（銃:"+itemShort(me.weapon)+"）":""),
+    eqSlotHTML("装備・武器",
       (me.melee||!me.weapon)?"🔪 ナイフ":gridSpec(me.weapon).icon+" "+itemShort(me.weapon),
-      me.weapon?
-        ("弾"+me.mag+"/"+WEAPONS[me.weapon].mag+(me.weaponInsured?"・🛡️保険":"")+"・予備"+
-          (Raid.range?"∞":reserveAmmo())+
-          (me.weaponDur!=null?"・"+durText(me.weapon,me.weaponDur)+
-            (me.weaponDur<=0?"（破損）":""):"")):
-        "無料・常時所持 威力"+KNIFE.dmg,
-      canDrop&&me.weapon?dropBtnHTML("eq:weapon"):"","weapon")+
+      (me.melee||!me.weapon)?"":eqSubText(me.weapon,me.weaponDur,me.mag),"weapon")+
     eqSlotHTML("装備・リュック",
-      me.bag?gridSpec(me.bag).icon+" "+itemShort(me.bag):"なし（ポケット)",
-      d.cols+"×"+d.rows+"マス",
-      canDrop&&me.bag?dropBtnHTML("eq:bag"):"","bag")+
-    eqSlotHTML("装備・アーマー"+(me.armor?
-        " -"+Math.round(ARMORS[me.armor].red*100)+"%":""),
+      me.bag?gridSpec(me.bag).icon+" "+itemShort(me.bag):"なし（ポケット)","","bag")+
+    eqSlotHTML("装備・アーマー",
       me.armor?gridSpec(me.armor).icon+" "+itemShort(me.armor):"なし",
-      me.armor?durText(me.armor,me.armorDur)+
-        (me.armorDur<=0?"（破損）":""):"",
-      canDrop&&me.armor?dropBtnHTML("eq:armor"):"","armor")+
-    eqSlotHTML("装備・ヘルメット"+(me.helmet?
-        " -"+Math.round(HELMETS[me.helmet].red*100)+"%":""),
+      eqSubText(me.armor,me.armorDur),"armor")+
+    eqSlotHTML("装備・ヘルメット",
       me.helmet?gridSpec(me.helmet).icon+" "+itemShort(me.helmet):"なし",
-      me.helmet?durText(me.helmet,me.helmetDur)+
-        (me.helmetDur<=0?"（破損）":""):"",
-      canDrop&&me.helmet?dropBtnHTML("eq:helmet"):"","helmet");
+      eqSubText(me.helmet,me.helmetDur),"helmet");
+  /* 装備枠も長押しで詳細（金額など）。押している間だけ表示し離すと消える。
+     説明文を常時出すのではなく、見たい時だけ出す */
+  document.querySelectorAll("#inv-eq .eq-slot").forEach(function(el){
+    var slot=el.dataset.eqSlot;
+    var item=null;
+    if(slot==="weapon"&&me.weapon&&!me.melee)
+      item={id:me.weapon,n:1,dur:me.weaponDur,mag:me.mag,ins:me.weaponInsured?1:0};
+    else if(slot==="bag"&&me.bag)item={id:me.bag,n:1};
+    else if(slot==="armor"&&me.armor)item={id:me.armor,n:1,dur:me.armorDur};
+    else if(slot==="helmet"&&me.helmet)item={id:me.helmet,n:1,dur:me.helmetDur};
+    if(!item)return;
+    var timer=null,fired=false,sx=0,sy=0,pid=null;
+    function clearPress(){
+      if(timer)clearTimeout(timer);
+      timer=null;el.classList.remove("pressing");
+    }
+    el.addEventListener("pointerdown",function(e){
+      if(e.pointerType==="mouse"&&e.button!==0)return;
+      sx=e.clientX;sy=e.clientY;pid=e.pointerId;fired=false;
+      el.classList.add("pressing");
+      timer=setTimeout(function(){
+        if(!document.contains(el))return;
+        fired=true;eqLongPressAt=Date.now();
+        el.classList.remove("pressing");
+        if(navigator.vibrate)try{navigator.vibrate(10);}catch(err){}
+        showItemDetail(item);
+      },450);
+    });
+    el.addEventListener("pointermove",function(e){
+      if(e.pointerId!==pid)return;
+      if(Math.hypot(e.clientX-sx,e.clientY-sy)>10)clearPress();
+    });
+    function endPress(e){
+      if(e.pointerId!==pid)return;
+      clearPress();
+      if(fired)hideItemDetail();
+      fired=false;pid=null;
+    }
+    el.addEventListener("pointerup",endPress);
+    el.addEventListener("pointercancel",endPress);
+    el.addEventListener("pointerleave",endPress);
+  });
   /* 回復アイテムもグレも全て手持ちマス内（回復はタップで使用、
-     グレはグレボタンからフリック。捨てるのはマスのフリック／ボタン） */
+     グレはグレボタンからフリック。捨てるのはマスのフリック） */
   var rec=bagRec();
   $("inv-bag-label").textContent="🎒 "+(me.bag?itemShort(me.bag):"ポケット")+
     " "+layoutUsedCells(rec.placed)+" / "+(d.cols*d.rows)+"マス"+
     (rec.overflow.length?"（未配置 "+rec.overflow.length+"）":"")+
-    " ・ 売却額目安 "+fmtMoney(backpackValue());
+    " ・ 売却額目安 "+fmtMoney(backpackValue())+" ・ 長押しで詳細";
   var selTile=rec.placed.concat(rec.overflow).filter(function(p){
     return p.key===invSelKey;
   })[0];
   if(!selTile)invSelKey=null;
-  /* 説明文は出さない。選択中だけ操作ボタン（回転・装備・捨てる）を出す */
+  /* 説明文は出さない。選択中だけ操作ボタン（回転・装備）を出す。捨てるボタンは出さない */
   var detail="";
   if(invEqSel&&me[invEqSel]){
-    var eqId2=me[invEqSel];
-    var eqSub=invEqSel==="weapon"?magText(eqId2,me.mag)+"・予備弾"+
-        (Raid.range?"∞":reserveAmmo())+"発":
-      invEqSel==="bag"?d.cols+"×"+d.rows+"マス":
-      invEqSel==="armor"?"被ダメ-"+Math.round(ARMORS[eqId2].red*100)+
-        "%・出血-"+Math.round(ARMORS[eqId2].bleed*100)+"%":
-      "被ダメ-"+Math.round(HELMETS[eqId2].red*100)+
-        "%・出血-"+Math.round(HELMETS[eqId2].bleed*100)+"%";
-    detail=esc(gridSpec(eqId2).icon+" "+itemName(eqId2)+"（装備中・"+eqSub+
-      (invEqSel==="weapon"&&me.weaponInsured?"・🛡️保険加入中":"")+
-      (isGear(eqId2)?"・"+durText(eqId2,
-        invEqSel==="weapon"?me.weaponDur:me[invEqSel+"Dur"]):"")+"）")+
-      (canDrop?"<br>"+dropBtnHTML("eq:"+invEqSel):"");
+    /* 装備品の説明は出さない */
+    detail="";
   }else if(selTile){
     if(selTile.ins)detail+='<span class="hint">🛡️保険加入中（捨てると保険が外れます）</span><br>';
     detail+='<button class="btn small" data-inv-rotate="1">回転</button> ';
     if(equipSlotForItem(selTile.id))
       detail+='<button class="btn small" data-inv-equip="1">装備する（交換）</button> ';
-    if(!Raid.range)detail+=dropBtnHTML("tile:"+selTile.key);
   }
   $("inv-detail").innerHTML=detail;
   /* 捨てる個数パラメータは被せず、左欄の空きスペースにだけ出す */
@@ -9403,7 +9803,9 @@ function renderInv(){
     !!(selTile&&isStackTile(selTile)&&!Raid.range));
   /* 1画面に収める: 表示枠は最大リュック8×7、マス目はスタッシュと同じ上限46px。
      今のリュックで使えない領域は暗く表示する。 */
-  var sideW=gameW()<760?150:190;
+  var sideW=gameH()<400?clamp(Math.round(gameW()*0.34),196,264):
+    (gameW()<760?150:190);
+  if(invSideEl)invSideEl.style.width=sideW+"px";
   var availW=gameW()-12-24-sideW-12;
   var availH=gameH()-12-20-50-22-8-trayReserveH(rec.overflow.length,Math.max(160,availW));
   var cell=Math.min(availW/8,availH/7,46);
@@ -9412,6 +9814,9 @@ function renderInv(){
     placed:rec.placed,overflow:rec.overflow,
     editable:true,selectedKey:invSelKey,
     maxWidth:Math.max(160,Math.floor(cell*8)),
+    /* 長押しで詳細（金額など）。離すと消える */
+    onLongPress:function(key,tile){showItemDetail(tile);},
+    onLongPressEnd:hideItemDetail,
     onSelect:function(key,tile){
       /* リュック内の回復マスもタップで使用 */
       if(tile&&ITEMS[tile.id]&&ITEMS[tile.id].kind==="med"&&
@@ -9457,6 +9862,8 @@ function renderInv(){
       return true;
     },
     onDragExternalEnd:clearInvEquipHighlight,
+    dragQty:function(key){qtyParams();
+      return invQtyParam?invQtyParam.valueFor("inv",key):null;},
     /* 外へフリックで捨てる。地面に落とし物として残り、拾い直せる */
     onFlickOut:Raid.range?null:function(key,tile,qty){dropFromInv("tile:"+key,true,qty);}
   });
@@ -9687,7 +10094,7 @@ function dropFromInv(key,force,qty){
   makeDropPile(items,gearDur,gearMag);
   playPickup();
   toast(label+"を捨てました（地面の落とし物から拾い直せます"+
-    (droppedInsured?"。🛡️保険は外れました":"")+"）");
+    (droppedInsured?"。🛡️保険は外れました":"")+"）",true);
   writeRaidSnapshot(false); /* 捨てた保険銃がタブ閉じで戻らないよう記録更新 */
   if(Raid.lootTarget){
     /* 落とし物を漁っている最中なら、捨てた物もその場で一括表示に入れる */
@@ -9703,6 +10110,7 @@ document.addEventListener("click",function(e){
   /* 装備枠は枠内のどこをクリック／タップしてもその装備を選択
      （枠内の「捨てる」ボタンだけは除く） */
   var eqEl=t.closest?t.closest("#inv-eq .eq-slot"):null;
+  if(eqEl&&Date.now()-eqLongPressAt<500)return; /* 長押し詳細の直後は選択しない */
   if(eqEl&&!(t.closest&&t.closest("[data-drop]"))){
     var eqSlot=eqEl.dataset.eqSlot,me2=Raid.me;
     if(eqSlot&&me2&&me2[eqSlot]){
@@ -10905,7 +11313,7 @@ var pendingInvCmds=[],appliedCmdIds={};
 function openAdmin(){
   $("ov-admin").classList.add("on");
   if(adminUnlocked){renderAdminSelf();refreshAdminList();}
-  else{var c=$("adm-code");if(c)setTimeout(function(){c.focus();},50);}
+  else{var c=$("adm-code");if(c)setTimeout(function(){c.focus({preventScroll:true});},50);}
 }
 function admStatus(msg){
   var el=$("adm-status");
@@ -11408,7 +11816,6 @@ function init(){
   });
   $("btn-stash-rotate").addEventListener("click",stashRotateSelected);
   $("btn-stash-sort").addEventListener("click",stashAutoSort);
-  $("btn-stash-expand").addEventListener("click",stashExpand);
   startPresence();
   $("btn-raid").addEventListener("click",function(){
     AudioSys.init();
