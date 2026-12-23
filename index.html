@@ -1005,6 +1005,27 @@ function isPhoneLayout(){
         <li>ワイプ：月曜9:00</li>
       </ul>
     </div>
+    <div class="patch-note"><b>β26.12.86</b>
+      <ul>
+        <li>発電機の最大Lvを3から2に下げた。Lv3は実効果がなく、₽90,000＋素材を払うだけだったため</li>
+        <li>他施設をLv3にする前提は今まで通り発電機Lv2なので、強化できる施設は変わらない</li>
+        <li>既に発電機Lv3まで強化していた場合はLv2（最大）として扱われる</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.85</b>
+      <ul>
+        <li>修理台を強化すると、アーマーを含めて修理素材が減るようになった</li>
+        <li>アーマー修理は修理台Lv0で金属片1個＋布1個、Lv1で金属片1個、Lv2で布1個、最大のLv3では無料</li>
+        <li>銃・ヘルメットも割引の端数を切り捨てるようにし、副素材は0個まで減る（金属片は最低1個）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.84</b>
+      <ul>
+        <li>アーマー（軽量ベスト〜特級アーマー）の修理素材を、種類・減り具合・アーマー値0の破損状態によらず、金属片1個＋布1個に統一した</li>
+        <li>金属片2個で作れるアーマープレートでアーマー値を25回復できるのに、修理の方がずっと高くついていたため</li>
+        <li>ヘルメットと銃の修理素材は今まで通り。修理台の割引でもアーマーの修理は金属片1個＋布1個より減らない</li>
+      </ul>
+    </div>
     <div class="patch-note"><b>β26.12.83</b>
       <ul>
         <li>ウォッカの値段を₽2,000から₽2,500に上げた</li>
@@ -1770,7 +1791,7 @@ function isPhoneLayout(){
    アカウントは名前+パスワードで暗号化し retained メッセージに保存
    （アルゴURL版と同方式）。ワイプは毎週月曜9:00 JST。
    ================================================================ */
-var VERSION="β26.12.83";
+var VERSION="β26.12.86";
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy);}
@@ -2407,10 +2428,12 @@ function insuranceFee(id){
 var STASH_COLS=8,STASH_BASE_ROWS=10,STASH_EXPAND_COSTS=[30000,80000,160000,320000];
 var STASH_EXPAND_NEED=[{metal:3},{metal:6,wood:3},{metal:10,circuit:2},{metal:14,circuit:3}];
 var HIDEOUT={
-  generator:{name:"発電機",desc:"燃料不要。他施設の強化の前提",base:0,max:3,
-    costs:[{money:15000,need:{metal:3,circuit:1}},{money:40000,need:{metal:6,circuit:2}},
-      {money:90000,need:{metal:10,circuit:4,powder:2}}],
-    effect:["他施設Lv2の前提","他施設Lv3の前提","全施設の電力を確保"]},
+  /* 発電機は最大Lv2（β26.12.86）。旧Lv3は実効果がなかったため廃止。
+     既にLv3まで強化済みのアカウントは hideoutLv の上限クランプで
+     Lv2として扱われ、他施設Lv3の前提（発電機Lv2）はそのまま満たす。 */
+  generator:{name:"発電機",desc:"燃料不要。他施設の強化の前提",base:0,max:2,
+    costs:[{money:15000,need:{metal:3,circuit:1}},{money:40000,need:{metal:6,circuit:2}}],
+    effect:["他施設Lv2の前提","他施設Lv3の前提"]},
   workbench:{name:"作業台",desc:"武器・装備・弾薬のクラフト",base:1,max:3,genReq:[0,1,2],
     costs:[null,{money:30000,need:{metal:5,wood:3}},
       {money:80000,need:{metal:8,circuit:3}}],
@@ -2430,7 +2453,7 @@ var HIDEOUT={
   repair:{name:"修理台",desc:"防具・銃の修理素材が減る",base:0,max:3,genReq:[0,1,2],
     costs:[{money:20000,need:{metal:4}},{money:60000,need:{metal:8,circuit:2}},
       {money:140000,need:{metal:12,circuit:4,powder:2}}],
-    effect:["修理素材 -30%","修理素材 -60%","修理素材 -85%"]},
+    effect:["修理素材 -30%（アーマーは金属片1個）","修理素材 -60%（アーマーは布1個）","修理素材 -85%（アーマーは無料）"]},
   dismantle:{name:"分解台",desc:"不要な装備を素材に分解",base:1,max:3,genReq:[0,1,2],
     costs:[null,{money:25000,need:{metal:5,circuit:1}},
       {money:70000,need:{metal:9,circuit:3,powder:1}}],
@@ -2458,23 +2481,48 @@ function durSellPrice(id,dur){
   var ratio=clamp((dur!=null?dur:gearMaxDur(id))/gearMaxDur(id),0,1);
   return Math.floor(base*(0.25+0.75*ratio));
 }
-/* 修理素材（修理台で割引。破損は追加素材） */
+/* 修理素材（修理台を強化するほど減る。β26.12.85）。
+   アーマーは種類・減り具合・破損（アーマー値0）によらず、
+   修理台Lv0: 金属片1個＋布1個／Lv1: 金属片1個／Lv2: 布1個／
+   Lv3（最大）: 無料。金属片2個で作れるアーマープレートで
+   アーマー値25を回復できるのに、修理の方がずっと高くつくのは
+   おかしいため、未強化でも金属片1個＋布1個まで下げてある。
+   ヘルメット・銃はtierと減り具合で決まる基礎素材に修理台の
+   割引（-30%/-60%/-85%）をかけ、端数は切り捨てる。副素材
+   （電子部品・火薬。破損時の追加の火薬も含む）は0個まで減り、
+   金属片だけは最低1個残る。 */
 function repairCost(id,dur){
   var max=gearMaxDur(id);
   if(!max||dur>=max)return{};
-  var tier=(ARMORS[id]||HELMETS[id]||{}).tier||
+  var lv=hideoutLv("repair");
+  if(ARMORS[id]){
+    if(lv>=3)return{};
+    if(lv===2)return{cloth:1};
+    if(lv===1)return{metal:1};
+    return{metal:1,cloth:1};
+  }
+  var tier=(HELMETS[id]||{}).tier||
     ({pistol:1,smg:1,shotgun:2,ar:3,sniper:4}[id]||1);
   var missing=1-clamp(dur/max,0,1);
-  var disc=[1,0.7,0.4,0.15][hideoutLv("repair")];
-  var cost={metal:Math.max(1,Math.ceil(tier*3*missing*disc))};
-  if(ARMORS[id])cost.cloth=Math.max(1,Math.ceil(tier*2*missing*disc));
-  else if(HELMETS[id]&&tier>=2)cost.circuit=Math.max(1,Math.ceil((tier-1)*missing*disc));
-  else if(WEAPONS[id])cost.powder=Math.max(1,Math.ceil(tier*missing*disc));
-  if(dur<=0)cost.powder=(cost.powder||0)+1;
+  var disc=[1,0.7,0.4,0.15][lv];
+  var cost={metal:Math.max(1,Math.floor(Math.ceil(tier*3*missing)*disc))};
+  var secId=null,secBase=0;
+  if(HELMETS[id]&&tier>=2){secId="circuit";secBase=Math.ceil((tier-1)*missing);}
+  else if(WEAPONS[id]){secId="powder";secBase=Math.ceil(tier*missing);}
+  if(dur<=0){
+    if(secId==="powder")secBase+=1;
+    else if(Math.floor(disc)>0)cost.powder=1;
+  }
+  if(secId){
+    var secN=Math.floor(secBase*disc);
+    if(secN>0)cost[secId]=secN;
+  }
   return cost;
 }
 function costText(cost){
-  return Object.keys(cost).map(function(id){
+  var keys=Object.keys(cost);
+  if(!keys.length)return"素材なし";
+  return keys.map(function(id){
     return itemName(id)+"×"+cost[id];
   }).join("、");
 }
