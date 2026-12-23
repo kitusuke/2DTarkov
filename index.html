@@ -1005,6 +1005,27 @@ function isPhoneLayout(){
         <li>ワイプ：月曜9:00</li>
       </ul>
     </div>
+    <div class="patch-note"><b>β26.12.89</b>
+      <ul>
+        <li>漁り画面を開いている間は移動できなくなった。検索中だけでなく、検索が終わってアイテムを選んでいる間もその場から動けない</li>
+        <li>移動キーやスティックを倒しても漁りは中断されず、その場で止まったままになる。動くには「閉じる」で漁りを終える必要がある</li>
+        <li>漁りを開いた瞬間に滑って進むこともなくなった</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.88</b>
+      <ul>
+        <li>スナイパーライフルはスコープで遠くが見えすぎて対象が小さく狙いにくかったため、PC版・スマホ版とも引きを弱めた。見える距離は2100から1400になり、対象は今までの約1.5倍の大きさで見える</li>
+        <li>長押し照準で溜めた時も同じ距離までしか見えない。弾の射程2100は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.87</b>
+      <ul>
+        <li>鍵の部屋（保管庫・武器庫・医療保管室・金庫室）の中身を増やした。コンテナが2個から3個になり、中身の抽選回数も合計で増えた</li>
+        <li>鍵部屋のコンテナには必ず「当たり」が1つ入るようになった（金庫室なら宝石・CPU・GPU・絵画など、医療保管室なら軍用救急キットなど）</li>
+        <li>鍵部屋では高額品・武器・上位防具が出やすくなった（武器庫で銃が出る確率も上がった）</li>
+        <li>銀行の窓を全てなくした。出入りは南北の入口だけになった</li>
+      </ul>
+    </div>
     <div class="patch-note"><b>β26.12.86</b>
       <ul>
         <li>発電機の最大Lvを3から2に下げた。Lv3は実効果がなく、₽90,000＋素材を払うだけだったため</li>
@@ -1497,7 +1518,7 @@ function isPhoneLayout(){
         <ul class="hint explain">
           <li class="warn-note">💻 PCの方が操作しやすいです</li>
           <li id="li-reset-extract">リセットまでの時間が長いマップに入る。緑の円で5秒待って脱出</li>
-          <li>漁り中は無防備。タブ閉じ／リロードは死亡判定</li>
+          <li>漁り中は動けず無防備（閉じるまで移動不可）。タブ閉じ／リロードは死亡判定</li>
           <li>PC：WASD＋マウス／Rリロード／Gグレ／F漁る／Space窓を乗り越える／X回復キャンセル／I持ち物／Mマップ／Vスコープ／Qナイフ／Escメニュー</li>
         </ul>
         </div>
@@ -1791,7 +1812,7 @@ function isPhoneLayout(){
    アカウントは名前+パスワードで暗号化し retained メッセージに保存
    （アルゴURL版と同方式）。ワイプは毎週月曜9:00 JST。
    ================================================================ */
-var VERSION="β26.12.86";
+var VERSION="β26.12.88";
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy);}
@@ -3446,7 +3467,7 @@ var WORLD={w:3200,h:2400};
 var BUILDINGS=[
  {id:"warehouse",name:"南倉庫",x:420,y:1760,w:520,h:360,tier:1,theme:"material",floors:1,intX:733,doors:[{side:"n",at:0.5},{side:"e",at:0.5}],windows:[{side:"n",at:0.22},{side:"n",at:0.78},{side:"e",at:0.22},{side:"s",at:0.72},{side:"w",at:0.25}],color:"#5a5148"},
  {id:"hospital",name:"病院",x:2380,y:300,w:560,h:420,tier:2,theme:"medical",floors:2,intX:2670,doors:[{side:"s",at:0.4},{side:"w",at:0.28}],windows:[{side:"n",at:0.25},{side:"n",at:0.72},{side:"e",at:0.35},{side:"e",at:0.75},{side:"s",at:0.72}],color:"#6a6f66"},
- {id:"bank",name:"銀行",x:1320,y:980,w:560,h:440,tier:3,theme:"valuable",floors:2,intX:1680,doors:[{side:"s",at:0.5},{side:"n",at:0.5}],windows:[{side:"n",at:0.18},{side:"n",at:0.82},{side:"s",at:0.18},{side:"s",at:0.82},{side:"e",at:0.5}],color:"#5f5a4a"},
+ {id:"bank",name:"銀行",x:1320,y:980,w:560,h:440,tier:3,theme:"valuable",floors:2,intX:1680,doors:[{side:"s",at:0.5},{side:"n",at:0.5}],windows:[],color:"#5f5a4a"},
  {id:"house1",name:"民家",x:360,y:360,w:380,h:300,tier:1,theme:"life",floors:1,intX:596,doors:[{side:"s",at:0.46},{side:"e",at:0.6}],windows:[{side:"n",at:0.3},{side:"n",at:0.8},{side:"w",at:0.4},{side:"s",at:0.82}],color:"#65584a"},
  {id:"house2",name:"民家",x:2460,y:1700,w:420,h:320,tier:1,theme:"life",floors:1,intX:2726,doors:[{side:"n",at:0.5},{side:"w",at:0.4}],windows:[{side:"n",at:0.82},{side:"e",at:0.5},{side:"s",at:0.3},{side:"w",at:0.78}],color:"#65584a"},
  {id:"office",name:"事務所",x:1240,y:280,w:480,h:340,tier:2,theme:"tech",floors:2,intX:1490,doors:[{side:"s",at:0.3},{side:"s",at:0.75}],windows:[{side:"n",at:0.25},{side:"n",at:0.7},{side:"e",at:0.35},{side:"e",at:0.75}],color:"#565d5e"},
@@ -3466,22 +3487,22 @@ var STAIRS=[
 /* 鍵部屋: 対応する鍵でのみ開く。鍵は1回で消費、扉は3分で再施錠（内側からは鍵なしで開く）。
    walls=部屋の内壁（扉の開口を除く）, door=扉の壁セグメント, spots=中のコンテナ位置 */
 var LOCKED_ROOMS=[
- {id:"storage",name:"保管庫",building:"warehouse",floor:0,key:"key_storage",theme:"storage",rolls:4,
+ {id:"storage",name:"保管庫",building:"warehouse",floor:0,key:"key_storage",theme:"storage",rolls:3,
   x:420,y:1930,w:200,h:190,
   walls:[{x:420,y:1930,w:212,h:12},{x:620,y:1930,w:12,h:57},{x:620,y:2063,w:12,h:57}],
-  door:{x:620,y:1987,w:12,h:76},spots:[[480,1995],[555,2055]]},
+  door:{x:620,y:1987,w:12,h:76},spots:[[480,1995],[555,2055],[475,2075]]},
  {id:"armory",name:"武器庫",building:"factory",floor:0,key:"key_armory",theme:"armory",rolls:3,
   x:300,y:1020,w:220,h:190,
   walls:[{x:300,y:1210,w:232,h:12},{x:520,y:1020,w:12,h:57},{x:520,y:1153,w:12,h:57}],
-  door:{x:520,y:1077,w:12,h:76},spots:[[380,1090],[455,1145]]},
- {id:"medstore",name:"医療保管室",building:"hospital",floor:1,key:"key_med",theme:"medstore",rolls:3,
+  door:{x:520,y:1077,w:12,h:76},spots:[[380,1090],[455,1145],[380,1160]]},
+ {id:"medstore",name:"医療保管室",building:"hospital",floor:1,key:"key_med",theme:"medstore",rolls:2,
   x:2720,y:300,w:220,h:200,
   walls:[{x:2720,y:500,w:220,h:12},{x:2720,y:300,w:12,h:62},{x:2720,y:438,w:12,h:62}],
-  door:{x:2720,y:362,w:12,h:76},spots:[[2800,385],[2870,450]]},
+  door:{x:2720,y:362,w:12,h:76},spots:[[2800,385],[2870,450],[2875,355]]},
  {id:"vault",name:"金庫室",building:"bank",floor:1,key:"key_vault",theme:"vault",rolls:3,
   x:1640,y:980,w:240,h:210,
   walls:[{x:1640,y:1190,w:240,h:12},{x:1640,y:980,w:12,h:67},{x:1640,y:1123,w:12,h:67}],
-  door:{x:1640,y:1047,w:12,h:76},spots:[[1725,1055],[1800,1120]]}
+  door:{x:1640,y:1047,w:12,h:76},spots:[[1725,1055],[1800,1120],[1800,1035]]}
 ];
 /* 2階の内壁（建物ごと。1階の内壁とは別配置） */
 var WALLS2={
@@ -7313,30 +7334,42 @@ var LOOT_TABLES={
   goods:[["can",5],["vodka",4],["bandage",2],["cloth",3],["watch",1],["medkit",1],["ammo_pistol",2],["powder",1.6]],
   valuable:[["watch",2],["gem",1],["precious_metal",1.2],["cpu",1],["gpu",0.5],["painting",0.6],["circuit",1],["meds_rare",1],["vodka",2],["ammo_sniper",1],["grenade",1],["can",3],["cloth",2],["metal",2]],
   supply:[["ammo_pistol",3],["ammo_smg",2],["ammo_rifle",2],["battery",0.5],["bandage",2],["can",3],["grenade",1],["metal",2],["medkit",1],["powder",2.8]],
-  storage:[["metal",5],["wood",4],["cloth",3],["circuit",2],["powder",3.2],["toolbox",0.6],["vodka",2],["watch",2],["can",2]],
-  armory:[["ammo_rifle",4],["ammo_smg",3],["ammo_shell",3],["ammo_sniper",2],["grenade",2],["powder",3.6],["metal",2],["precious_metal",0.8]],
-  medstore:[["medkit",5],["bandage",4],["meds_rare",4],["cloth",1],["vodka",1]],
-  vault:[["gem",2],["cpu",2],["precious_metal",1.5],["gpu",1],["painting",0.8],["watch",2],["circuit",2],["meds_rare",2],["ammo_sniper",1],["grenade",1]]
+  storage:[["metal",4],["wood",3],["cloth",2],["circuit",2.5],["powder",3.2],["toolbox",0.7],["battery",0.5],["precious_metal",0.6],["vodka",2],["watch",2],["can",1]],
+  armory:[["ammo_rifle",4],["ammo_smg",3],["ammo_shell",3],["ammo_sniper",2],["grenade",2.5],["powder",3.6],["metal",1],["precious_metal",1],["armor_plate",0.7],["battery",0.5]],
+  medstore:[["medkit",4],["surgkit",1.2],["bandage",4],["meds_rare",3.5],["cloth",1],["vodka",1]],
+  vault:[["gem",2.5],["cpu",2.5],["precious_metal",1.5],["gpu",1.2],["painting",1],["battery",0.8],["watch",2],["circuit",2],["meds_rare",2],["ammo_sniper",1],["grenade",1]]
 };
 /* 武器が出る確率と内訳 [確率, [[武器,重み]...]] */
 var LOOT_WEAPON={
   industrial:[0.08,[["smg",0.6],["shotgun",0.4]]],
   valuable:[0.06,[["ar",0.65],["sniper",0.35]]],
   tech:[0.03,[["smg",1]]],
-  storage:[0.05,[["pistol",1]]],
-  armory:[0.35,[["smg",0.45],["shotgun",0.35],["ar",0.2]]],
-  vault:[0.15,[["ar",0.6],["sniper",0.4]]]
+  storage:[0.1,[["pistol",1]]],
+  armory:[0.4,[["smg",0.45],["shotgun",0.35],["ar",0.2]]],
+  vault:[0.18,[["ar",0.6],["sniper",0.4]]]
 };
 var LOOT_GEAR={
   supply:[["backpack_s",0.03],["helmet_s",0.02]],
   goods:[["backpack_s",0.02]],
-  storage:[["backpack_s",0.05],["backpack_m",0.02],["armor_s",0.03]],
+  storage:[["backpack_s",0.05],["backpack_m",0.02],["armor_s",0.03],["helmet_s",0.02]],
   industrial:[["armor_s",0.04],["helmet_s",0.04],["backpack_s",0.02]],
-  armory:[["backpack_m",0.04],["armor_m",0.05],["helmet_m",0.05],["armor_l",0.015]],
-  vault:[["backpack_l",0.05],["backpack_xl",0.015],["armor_l",0.04],["helmet_l",0.04],
+  armory:[["backpack_m",0.04],["armor_m",0.045],["helmet_m",0.045],["armor_l",0.015],["helmet_l",0.01],["backpack_l",0.008]],
+  vault:[["backpack_m",0.03],["backpack_l",0.04],["backpack_xl",0.015],["armor_l",0.035],["helmet_l",0.035],
     ["armor_xl",0.01],["helmet_xl",0.01]],
   valuable:[["backpack_m",0.015],["armor_m",0.02]],
-  tech:[["helmet_s",0.02]]
+  tech:[["helmet_s",0.02]],
+  medstore:[["backpack_s",0.04],["backpack_m",0.02]]
+};
+/* 鍵部屋の「当たり枠」: コンテナ1個ごとに必ず1つ入る [品,重み,個数]
+   （弾の個数0は通常の出現数）。鍵を使ったのに安物だけ、をなくすため */
+var LOOT_BONUS={
+  storage:[["circuit",3,1],["powder",3,2],["watch",2,1],["vodka",2,1],
+    ["precious_metal",0.7,1],["toolbox",0.2,1]],
+  armory:[["grenade",3,2],["precious_metal",2,1],["armor_plate",1.5,1],
+    ["ammo_rifle",2,0],["ammo_sniper",1.5,0],["battery",1,1]],
+  medstore:[["surgkit",2.5,1],["medkit",3,2],["meds_rare",3,2]],
+  vault:[["gem",2,1],["cpu",2,1],["precious_metal",3,1],["painting",0.6,1],
+    ["gpu",0.6,1],["battery",0.8,1]]
 };
 /* 漁りで鍵が出る確率（テーマ別。鍵部屋の中では出ない） */
 var LOOT_KEY={
@@ -7368,12 +7401,12 @@ function lootAmmoCount(id,rng){
   if(id==="ammo_sniper")return 5+Math.floor(rng()*11);
   return 10+Math.floor(rng()*25);
 }
-function priceWeight(id){
-  return Math.min(1,Math.pow(1000/Math.max(1,lootValueOf(id)),0.55));
+function priceWeight(id,exp){
+  return Math.min(1,Math.pow(1000/Math.max(1,lootValueOf(id)),exp==null?0.55:exp));
 }
-function priceWeightedPick(rng,table){
+function priceWeightedPick(rng,table,exp){
   return weightedPick(rng,table.map(function(p){
-    return[p[0],p[1]*priceWeight(p[0])];
+    return[p[0],p[1]*priceWeight(p[0],exp)];
   }));
 }
 function genContainerLoot(c){
@@ -7384,14 +7417,16 @@ function genContainerLoot(c){
   var theme=c.theme||"supply";
   var table=LOOT_TABLES[theme]||LOOT_TABLES.supply;
   var rolls=(c.rolls!=null)?c.rolls:(c.tier+(rng()<0.5?1:0));
+  /* 鍵部屋は金額の重み付けを緩めて高額品が出やすくする（β26.12.87） */
+  var pwExp=c.room?0.5:null;
   for(var i=0;i<rolls;i++){
-    var chosen=priceWeightedPick(rng,table);
+    var chosen=priceWeightedPick(rng,table,pwExp);
     if(chosen.indexOf("ammo_")===0)add(chosen,lootAmmoCount(chosen,rng));
     else if(chosen==="powder")add(chosen,2); /* 火薬は重要素材なので2個単位で出る */
     else add(chosen,1);
   }
   var wp=LOOT_WEAPON[theme];
-  if(wp&&rng()<wp[0])add(priceWeightedPick(rng,wp[1]),1);
+  if(wp&&rng()<wp[0])add(priceWeightedPick(rng,wp[1],pwExp),1);
   /* リュック/防具（上位ほど出にくい。大型以上は鍵部屋・工場など） */
   var gearTable=LOOT_GEAR[theme];
   if(gearTable){
@@ -7400,6 +7435,10 @@ function genContainerLoot(c){
       acc+=gearTable[gi][1];
       if(gr<acc){add(gearTable[gi][0],1);break;}
     }
+  }
+  if(c.room&&LOOT_BONUS[theme]){
+    var bonus=weightedPick(rng,LOOT_BONUS[theme].map(function(p){return[p,p[1]];}));
+    add(bonus[0],bonus[2]||lootAmmoCount(bonus[0],rng));
   }
   if(!c.room){
     var kp=LOOT_KEY[theme];
@@ -10150,7 +10189,8 @@ function checkDoorRelock(){
 }
 /* ================= 漁り（マス目＋徐々に判明） =================
    開くと中身がマス目で表示され、1つずつ検索されて現れる。
-   検索中は無防備（動く・被弾・射撃で中断）。判明した物はタップで取る。 */
+   漁り画面を開いている間は移動不可で無防備（被弾・射撃で中断）。
+   判明した物はタップで取る。 */
 var LOOT_COLS=6,LOOT_ROWS=5,lootBagSelKey=null,lootSelKey=null;
 function tryLoot(){
   if(!Raid.active||!Raid.me.alive||Raid.lootTarget||Raid.invOpen||isVaulting())return;
@@ -10318,7 +10358,7 @@ function renderLootItems(){
   $("loot-title").textContent=t.kind==="container"?t.obj.kind:
     (t.obj.drop?"🎒 落とし物":t.obj.name+"の所持品");
   $("loot-sub").textContent=Raid.lootSearching?
-    "🔍 検索中… "+revealedCount+" / "+tiles.length+"（無防備。動く・被弾・射撃で中断）":
+    "🔍 検索中… "+revealedCount+" / "+tiles.length+"（移動不可・無防備。被弾・射撃で中断）":
     "タップで取る／長押しで詳細（金額など・離すと消える）／重なる物はタップで個数選択→もう一度タップで取る／自分のマスを外へフリックで捨てる／PCはCtrl＋左クリックで全部・Ctrl＋右クリックで半分を即移動";
   var prog=$("loot-progress");
   prog.style.display="block";
@@ -11319,6 +11359,9 @@ function raidStep(now,dt,isLast){
     mx=Input.stickX;my=Input.stickY;
   }
   if(Raid.invOpen){mx=0;my=0;} /* 持ち物／マップを開いている間は無防備（移動・射撃不可） */
+  /* 漁り画面を開いている間は移動不可（β26.12.89。検索中・検索後とも。
+     移動入力で漁りは中断されず、その場で止まったままになる） */
+  if(Raid.lootTarget){mx=0;my=0;}
   /* 窓の乗り越え中は硬直（入力を受け付けず、位置は乗り越え処理が進める） */
   var vaulting=false,vaultOx=me.x,vaultOy=me.y;
   if(Raid.vault){vaulting=updateVault(now);mx=0;my=0;}
@@ -11332,7 +11375,6 @@ function raidStep(now,dt,isLast){
     if(me.melee||!me.weapon)speed*=KNIFE.speedMul; /* ナイフ構えは上の速度の1.2倍 */
     var a=Math.atan2(my,mx);
     tx=Math.cos(a)*speed;ty=Math.sin(a)*speed;
-    if(Raid.lootTarget&&Raid.lootSearching)cancelLoot();
   }
   /* 慣性＋被弾スロー（ストッピング）: 速度を目標へなめらかに寄せ、
      入力を離すと少し滑って止まる。壁に正面から当たったら速度を落とす */
@@ -11348,9 +11390,10 @@ function raidStep(now,dt,isLast){
   tx*=pSlow;ty*=pSlow;
   if(me.vx==null){me.vx=0;me.vy=0;}
   if(!me.alive){me.vx=0;me.vy=0;}
-  if(vaulting){
+  if(vaulting||Raid.lootTarget){
+    /* 乗り越え中・漁り中は慣性の滑りもなしでその場に止まる */
     me.vx=0;me.vy=0;
-    me.curSpeed=dt>0?Math.hypot(me.x-vaultOx,me.y-vaultOy)/dt:0;
+    me.curSpeed=vaulting&&dt>0?Math.hypot(me.x-vaultOx,me.y-vaultOy)/dt:0;
   }else{
     var pk=1-Math.exp(-((tx||ty)?10:7)*dt);
     me.vx+=(tx-me.vx)*pk;me.vy+=(ty-me.vy)*pk;
@@ -11689,8 +11732,12 @@ function baseScale(){return Math.max(gameW()/VIEW_WORLD_W,gameH()/VIEW_WORLD_H);
    引いて、視点も狙う方向へ寄せる（render参照）ので実際に約2100先まで見える。
    通常時は円形視野で、スコープボタンで切り替える（出入りは滑らかに遷移）。
    長押し照準中は、押した時点の視野から溜めに応じて1/6円まで縮小し、
-   射程・引きもスコープ値へ寄っていく（スコープ中だけ遠くまで見える）。 */
-var SCOPE_FOV=Math.PI/2,SCOPE_RANGE=2100,SCOPE_SCALE_MUL=0.25;
+   射程・引きもスコープ値へ寄っていく（スコープ中だけ遠くまで見える）。
+   β26.12.88: 遠くが見えすぎて対象が小さく狙いにくいため、PC・スマホとも
+   引きを弱めた（見える距離2100→1400、倍率1/4→3/8で対象が約1.5倍大きく
+   見える）。弾の射程2100は変えていない。 */
+var SCOPE_FOV=Math.PI/2,SCOPE_RANGE=1400,SCOPE_SCALE_MUL=0.375;
+function scopeRange(){return SCOPE_RANGE;}
 function scopeScale(){return baseScale()*SCOPE_SCALE_MUL;}
 var curFov=FOV,curRange=VIEW_RANGE,curScale=1;
 function viewTarget(now){
@@ -11699,12 +11746,12 @@ function viewTarget(now){
     var p=aimChargeAt(now==null?performance.now():now);
     return{
       fov:Raid.aimStartFov+(SNIPER_AIM_FOV-Raid.aimStartFov)*p,
-      range:Raid.aimStartRange+(SCOPE_RANGE-Raid.aimStartRange)*p,
+      range:Raid.aimStartRange+(scopeRange()-Raid.aimStartRange)*p,
       scale:Raid.aimStartScale+(scopeScale()-Raid.aimStartScale)*p
     };
   }
   var scoped=me&&!me.melee&&me.weapon==="sniper"&&Raid.scope;
-  return scoped?{fov:SCOPE_FOV,range:SCOPE_RANGE,scale:scopeScale()}
+  return scoped?{fov:SCOPE_FOV,range:scopeRange(),scale:scopeScale()}
                :{fov:FOV,range:VIEW_RANGE,scale:baseScale()};
 }
 function toggleScope(){
@@ -11878,9 +11925,10 @@ function render(now){
   curScale+=(vt.scale-curScale)*vk;
   Raid.viewScale=curScale;
   var vw=viewW/curScale,vh=viewH/curScale; /* 画面に見えるワールド寸法 */
-  /* スコープ中／長押し照準中は視点を狙う方向へ寄せて、2100先まで見えるようにする。
+  /* スコープ中／長押し照準中は視点を狙う方向へ寄せて、スコープ距離
+     1400先まで見えるようにする。
      寄せ量は視野の広がり（curRange）に比例して滑らかに増減する */
-  var scopeAmt=clamp((curRange-VIEW_RANGE)/(SCOPE_RANGE-VIEW_RANGE),0,1);
+  var scopeAmt=clamp((curRange-VIEW_RANGE)/(scopeRange()-VIEW_RANGE),0,1);
   var camOff=scopeAmt*Math.min(vw,vh)*0.28;
   var focusX=me.x+Math.cos(me.angle)*camOff;
   var focusY=me.y+Math.sin(me.angle)*camOff;
