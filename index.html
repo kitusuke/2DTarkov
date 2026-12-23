@@ -79,7 +79,7 @@ input{font-family:inherit}
 .mission .rw{color:#e8c96a;font-weight:700;font-size:13px;white-space:nowrap}
 .empty{color:#8b947c;font-size:13.5px;padding:8px 2px;line-height:1.7}
 .hint{font-size:12px;color:#9aa48c;line-height:1.7}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#262e1c;border:1px solid #c8a44a;color:#f3ecd4;padding:11px 18px;border-radius:11px;font-size:14px;font-weight:700;z-index:60;display:none;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));background:#262e1c;border:1px solid #c8a44a;color:#f3ecd4;padding:11px 18px;border-radius:11px;font-size:14px;font-weight:700;z-index:60;display:none;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none}
 /* ---------- raid ---------- */
 #scr-raid{position:fixed;inset:0;background:#0a0c08;overflow:hidden;--raid-edge:6px;--raid-safe-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));--raid-btn:clamp(48px,calc(var(--gh)*.155),60px);--raid-scope:clamp(56px,calc(var(--gh)*.18),70px)}
 #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -709,9 +709,8 @@ button,.tab,.eq-chip,.eq-slot{touch-action:manipulation}
 #mission-list,#hideout-list,.dialog,body.stage-inset .login-side{
   touch-action:pan-y;overscroll-behavior:contain}
 .dialog.loot-dialog,.dialog.inv-dialog,.dialog.map-dialog,.dialog.hideout-dialog{touch-action:none}
-.toast{pointer-events:none}
-/* スマホ版レイド中の「〜を捨てました」は画面上部に出し、手持ちのマスと被らせない */
-body:not(.pc) .toast.toast-top{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto}
+/* 通知（トースト）はスタッシュでもレイド中でも全部画面上部に出す（β26.12.77）。
+   タップ判定は持たない（pointer-events:none）ので、下のマスやボタンはそのまま触れる */
 /* 入力欄フォーカス時の自動ズームで画面がずれないよう16px以上にする */
 input,select,textarea{font-size:16px}
 .equip-cell select,.consum-row input,.range-row select,.adm-row input,.adm-row select{font-size:16px}
@@ -1003,6 +1002,27 @@ function isPhoneLayout(){
         <li id="li-reset-login">マップリセット：A :00/:10/:20…／B :05/:15/:25…（出撃時は残り時間の長い方へ）</li>
         <li id="li-reset-lose">脱出すれば戦利品を持ち帰れる</li>
         <li>ワイプ：月曜9:00</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.79</b>
+      <ul>
+        <li>通常スカブが音を聞く範囲を少し狭くした（銃声・足音・漁り音など全部、従来の約8割の距離まで）。音で周りのスカブが群れて集まりにくくなる</li>
+        <li>精鋭スカブが音を聞く範囲は今まで通り変えていない</li>
+        <li>自分の耳に聞こえる音の範囲も今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.78</b>
+      <ul>
+        <li>通知が出ている時間を2秒から1.5秒に短くした</li>
+        <li>スタッシュでもレイド中でも、通知は全部画面上部に1.5秒だけ出る</li>
+        <li>通知にタップ判定はないので、出ている間も下のマスやボタンはそのまま触れる</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.77</b>
+      <ul>
+        <li>「〜を移しました」などの通知を、スタッシュでもレイド中でも全部画面上部に出すようにした</li>
+        <li>通知にタップ判定はないので、出ている間も下のマスやボタンはそのまま触れる</li>
+        <li>通知が出ている時間を2秒にした</li>
       </ul>
     </div>
     <div class="patch-note"><b>β26.12.76</b>
@@ -1721,7 +1741,7 @@ function isPhoneLayout(){
    アカウントは名前+パスワードで暗号化し retained メッセージに保存
    （アルゴURL版と同方式）。ワイプは毎週月曜9:00 JST。
    ================================================================ */
-var VERSION="β26.12.76";
+var VERSION="β26.12.79";
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy);}
@@ -5028,11 +5048,11 @@ function showScreen(id){
   document.body.classList.toggle("raid-on",id==="scr-raid");
 }
 var toastTimer=null;
-function toast(msg,top){
+/* 通知は全部画面上部に1.5秒だけ出す（スタッシュ・レイド中とも。タップ判定なし。β26.12.78で2秒→1.5秒） */
+function toast(msg){
   var el=$("toast");el.textContent=msg;el.style.display="block";
-  el.classList.toggle("toast-top",!!top); /* top=画面上部に出す（スマホ版のみ有効） */
   if(toastTimer)clearTimeout(toastTimer);
-  toastTimer=setTimeout(function(){el.style.display="none";},3400);
+  toastTimer=setTimeout(function(){el.style.display="none";},1500);
 }
 
 /* ================= ログイン / 新規登録 =================
@@ -8172,19 +8192,23 @@ function botPerceive(bot,now){
     bot.searchUntil=0;
     return seen;
   }
+  /* 聴覚範囲: 通常スカブ（精鋭以外）は従来の0.8倍に少し狭くし、
+     音で周りが群れて集まりにくくする。精鋭は従来通り（1倍）。
+     プレイヤー自身に聞こえる音の範囲は変えない（botPerceive内だけ） */
+  var hearMul=bot.tier>=3?1:0.8;
   /* 足音: 歩きは近くのみで壁越し（窓は除く）や別階では聞こえない。
-     ダッシュは少し遠くまで壁越しでも聞こえる。漁り音は従来通り */
+     ダッシュは少し遠くまで壁越しでも聞こえる。漁り音も同じ倍率 */
   candidates.forEach(function(c){
     var d=dist(bot.x,bot.y,c.x,c.y);
     var heard=false;
     if(c.spd>=2){
-      var dashR=DASH_HEAR_R*(c.floor!==(bot.floor||0)?0.7:1);
+      var dashR=DASH_HEAR_R*hearMul*(c.floor!==(bot.floor||0)?0.7:1);
       heard=d<dashR;
     }else if(c.spd>=1){
-      heard=c.floor===(bot.floor||0)&&d<WALK_HEAR_R&&
+      heard=c.floor===(bot.floor||0)&&d<WALK_HEAR_R*hearMul&&
         !segHitsWall(bot.x,bot.y,c.x,c.y,bot.floor||0,true);
     }
-    if(c.loot&&d<170*(c.floor!==(bot.floor||0)?0.55:1))heard=true;
+    if(c.loot&&d<170*hearMul*(c.floor!==(bot.floor||0)?0.55:1))heard=true;
     /* 精鋭は持ち場から遠い音は調べに行かない */
     if(heard&&bot.state!=="combat"&&
        dist(bot.home?bot.home.x:bot.x,bot.home?bot.home.y:bot.y,c.x,c.y)<=botLeash(bot)){
@@ -8193,10 +8217,10 @@ function botPerceive(bot,now){
       bot.lastKnown={x:c.x,y:c.y,floor:c.floor||0,t:now};
     }
   });
-  /* 銃声などのノイズ */
+  /* 銃声などのノイズ（通常スカブはhearMul分だけ狭く、精鋭は従来通り） */
   Raid.noiseEvents.forEach(function(n){
     if(now-n.t>2500)return;
-    var nr=(n.floor||0)===(bot.floor||0)?n.r:n.r*0.6;
+    var nr=((n.floor||0)===(bot.floor||0)?n.r:n.r*0.6)*hearMul;
     if(dist(bot.x,bot.y,n.x,n.y)<nr&&bot.state!=="combat"&&
        dist(bot.home?bot.home.x:bot.x,bot.home?bot.home.y:bot.y,n.x,n.y)<=botLeash(bot)){
       bot.state="investigate";
@@ -10755,7 +10779,7 @@ function dropFromInv(key,force,qty){
   makeDropPile(items,gearDur,gearMag);
   playPickup();
   toast(label+"を捨てました（地面の落とし物から拾い直せます"+
-    (droppedInsured?"。🛡️保険は外れました":"")+"）",true);
+    (droppedInsured?"。🛡️保険は外れました":"")+"）");
   writeRaidSnapshot(false); /* 捨てた保険銃がタブ閉じで戻らないよう記録更新 */
   if(Raid.lootTarget){
     /* 落とし物を漁っている最中なら、捨てた物もその場で一括表示に入れる */
