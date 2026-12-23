@@ -1005,6 +1005,13 @@ function isPhoneLayout(){
         <li>ワイプ：月曜9:00</li>
       </ul>
     </div>
+    <div class="patch-note"><b>β26.12.76</b>
+      <ul>
+        <li>スティックが固定されて移動が止められなくなることがあったのを直した。指を離した合図を取りこぼしても止まり、万一固定されても左側を触って離せば止められる。レイド終了・開始時にも入力をリセットする</li>
+        <li>URL版で進めたスタッシュ・お金などがindex版に引き継がれないことがあったのを直した。画面を離れる時・ログアウト時・レイド終了時にすぐ全接続先へ保存し、ログイン後に遅れて届いた最新記録もスタッシュごと取り込む</li>
+        <li>ログイン時に接続先が揃うまで待って最新記録を選ぶ時間を少し延ばし、古い記録を掴んで新しい内容を上書きしないようにした</li>
+      </ul>
+    </div>
     <div class="patch-note"><b>β26.12.75</b>
       <ul>
         <li>サイト版・URL版・index版・PC版の全部で、同じアカウントならハイドアウト強化（スタッシュ拡張含む）を引き継ぐようにした</li>
@@ -1714,7 +1721,7 @@ function isPhoneLayout(){
    アカウントは名前+パスワードで暗号化し retained メッセージに保存
    （アルゴURL版と同方式）。ワイプは毎週月曜9:00 JST。
    ================================================================ */
-var VERSION="β26.12.75";
+var VERSION="β26.12.76";
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy);}
@@ -4078,6 +4085,9 @@ function httpBrokerFetch(topic,method,body){
   if(method==="POST"){
     opts.headers["Content-Type"]="text/plain";
     opts.body=body||"";
+    /* タブを閉じる／別バージョンへ切り替える直前の保存でも
+       送信を完了させる（keepalive。記録は64KB未満） */
+    opts.keepalive=true;
   }
   return fetch(HTTP_BROKER+topic+"?retained=true",opts).then(function(r){
     if(timer)clearTimeout(timer);
@@ -4105,6 +4115,19 @@ function httpBrokerPut(topic,obj){
    頻度が高くなりすぎるため、通常は4秒に1回へ間引き、間引いた分は
    最新の内容で後から1回送る。登録・ログイン直後などforce時は即時。 */
 var httpMirrorLastAt=0,httpMirrorPending=null,httpMirrorTimer=null;
+var httpMirrorChain=Promise.resolve();
+/* HTTPSミラーの送信は直列化する。並行に送ると古い記録のPUTが
+   後から届いて、新しいスタッシュ等を古い内容で上書きしうる */
+function sendHttpMirror(job){
+  var run=function(){
+    return Promise.all([
+      httpBrokerPut(TOPIC+"acct/"+job.hash,job.enc),
+      httpBrokerPut(TOPIC+"rank/"+job.hash,job.rank)
+    ]).then(function(rs){return{ok:rs[0].ok};});
+  };
+  httpMirrorChain=httpMirrorChain.then(run,run);
+  return httpMirrorChain;
+}
 function httpMirrorAccount(hash,enc,rank,force){
   var job={hash:hash,enc:enc,rank:rank};
   var now=Date.now();
@@ -4121,10 +4144,19 @@ function httpMirrorAccount(hash,enc,rank,force){
   }
   httpMirrorLastAt=now;
   if(httpMirrorPending&&httpMirrorPending.hash===hash)httpMirrorPending=null;
-  return Promise.all([
-    httpBrokerPut(TOPIC+"acct/"+hash,enc),
-    httpBrokerPut(TOPIC+"rank/"+hash,rank)
-  ]).then(function(rs){return{ok:rs[0].ok};});
+  return sendHttpMirror(job);
+}
+/* 間引きで待たせているHTTPSミラーを今すぐ送る。
+   画面を離れる／ログアウト／タブを閉じる直前に呼ぶ。これをしないと
+   URL版で進めたスタッシュ等がHTTPS側へ届く前に切り替わり、
+   index版が古い記録を掴んでしまうことがあった */
+function flushHttpMirror(){
+  if(httpMirrorTimer){clearTimeout(httpMirrorTimer);httpMirrorTimer=null;}
+  var pend=httpMirrorPending;httpMirrorPending=null;
+  if(pend){
+    httpMirrorLastAt=Date.now();
+    sendHttpMirror(pend);
+  }
 }
 /* ================= オンライン人数 =================
    presence トピックにランダムIDと時刻を retained で出し合い、
@@ -4398,6 +4430,9 @@ var acctOwnPublished={};  /* 自分が書いたupdatedAt（自分の記録の反
 var acctLastSaveUpdatedAt=0;
 var acctSyncHash="";      /* 継続同期を購読中のアカウント */
 var acctAdopting=false;
+var acctAdoptPending=null; /* 取り込み中に届いた、より新しい記録 */
+var acctLoginBaseAt=0;     /* ログイン時に掴んだ記録のupdatedAt */
+var acctLoginAt=0;         /* ログインした時刻 */
 function acctNoteBroker(broker,hash,updatedAt){
   if(!broker||!hash)return;
   var cur=acctKnownByBroker[broker];
@@ -4405,6 +4440,18 @@ function acctNoteBroker(broker,hash,updatedAt){
     acctKnownByBroker[broker]={hash:hash,updatedAt:updatedAt||0};
 }
 function acctForgetBroker(broker){delete acctKnownByBroker[broker];}
+/* どこかの接続先で見た、このアカウントの最新記録の時刻。
+   これより古い記録はどの接続先へも書かない */
+function acctKnownMaxAt(hash){
+  var mx=0;
+  for(var b in acctKnownByBroker){
+    var k=acctKnownByBroker[b];
+    if(k&&k.hash===hash)mx=Math.max(mx,k.updatedAt||0);
+  }
+  if(acctKnownHttp&&acctKnownHttp.hash===hash)
+    mx=Math.max(mx,acctKnownHttp.updatedAt||0);
+  return mx;
+}
 function acctNoteHttp(hash,updatedAt){
   if(!hash)return;
   if(!acctKnownHttp||acctKnownHttp.hash!==hash||
@@ -4540,8 +4587,7 @@ async function saveAccountNow(acct,hash,forceHttp,preserveUpdatedAt){
        名前＋パスワードのログインと全引き継ぎができる */
     /* HTTPS側に自分より新しい記録がある時は書かない
        （別バージョンで進めた記録を古い内容で潰さない） */
-    var httpPromise=(acctKnownHttp&&acctKnownHttp.hash===hash&&
-        acctKnownHttp.updatedAt>enc.updatedAt)?
+    var httpPromise=(acctKnownMaxAt(hash)>enc.updatedAt)?
       Promise.resolve({ok:Net.httpOk}):
       httpMirrorAccount(hash,enc,rank,!!forceHttp).then(function(r){
         if(r&&r.ok)acctNoteHttp(hash,enc.updatedAt);
@@ -4567,6 +4613,7 @@ function saveAccountSoon(){
    retainedをまだ確認できていないブローカーへは少し待ってから
    書き、その間に新しい記録が届いたら書くのをやめる。 */
 function publishAccountRecords(hash,enc,rank){
+  if(acctKnownMaxAt(hash)>enc.updatedAt)return; /* より新しい記録がある */
   Net.clients.forEach(function(c){
     if(!c.connected)return;
     var known=acctKnownByBroker[c._brokerName];
@@ -4576,6 +4623,7 @@ function publishAccountRecords(hash,enc,rank){
       setTimeout(function(){
         if(!c.connected)return;
         if(enc.updatedAt<acctLastSaveUpdatedAt)return; /* もっと新しい保存がある */
+        if(acctKnownMaxAt(hash)>enc.updatedAt)return;
         var k2=acctKnownByBroker[c._brokerName];
         if(k2&&k2.hash===hash&&k2.updatedAt>enc.updatedAt)return;
         c.publish(TOPIC+"acct/"+hash,JSON.stringify(enc),{qos:0,retain:true});
@@ -4608,12 +4656,23 @@ function startAccountSync(hash){
       return;
     }
     if(!m.ct||acctOwnPublished[m.updatedAt])return;
-    if((m.updatedAt||0)<=(Account.updatedAt||0))return;
+    /* ログイン直後に遅れて届いた、ログイン時より新しい記録は、
+       放置回復などの保存でこちらのupdatedAtが進んでいても取り込む
+       （別バージョンで進めたスタッシュ等を古い内容で潰さないため） */
+    var lateLogin=(m.updatedAt||0)>acctLoginBaseAt&&
+      Date.now()-acctLoginAt<20000;
+    if((m.updatedAt||0)<=(Account.updatedAt||0)&&!lateLogin)return;
     adoptRemoteAccount(m,hash);
   });
 }
 async function adoptRemoteAccount(enc,hash){
-  if(acctAdopting||!Account||myNameHash!==hash)return;
+  if(!Account||myNameHash!==hash)return;
+  if(acctAdopting){
+    /* 取り込み中でも捨てず、終わったら最新分を取り込む */
+    if(!acctAdoptPending||(enc.updatedAt||0)>(acctAdoptPending.enc.updatedAt||0))
+      acctAdoptPending={enc:enc,hash:hash};
+    return;
+  }
   acctAdopting=true;
   var acctAtStart=Account;
   try{
@@ -4622,11 +4681,19 @@ async function adoptRemoteAccount(enc,hash){
     if(!data||data.name!==Account.name)return;
     if(data.createdAt&&Account.createdAt&&
        data.createdAt!==Account.createdAt)return; /* 作り直し後の記録 */
-    if((data.updatedAt||0)<=(Account.updatedAt||0))return;
+    var lateLogin=(data.updatedAt||0)>acctLoginBaseAt&&
+      Date.now()-acctLoginAt<20000&&
+      !(typeof Raid!=="undefined"&&Raid.active);
+    if((data.updatedAt||0)<=(Account.updatedAt||0)&&!lateLogin)return;
+    /* 古い土台の保存が既に新しい時刻で出回っている場合は、
+       取り込んだ内容をさらに新しい記録として出し直す */
+    var republishNewer=lateLogin&&(data.updatedAt||0)<(Account.updatedAt||0);
     var hideoutBefore=JSON.stringify(Account.hideout||{});
     var expandBefore=Account.stashExpand||0;
-    if(saveTimer||(typeof Raid!=="undefined"&&Raid.active)){
-      /* 未保存の変更がある／レイド中は丸ごと差し替えず、
+    var stashBefore=JSON.stringify(Account.stash||{});
+    var moneyBefore=Account.money||0;
+    if(typeof Raid!=="undefined"&&Raid.active){
+      /* レイド中は丸ごと差し替えず、
          強化内容（ハイドアウト・スタッシュ拡張）だけ最大値で取り込む */
       if(!Account.hideout)Account.hideout={};
       var rh=data.hideout||{};
@@ -4642,6 +4709,9 @@ async function adoptRemoteAccount(enc,hash){
       }
       return;
     }
+    /* 未保存のローカル変更は古い記録が土台なので、最新記録を
+       丸ごと取り込む（保存待ちを残すと古いスタッシュで上書きする） */
+    if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
     Account.money=data.money||0;Account.stash=data.stash||{};
     Account.stashLayout=data.stashLayout||[];
     Account.stashExpand=data.stashExpand||0;
@@ -4661,14 +4731,22 @@ async function adoptRemoteAccount(enc,hash){
     applyWipeIfNeeded();
     if(typeof applyIdleHpRegen==="function")applyIdleHpRegen();
     applyAccountVolume();
+    acctLoginBaseAt=Math.max(acctLoginBaseAt,data.updatedAt||0);
     if(JSON.stringify(Account.hideout||{})!==hideoutBefore||
-       (Account.stashExpand||0)!==expandBefore)
-      toast("別バージョンのハイドアウト強化を引き継ぎました");
+       (Account.stashExpand||0)!==expandBefore||
+       JSON.stringify(Account.stash||{})!==stashBefore||
+       (Account.money||0)!==moneyBefore)
+      toast("別バージョンの最新データを引き継ぎました");
     if(typeof renderMenuIfOn==="function")renderMenuIfOn();
     /* 古い記録のままの接続先へ、取り込んだ最新記録を伝播させる
-       （updatedAtは進めない） */
-    saveAccount(true,true);
-  }catch(e){}finally{acctAdopting=false;}
+       （通常はupdatedAtを進めない。古い土台の保存が出回っている
+       場合だけ、取り込んだ内容を最新として出し直す） */
+    saveAccount(true,!republishNewer);
+  }catch(e){}finally{
+    acctAdopting=false;
+    var pend=acctAdoptPending;acctAdoptPending=null;
+    if(pend)adoptRemoteAccount(pend.enc,pend.hash);
+  }
 }
 /* 新しくつながったブローカーへアカウント記録をミラーする。
    ただし、そのブローカー側に自分より新しい記録がある場合は
@@ -5165,18 +5243,18 @@ async function fetchAccountRecord(name,forRegister){
        揃うまでは最大5秒待って、updatedAtが最新の記録を選ぶ */
     var settled=Net.clients.length>0&&
       Net.clients.every(function(c){return c._acctSettled||c.connected;});
-    if(firstFoundAt&&Date.now()-firstFoundAt>=700&&elapsed>=1200&&
-       (httpDone||elapsed>=6000)&&(settled||elapsed>=5000))break;
+    if(firstFoundAt&&Date.now()-firstFoundAt>=1000&&elapsed>=2000&&
+       (httpDone||elapsed>=6000)&&(settled||elapsed>=6000))break;
     if(Net.lastError==="lib"&&httpDone)break;
     var allConnected=Net.clients.length>0&&
       Net.clients.every(function(c){return c.connected;});
-    if(Net.connected&&allConnected&&elapsed>=2600&&httpDone&&
-       Date.now()-(Net.lastConnectAt||0)>=700)break;
+    if(Net.connected&&allConnected&&elapsed>=3000&&httpDone&&
+       Date.now()-(Net.lastConnectAt||0)>=1000)break;
     var legacyConnected=Net.clients.some(function(c){
       return c.connected&&(c._brokerName==="EMQX"||c._brokerName==="HiveMQ");
     });
-    if(legacyConnected&&elapsed>=5000&&httpDone)break;
-    if(httpCandidate&&elapsed>=5000)break;
+    if(legacyConnected&&elapsed>=6000&&httpDone)break;
+    if(httpCandidate&&elapsed>=6000)break;
     if(Net.httpOk&&httpDone&&!httpCandidate&&elapsed>=6000)break;
     if(elapsed>=12500)break;
     await new Promise(function(r){setTimeout(r,60);});
@@ -5253,6 +5331,7 @@ async function doLogin(auto){
         missions:data.missions||{},clears:data.clears||0,wipeId:data.wipeId||0,raidMark:data.raidMark||"",char:data.char||null,
         clearCountedWipe:data.clearCountedWipe||0,equipResetId:data.equipResetId||"",loAmmo:data.loAmmo||{},vol:data.vol||null,createdAt:data.createdAt||0,updatedAt:data.updatedAt||0};
       msg.textContent="";
+      acctLoginBaseAt=data.updatedAt||0;acctLoginAt=Date.now();
       saveLoginInfo(name,pass); /* 次回から自動ログイン */
       applyWipeIfNeeded();
       applyEquipResetIfNeeded(); /* 装備リセット（初期装備を配り直す） */
@@ -5313,6 +5392,7 @@ async function doRegister(){
       Account.createdAt=Account.updatedAt;
     }
     clearRaidSnapshot();
+    acctLoginBaseAt=Account.updatedAt||0;acctLoginAt=Date.now();
     saveLoginInfo(name,pass); /* 次回から自動ログイン */
     var saved=await saveAccount(true);
     if(saved&&!saved.mqtt&&!saved.http){
@@ -7163,6 +7243,7 @@ function startRaid(){
   });
   subscribeRaidNet();
   processPendingInvCmds();
+  clearRaidInput(); /* 前レイドのスティック入力を持ち込まない */
   showScreen("scr-raid");
   resizeCanvas();
   centerMsg("レイド開始 ― "+mapName(Raid.mapId)+"／"+fmtClockJST(Raid.deadline)+
@@ -7185,7 +7266,8 @@ function endRaid(result,killerName){
   Raid.ended=true;Raid.active=false;
   clearRaidSnapshot();
   if(Account)Account.raidMark="";
-  Input.firing=false;Input.aimId=null;Raid.scope=false;Raid.aimHold=false;Raid.vault=null;
+  clearRaidInput(); /* スティック入力も残さない（次レイドで勝手に動かない） */
+  Raid.scope=false;Raid.vault=null;
   if(Raid.healTimer){clearTimeout(Raid.healTimer);Raid.healTimer=null;}Raid.healUntil=0;Raid.healKind=null;$("btn-heal-cancel").style.display="none";
   Raid.healDone=null;Raid.reloadDone=null;Raid.deadEndAt=0;Raid.extractSinceAt=0;
   if(typeof updateScopeButton==="function")updateScopeButton();
@@ -7241,7 +7323,7 @@ function endRaid(result,killerName){
         "</b>（保険は消費されました。次はかけ直しが必要です）":"")+
       "<br>HPは "+Account.hp+" / 100。シャワー／風呂／ジャグジーで回復できます。";
   }
-  saveAccountSoon();
+  saveAccount(true); /* レイド結果（スタッシュ・お金）をすぐ全接続先へ */
   publishState(true);
   closeInv();
   $("ov-result").classList.add("on");
@@ -7324,8 +7406,7 @@ function exitRange(){
   if(!Raid.range)return;
   closeInv();
   $("ov-loot").classList.remove("on");$("ov-raidmenu").classList.remove("on");
-  Input.firing=false;Input.aimId=null;Input.stickId=null;
-  Input.stickX=0;Input.stickY=0;
+  clearRaidInput();
   var saved=Range.saved;
   Raid.range=false;
   if(saved){
@@ -8886,10 +8967,12 @@ var Input={
 /* タブ切り替え・フォーカス喪失で入力を切る。裏でもレイドは進むが、
    押しっぱなしのキーやスティックでキャラが勝手に走り続けたり
    脱出エリアから出てしまったりしないようにする */
+var resetStickInput=null; /* setupInput側でスティック表示ごと戻す関数を入れる */
 function clearRaidInput(){
   Input.keys={};Input.stickX=0;Input.stickY=0;Input.stickId=null;
   Input.aimId=null;Input.firing=false;Input.mouseDown=false;
   if(typeof Raid!=="undefined"){Raid.fireHeld=false;Raid.aimHold=false;}
+  if(resetStickInput)resetStickInput(); /* 起点・ノブ位置も初期化 */
   var base=document.getElementById("stick-base");
   if(base)base.classList.remove("active","dash");
 }
@@ -8934,6 +9017,7 @@ function setupInput(){
     base.style.left="";base.style.top="";base.style.bottom="";base.style.transform="";
     knob.style.transform="translate(-50%,-50%)";
   }
+  resetStickInput=stickEnd;
   /* 左2割以外をタップした方向に射撃（タップ撃ちのみ、射撃ボタンは廃止）。
      向きもタップ方向に合わせ、弾は銃の拡散度（＋移動ブレ）に応じて散る。
      長押し・ドラッグで向きを変えながら連射できる（単発銃はタップごとに1発）。
@@ -8964,13 +9048,16 @@ function setupInput(){
       }
     }
     else if(p.x<gameW()*0.2){ /* スティックは画面左2割のみ */
-      if(Input.stickId==null){
-        Input.stickId=e.pointerId;
-        try{canvas.setPointerCapture(e.pointerId);}catch(err){}
-        stickStart(p);
-      }
+      /* 最新の指で上書きする。離した合図を取りこぼして古い指の
+         入力が残っていても、左側を触って離せば必ず止められる */
+      Input.stickId=e.pointerId;
+      try{canvas.setPointerCapture(e.pointerId);}catch(err){}
+      stickStart(p);
     }
-    else if(Input.aimId==null){
+    else{
+      /* 照準も最新の指で上書き（射撃が固定される事故の回復用） */
+      if(Input.aimId!=null&&Input.aimId!==e.pointerId&&Raid.aimHold)
+        cancelAimHold();
       Input.aimId=e.pointerId;
       try{canvas.setPointerCapture(e.pointerId);}catch(err){}
       updateAimFromScreen(p.x,p.y);
@@ -9006,6 +9093,32 @@ function setupInput(){
   }
   canvas.addEventListener("pointerup",function(e){up(e,false);});
   canvas.addEventListener("pointercancel",function(e){up(e,true);});
+  /* 離した合図をキャンバスで取りこぼしても止められるように、
+     windowでも同じ終了処理を受ける（指IDが一致する時だけ効くので、
+     ボタン等のpointerupでは何も起きない）。オーバーレイ表示や
+     画面切替でキャプチャが外れた場合もここで拾える */
+  window.addEventListener("pointerup",function(e){up(e,false);});
+  window.addEventListener("pointercancel",function(e){up(e,true);});
+  canvas.addEventListener("lostpointercapture",function(e){up(e,true);});
+  /* iOS Safari向けの最終保険: 触れている指が全部離れたのに
+     スティック／照準が残っていたら強制的に止める */
+  function touchAllEnd(e,cancelled){
+    if(Input.isPC||(e.touches&&e.touches.length>0))return;
+    if(Input.stickId==null&&Input.aimId==null)return;
+    stickEnd();
+    if(Input.aimId!=null){
+      Input.aimId=null;Input.firing=false;
+      if(Raid.aimHold){
+        var t=e.changedTouches&&e.changedTouches[0];
+        if(!cancelled&&t){
+          var p=toGameXY(t.clientX,t.clientY);
+          updateAimFromScreen(p.x,p.y);releaseAimHold();
+        }else cancelAimHold();
+      }
+    }
+  }
+  window.addEventListener("touchend",function(e){touchAllEnd(e,false);});
+  window.addEventListener("touchcancel",function(e){touchAllEnd(e,true);});
   /* PC: ボタンの上などで離してもスナイパーの発射が抜けないように */
   window.addEventListener("pointerup",function(e){
     if(Input.isPC&&Raid.aimHold){
@@ -12409,7 +12522,8 @@ function init(){
     startRaid();
   });
   $("btn-logout").addEventListener("click",function(){
-    saveAccount();
+    flushHttpMirror();
+    saveAccount(true); /* 別バージョンへすぐ引き継げるよう全接続先へ即保存 */
     releaseSessionLock(true); /* 別端末でログインできるようにする */
     if(Account)$("in-name").value=Account.name;
     Account=null;
@@ -12512,7 +12626,10 @@ function init(){
     if(document.hidden){
       clearRaidInput(); /* 押しっぱなしで走り続けない */
       raidTick(performance.now());
-      if(Account)saveAccount();
+      /* 別バージョンへ切り替える直前かもしれないので、
+         スタッシュ等を全接続先へすぐ保存する */
+      flushHttpMirror();
+      if(Account)saveAccount(true);
     }
     if(!document.hidden){
       raidTick(performance.now()); /* 止まっていた分を追いつく */
@@ -12525,6 +12642,7 @@ function init(){
   /* レイド中にタブを閉じる／リロードしたら死亡判定（死体が残る） */
   window.addEventListener("blur",function(){clearRaidInput();});
   window.addEventListener("pagehide",function(){
+    flushHttpMirror(); /* 間引き待ちの保存を閉じる前に送る */
     /* 強化直後に閉じても残るよう、未保存分をすぐ送る
        （レイド中はonTabCloseInRaid側の死亡判定保存に任せる） */
     if(Account&&!(typeof Raid!=="undefined"&&Raid.active))saveAccount(true);
