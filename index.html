@@ -704,7 +704,8 @@ body.rotated .screen{overflow:hidden}
 *{ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
 input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .gridwrap{touch-action:none}
-button,.tab,.eq-chip,.eq-slot{touch-action:manipulation}
+button,.tab{touch-action:manipulation}
+.eq-chip,.eq-slot{touch-action:none} /* 装備枠からドラッグ移動できる（β26.12.82） */
 .tile{touch-action:none}
 #mission-list,#hideout-list,.dialog,body.stage-inset .login-side{
   touch-action:pan-y;overscroll-behavior:contain}
@@ -1002,6 +1003,29 @@ function isPhoneLayout(){
         <li id="li-reset-login">マップリセット：A :00/:10/:20…／B :05/:15/:25…（出撃時は残り時間の長い方へ）</li>
         <li id="li-reset-lose">脱出すれば戦利品を持ち帰れる</li>
         <li>ワイプ：月曜9:00</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.83</b>
+      <ul>
+        <li>ウォッカの値段を₽2,000から₽2,500に上げた</li>
+        <li>金時計の値段を₽1,900から₽2,400に上げた</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.82</b>
+      <ul>
+        <li>クラフトを始める時に、完成品がスタッシュに入る空きがあるか確認するようにした（素材を使った分だけ空くマスも数える）。空きがない時は「作る」ボタンが「空きなし」になって作れない</li>
+        <li>アーマー値が残っている間は出血しなくなった。アーマーを割り切ってHPまで通った一撃でも、その時点でアーマー値があれば出血せず、出血するのはアーマー値0でHPダメージを受けた時だけ（スカブも同じ）</li>
+        <li>装備品を装備枠からドラッグで移動できるようにした（スタッシュ画面・レイド中どちらも）</li>
+        <li>スタッシュ画面ではインベントリ／スタッシュへ戻す・外へ出して捨てる、レイド中は手持ちへ戻す・外へ出して地面に捨てる、ができる。レイドでリュックを捨てると中身ごと落ちる</li>
+        <li>漁りで装備系（武器・リュック・アーマー・ヘルメット）を拾う時、その装備欄が空なら手持ちに入れずそのまま装備するようになった。武器は手持ちがいっぱいで入らない時、装備中の武器と交換して装備する（交換した武器は漁り先に残る）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.81</b>
+      <ul>
+        <li>スカブ（CPU）のショットガンの威力を1ペレット18から12に下げた（全弾命中でも144から96）</li>
+        <li>スカブのショットガンは散弾率を上げて、ペレットが散らばりやすく当たる数が減るようにした</li>
+        <li>通常・精鋭スカブどちらも同じく弱くなった</li>
+        <li>自分が使うショットガンは威力・散らばり方とも今まで通り</li>
       </ul>
     </div>
     <div class="patch-note"><b>β26.12.80</b>
@@ -1746,7 +1770,7 @@ function isPhoneLayout(){
    アカウントは名前+パスワードで暗号化し retained メッセージに保存
    （アルゴURL版と同方式）。ワイプは毎週月曜9:00 JST。
    ================================================================ */
-var VERSION="β26.12.80";
+var VERSION="β26.12.83";
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy);}
@@ -2078,9 +2102,9 @@ var ITEMS={
   powder:{name:"火薬",kind:"material",price:1800,desc:"クラフト素材。"},
   precious_metal:{name:"貴金属",kind:"material",price:7000,desc:"クラフト素材（貴重）。"},
   armor_plate:{name:"アーマープレート",kind:"plate",price:16000,armor:25,useMs:4000,desc:"使用4秒。装備中アーマーのアーマー値（耐久）を25回復する（上限まで）。手持ち1マス（3個まで重なる）。金属片2個でクラフト。"},
-  watch:{name:"金時計",kind:"valuable",price:1900,desc:"売れる貴重品。"},
+  watch:{name:"金時計",kind:"valuable",price:2400,desc:"売れる貴重品。"},
   gem:{name:"宝石",kind:"valuable",price:22000,desc:"ケース入りで2マス使う。非常に高く売れる。"},
-  vodka:{name:"ウォッカ",kind:"valuable",price:2000,desc:"大きい瓶で2マス使うウォッカ。"},
+  vodka:{name:"ウォッカ",kind:"valuable",price:2500,desc:"大きい瓶で2マス使うウォッカ。"},
   can:{name:"缶詰",kind:"valuable",price:800,desc:"そこそこ売れる。"},
   cpu:{name:"CPU",kind:"valuable",price:20000,rarity:4,desc:"2マス使う。高く売れる電子部品。レジェンダリー。"},
   gpu:{name:"GPU",kind:"valuable",price:47000,desc:"4マス（2×2）使う。非常に高く売れる電子部品。滅多に出ない。"},
@@ -2118,6 +2142,13 @@ var WEAPONS={
      長押しで溜めるほど細くなり最大で直線になる */
   sniper:{name:"スナイパーライフル",ammo:"ammo_sniper",dmg:150,rate:1100,mag:5,reload:3600,range:2100,spread:0.14,pellets:1,auto:false,bspeed:2600,noise:1200,kick:9}
 };
+/* β26.12.81: スカブ（CPU）のショットガンだけ弱くする。
+   1ペレット18→12（全弾命中144→96）に加え、散弾率を上げて
+   ペレットが散らばりやすくした（命中率に0.75倍）。
+   プレイヤーのショットガンは威力・散らばり方とも不変。
+   通常・精鋭スカブ共通（botShootでのみ使う） */
+var BOT_SHOTGUN_PELLET_DMG=12;
+var BOT_SHOTGUN_HIT_MUL=0.75; /* 散弾率UP分: 当たるペレットが約25%減る */
 /* ストッピング／慣性／移動ブレ（プレイヤー・ボット共通）。
    被弾スローは slowUntil（Date.now基準）まで移動目標速度に slowMul が掛かる。
    移動ブレは実速度 curSpeed に応じて拡散が最大3.2倍（静止で等倍）。 */
@@ -3070,6 +3101,111 @@ function renderGridBoard(el,opts){
     var res=attemptMove(opts.placed,cols,rows,sel.key,tx,ty,sel.rot);
     if(res&&opts.onCommit)opts.onCommit(res);
     else if(opts.onCancel)opts.onCancel();
+  });
+}
+/* 装備枠（スタッシュの装備チップ／レイド持ち物の装備スロット）から
+   装備品をドラッグ移動する（β26.12.82）。
+   zoneAt(px,py) は落とし先を {kind:"move",label:"…へ",to:…} /
+   {kind:"discard"} / null（キャンセル）で返し、離したら
+   onDrop(zone,px,py) を呼ぶ。タップ（動かさない）は今まで通り
+   click側の選択に任せる。長押し詳細がある画面は hooks で渡す */
+function attachEqDrag(el,tile,cellPx,zoneAt,onDrop,hooks){
+  hooks=hooks||{};
+  var drag=null;
+  function cleanup(d){
+    if(d.lpTimer)clearTimeout(d.lpTimer);
+    el.classList.remove("pressing");
+    if(d.ghost&&d.ghost.parentNode)d.ghost.parentNode.removeChild(d.ghost);
+    window.removeEventListener("pointerup",d.winEnd);
+    window.removeEventListener("pointercancel",d.winEnd);
+    window.removeEventListener("blur",d.winBlur);
+    document.removeEventListener("visibilitychange",d.winVis);
+    var i=activeDragCancels.indexOf(d.cancelFn);
+    if(i>=0)activeDragCancels.splice(i,1);
+  }
+  el.addEventListener("pointerdown",function(e){
+    if(drag)return;
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    e.preventDefault();
+    drag={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,
+      moved:false,longPressed:false,ghost:null,zone:null,lpTimer:null};
+    var d=drag;
+    try{el.setPointerCapture(e.pointerId);}catch(err){}
+    el.classList.add("pressing");
+    if(hooks.onLongPress){
+      d.lpTimer=setTimeout(function(){
+        if(drag!==d||d.moved)return;
+        d.longPressed=true;
+        el.classList.remove("pressing");
+        if(navigator.vibrate)try{navigator.vibrate(10);}catch(err){}
+        hooks.onLongPress();
+      },450);
+    }
+    d.cancelFn=function(){if(drag===d){drag=null;cleanup(d);}};
+    activeDragCancels.push(d.cancelFn);
+    d.winEnd=function(ev){
+      if(drag===d&&ev.pointerId===d.pointerId){drag=null;cleanup(d);}
+    };
+    window.addEventListener("pointerup",d.winEnd);
+    window.addEventListener("pointercancel",d.winEnd);
+    d.winBlur=function(){if(drag===d){drag=null;cleanup(d);}};
+    window.addEventListener("blur",d.winBlur);
+    d.winVis=function(){
+      if(document.visibilityState==="hidden"&&drag===d){drag=null;cleanup(d);}
+    };
+    document.addEventListener("visibilitychange",d.winVis);
+  });
+  el.addEventListener("pointermove",function(e){
+    if(!drag||e.pointerId!==drag.pointerId||drag.longPressed)return;
+    if(!drag.moved&&
+       Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<8)return;
+    var s=gridSpec(tile.id);
+    if(!drag.moved){
+      drag.moved=true;
+      if(drag.lpTimer)clearTimeout(drag.lpTimer);
+      el.classList.remove("pressing");
+      var ghost=document.createElement("div");
+      ghost.className="tile dragging k-"+ITEMS[tile.id].kind+
+        " r"+itemRarity(tile.id).tier;
+      ghost.style.width=(cellPx*s.w)+"px";
+      ghost.style.height=(cellPx*s.h)+"px";
+      ghost.style.position="absolute";
+      ghost.innerHTML='<span class="ic">'+s.icon+'</span>'+
+        '<span class="tn">'+esc(itemShort(tile.id))+'</span>'+
+        (WEAPONS[tile.id]?'<span class="mag-num">'+
+          weaponMag(tile.id,tile.mag)+"/"+WEAPONS[tile.id].mag+'</span>':"")+
+        (tile.ins?'<span class="ins-badge">🛡️</span>':"")+
+        (isGear(tile.id)?'<span class="dur-num">'+
+          Math.ceil(tile.dur!=null?tile.dur:gearMaxDur(tile.id))+
+          "/"+gearMaxDur(tile.id)+'</span>':"");
+      (document.getElementById("stage")||document.body).appendChild(ghost);
+      drag.ghost=ghost;
+    }
+    var p=toGameXY(e.clientX,e.clientY);
+    drag.ghost.style.left=(p.x-cellPx*s.w/2)+"px";
+    drag.ghost.style.top=(p.y-cellPx*s.h/2)+"px";
+    drag.zone=zoneAt(p.x,p.y);
+    drag.ghost.classList.toggle("drop-out",
+      !!drag.zone&&drag.zone.kind==="discard");
+    drag.ghost.classList.toggle("drop-move",
+      !!drag.zone&&drag.zone.kind==="move");
+    if(drag.zone&&drag.zone.kind==="move")
+      drag.ghost.dataset.dropLabel=drag.zone.label;
+  });
+  el.addEventListener("pointerup",function(e){
+    if(!drag||e.pointerId!==drag.pointerId)return;
+    var d=drag;drag=null;
+    var wasLong=d.longPressed,moved=d.moved,zone=d.zone;
+    cleanup(d);
+    if(wasLong){if(hooks.onLongPressEnd)hooks.onLongPressEnd();return;}
+    if(!moved||!zone)return; /* タップはclick側の選択に任せる */
+    var p=toGameXY(e.clientX,e.clientY);
+    onDrop(zone,p.x,p.y);
+  });
+  el.addEventListener("pointercancel",function(e){
+    if(!drag||e.pointerId!==drag.pointerId)return;
+    var d=drag;drag=null;cleanup(d);
+    if(d.longPressed&&hooks.onLongPressEnd)hooks.onLongPressEnd();
   });
 }
 function tileDetailText(p){
@@ -5719,36 +5855,69 @@ function equipTileToChar(tile,from){
   saveAccountSoon();renderMenu();
   return true;
 }
-/* 装備を外してスタッシュ／インベントリへ移す */
-function unequipChar(slot,to){
+/* 装備を外してスタッシュ／インベントリへ移す。
+   dropPos（{x,y}）はドラッグで落とした希望位置（入らなければ空きへ） */
+function unequipChar(slot,to,dropPos){
   var c=ensureChar(),id=c[slot];
   if(!id)return;
   var dur=charEqDur(c,slot);
   if(slot==="bag"){
     var counts={};for(var k in c.inv)counts[k]=c.inv[k];
     if(to==="inv")counts[id]=(counts[id]||0)+1;
-    var rec=reconcileLayout(counts,c.invLayout||[],BASE_BAG.cols,BASE_BAG.rows);
+    var layout=c.invLayout||[];
+    if(to==="inv"&&dropPos)
+      layout=layout.concat([{id:id,n:1,key:newGridKey(id),
+        x:dropPos.x,y:dropPos.y,rot:0}]);
+    var rec=reconcileLayout(counts,layout,BASE_BAG.cols,BASE_BAG.rows);
     if(rec.overflow.length)
-      rec=packLayout(counts,BASE_BAG.cols,BASE_BAG.rows,c.invLayout||[]);
+      rec=packLayout(counts,BASE_BAG.cols,BASE_BAG.rows,layout);
     if(rec.overflow.length){
       toast("中身がポケット（"+BASE_BAG.cols+"×"+BASE_BAG.rows+
         "マス）に入りきらないので外せません。先に中身をスタッシュへ移してください");
       return;
     }
     c.bag=null;c.inv=counts;c.invLayout=layoutAll(rec);
-    if(to!=="inv")stashAddTile({id:id,n:1,key:newGridKey(id)});
+    if(to!=="inv")stashAddTile({id:id,n:1,key:newGridKey(id)},dropPos);
   }else{
     var tile={id:id,n:1,key:newGridKey(id)};
     if(isGear(id))tile.dur=dur;
     if(slot==="weapon"){tile.mag=weaponMag(id,c.weaponMag);if(c.weaponInsured)tile.ins=1;}
     if(to==="inv"){
-      if(!charAddTile(tile)){toast("インベントリに入りません");return;}
-    }else stashAddTile(tile);
+      if(!charAddTile(tile,dropPos)){toast("インベントリに入りません");return;}
+    }else stashAddTile(tile,dropPos);
     c[slot]=null;
     if(slot==="weapon"){c.weaponDur=null;c.weaponMag=0;c.weaponInsured=false;}else c[slot+"Dur"]=0;
   }
   charEqSel=null;
   toast(itemName(id)+"を"+(to==="inv"?"インベントリ":"スタッシュ")+"へ移しました");
+  saveAccountSoon();renderMenu();
+}
+/* 装備品を捨てる（スタッシュ画面で装備枠から外へドラッグ。β26.12.82）。
+   完全に消える（売値も入らない）。リュックは中身がポケットに
+   入りきる時だけ捨てられ、中身はポケットに残る */
+function discardCharEq(slot){
+  var c=ensureChar(),id=c[slot];
+  if(!id)return;
+  var insured=false;
+  if(slot==="bag"){
+    var counts={};for(var k in c.inv)counts[k]=c.inv[k];
+    var rec=reconcileLayout(counts,c.invLayout||[],BASE_BAG.cols,BASE_BAG.rows);
+    if(rec.overflow.length)
+      rec=packLayout(counts,BASE_BAG.cols,BASE_BAG.rows,c.invLayout||[]);
+    if(rec.overflow.length){
+      toast("中身がポケット（"+BASE_BAG.cols+"×"+BASE_BAG.rows+
+        "マス）に入りきらないので捨てられません。先に中身をスタッシュへ移してください");
+      renderStash();return;
+    }
+    c.bag=null;c.inv=counts;c.invLayout=layoutAll(rec);
+  }else{
+    insured=slot==="weapon"&&c.weaponInsured;
+    c[slot]=null;
+    if(slot==="weapon"){c.weaponDur=null;c.weaponMag=0;c.weaponInsured=false;}
+    else c[slot+"Dur"]=0;
+  }
+  charEqSel=null;
+  toast(itemName(id)+"を捨てました"+(insured?"（🛡️保険も消えました）":""));
   saveAccountSoon();renderMenu();
 }
 /* 複数で1マスに重なるアイテム（回復・弾・グレ）のタイルか。
@@ -6009,6 +6178,7 @@ function renderStash(){
   }else{
     detailHTML='<div class="detail-text">'+(gameH()<400?
       "タップで選択、ダブルタップ／ドラッグでスタッシュ⇔インベントリを移動。"+
+      "装備枠からドラッグするとインベントリ／スタッシュへ戻せて、外へ出すと捨てられます。"+
       "重なる物は個数を指定してからドラッグするとその個数だけ動きます。"+
       "売却はスタッシュの物を選択して「売る」。":
       "ダブルタップ／スワイプでスタッシュ⇔インベントリを移動、装備品は装備枠へスワイプかボタンで装備。"+
@@ -6016,7 +6186,7 @@ function renderStash(){
       "売却はスタッシュの物を選択して「売る」。銃を選択すると保険（値段の10%。死んでもその銃がスタッシュへ戻る）をかけられる。"+
       "PC：Ctrl＋左クリックでスタック全部、Ctrl＋右クリックで半分を即移動。"+
       "右クリックでスタックの半分持ち（そのままドラッグで半分だけ移動、クリックだけなら個数が半分になる）、"+
-      "Shift＋左クリックでそのスタックを全部即売却。装備枠は枠内のどこを押しても選択できる。")+
+      "Shift＋左クリックでそのスタックを全部即売却。装備枠は枠内のどこを押しても選択でき、装備枠からドラッグするとインベントリ／スタッシュへ戻せて、外へドラッグすると捨てられる。")+
       '</div>';
   }
   $("stash-detail").innerHTML=detailHTML;
@@ -6168,6 +6338,35 @@ function renderStash(){
       return false;
     },
     onDragExternalEnd:clearEqHighlight
+  });
+  /* 装備枠からドラッグで外す（β26.12.82）:
+     インベントリ／スタッシュのマスへ落とせばそこへ戻り、
+     どちらでもない場所へ落とせば捨てる。装備枠の上はキャンセル */
+  document.querySelectorAll("#char-eq .eq-chip").forEach(function(el){
+    var slot=el.dataset.eqSlot,id=c[slot];
+    if(!id)return;
+    var tile={id:id,n:1,dur:charEqDur(c,slot),
+      mag:slot==="weapon"?c.weaponMag:null,
+      ins:slot==="weapon"&&c.weaponInsured?1:0};
+    attachEqDrag(el,tile,cell,function(px,py){
+      if(inRect(px,py,boardRect("char-board")))
+        return{kind:"move",to:"inv",label:"🎒 インベントリへ"};
+      if(inRect(px,py,boardRect("stash-board")))
+        return{kind:"move",to:"stash",label:"スタッシュへ"};
+      var eqEl=$("char-eq");
+      if(eqEl&&inRect(px,py,rectGame(eqEl.getBoundingClientRect())))
+        return null;
+      return{kind:"discard"};
+    },function(zone,px,py){
+      if(zone.kind==="discard"){discardCharEq(slot);return;}
+      if(zone.to==="inv"){
+        var r=boardRect("char-board");
+        unequipChar(slot,"inv",r?dropCell(px,py,r,d.cols,d.rows,tile):null);
+      }else{
+        var r2=boardRect("stash-board");
+        unequipChar(slot,"stash",r2?dropCell(px,py,r2,STASH_COLS,rows,tile):null);
+      }
+    });
   });
 }
 function stashRotateSelected(){
@@ -6436,6 +6635,23 @@ function craftCategory(c){
   if(kind==="ammo")return"ammo";
   return"other";
 }
+/* クラフト開始時の空き確認（β26.12.82）:
+   素材を消費した後のスタッシュに完成品が入るかをシミュレーションする。
+   素材が空けたマスに完成品が入る場合は作れる。判定はトレーダー購入と
+   同じく、未配置（overflow）が増えるかどうかで見る */
+function craftFitsInStash(c){
+  if(!Account)return false;
+  var rows=stashRowsTotal();
+  var before=reconcileLayout(Account.stash,Account.stashLayout||[],STASH_COLS,rows);
+  var counts={};for(var k in Account.stash)counts[k]=Account.stash[k];
+  Object.keys(c.need).forEach(function(id){
+    counts[id]=(counts[id]||0)-c.need[id];
+    if(counts[id]<=0)delete counts[id];
+  });
+  counts[c.out]=(counts[c.out]||0)+c.n;
+  var after=reconcileLayout(counts,Account.stashLayout||[],STASH_COLS,rows);
+  return after.overflow.length<=before.overflow.length;
+}
 function renderCraft(){
   checkCraftCompletion();
   document.querySelectorAll(".craft-cat").forEach(function(b){
@@ -6469,7 +6685,10 @@ function renderCraft(){
       return itemName(id)+have+"/"+c.need[id];
     }).join(" ");
     var unlocked=craftUnlocked(c);
-    var can=unlocked&&!cur&&Object.keys(c.need).every(function(id){return stashCount(id)>=c.need[id];});
+    var hasMat=Object.keys(c.need).every(function(id){return stashCount(id)>=c.need[id];});
+    /* 素材が揃っていても完成品分の空きがなければ作れない（β26.12.82） */
+    var fits=unlocked&&!cur&&hasMat&&craftFitsInStash(c);
+    var can=fits;
     /* 施設名はカテゴリで分かるので表示はLvだけにし、材料を読みやすくする */
     var facTxt=c.fac?"Lv"+c.lv+"・":"";
     var facFull=c.fac?HIDEOUT[c.fac].name+"Lv"+c.lv+" ":"";
@@ -6477,7 +6696,7 @@ function renderCraft(){
     return itemCardHTML(c.out,c.n>1?c.n:null,
       '<div class="ds mat" title="'+esc(facFull+"所要"+secs+"秒 素材: "+needTxt)+'">'+(unlocked?"":"🔒 ")+facTxt+secs+"秒 "+needTxt+'</div>'+
       '<button class="btn small" data-craft="'+i+'" '+(can?"":"disabled")+'>'+
-      (unlocked?(cur?"製作中":"作る"):"🔒")+'</button>');
+      (unlocked?(cur?"製作中":(hasMat&&!fits?"空きなし":"作る")):"🔒")+'</button>');
   }).join("");
 }
 function checkCraftCompletion(){
@@ -6951,6 +7170,11 @@ document.addEventListener("click",function(e){
     if(Account.crafting){toast("製作中です。完成を待ってください");return;}
     var can=Object.keys(c.need).every(function(id2){return stashCount(id2)>=c.need[id2];});
     if(!can)return;
+    /* 完成品分の空き確認（β26.12.82）。素材消費後に完成品が
+       スタッシュへ入らないなら、素材を使わずに止める */
+    if(!craftFitsInStash(c)){
+      toast("スタッシュに空きがありません。整理・売却・拡張してください");return;
+    }
     Object.keys(c.need).forEach(function(id2){stashAdd(id2,-c.need[id2]);});
     var durMs=craftDurationMs(c);
     Account.crafting={out:c.out,n:c.n,fac:c.fac,need:Object.assign({},c.need),dur:durMs,readyAt:Date.now()+durMs};
@@ -7010,8 +7234,8 @@ function helmetReduction(){
   return me.helmet&&HELMETS[me.helmet]&&me.helmetDur>0?HELMETS[me.helmet].red:0;
 }
 /* 出血耐性: ヘルメット-3〜-12%。耐久0（破損）では効かない。
-   アーマーはアーマー値で受け止めた分はHPダメージにならないので、
-   その分だけ出血もしない。訓練場の出血耐性とは別に掛かる */
+   アーマー値があるうちはそもそも出血しない（β26.12.82、damageMe参照）。
+   訓練場の出血耐性とは別に掛かる */
 function bleedResistMul(){
   var me=Raid.me;if(!me)return 1;
   var h=me.helmet&&HELMETS[me.helmet]&&me.helmetDur>0?HELMETS[me.helmet].bleed:0;
@@ -8837,21 +9061,24 @@ function botShoot(bot,target,d){
     Raid.tracers.push({x:bot.x,y:bot.y,a:bot.angle,range:w.range,t:performance.now(),w:bot.weapon,floor:bot.floor||0});
   }
   /* 命中判定: 距離・遮蔽・武器のブレ・耐久低下・移動ブレで確率。
-     遮蔽物越しは当たらない。威力は武器のdmgそのまま
-     （ショットガンも1ペレット18、ランダム増減なし） */
+     遮蔽物越しは当たらない。威力は基本武器のdmgそのまま
+     （ランダム増減なし）。ただしスカブのショットガンだけは
+     β26.12.81で1ペレット18→12＋散弾率UP（命中率0.75倍）に弱めた。
+     プレイヤーのショットガンは威力・散らばり方とも不変 */
   if(!losClear(bot.x,bot.y,target.x,target.y,bot.floor))return;
   var hitP=clamp(0.62-d/(w.range*1.7),0.08,0.55);
-  if(bot.weapon==="shotgun")hitP=clamp(0.85-d/420,0.1,0.8);
+  if(bot.weapon==="shotgun")hitP=clamp(0.85-d/420,0.1,0.8)*BOT_SHOTGUN_HIT_MUL;
   hitP*=Math.exp(-w.spread*2); /* ブレが大きい武器ほど当たりにくい */
   if(bot.weaponDur!=null){
     var durMul=1+(1-bot.weaponDur/gearMaxDur(bot.weapon))*1.5;
     hitP/=Math.sqrt(durMul); /* 耐久が減るほどブレ増（プレイヤーと同じ） */
   }
   hitP/=Math.sqrt(moveSpreadMul(bot.curSpeed||0)); /* 移動中はブレ増（止まると正確） */
+  var pelletDmg=bot.weapon==="shotgun"?BOT_SHOTGUN_PELLET_DMG:w.dmg;
   for(var i=0;i<w.pellets;i++){
     if(Math.random()<hitP){
-      if(target.id===Raid.sessionId)damageMe(w.dmg,"bot:"+bot.id,bot.name,bot.weapon);
-      else sendEv({t:"phit",target:target.id,dmg:w.dmg,w:bot.weapon,killerName:bot.name,f:bot.floor||0});
+      if(target.id===Raid.sessionId)damageMe(pelletDmg,"bot:"+bot.id,bot.name,bot.weapon);
+      else sendEv({t:"phit",target:target.id,dmg:pelletDmg,w:bot.weapon,killerName:bot.name,f:bot.floor||0});
     }
   }
 }
@@ -8898,14 +9125,18 @@ function damageBot(botId,dmg,fromId,fromName,weaponId){
   if(!bot||!bot.alive)return;
   ensureBotLoadout(bot);
   bot.lastHitId=fromId;bot.lastHitName=fromName||"?";bot.lastHitWeapon=weaponId||"";
+  /* 被弾時点でアーマー値があれば出血しない（β26.12.82、プレイヤーと同じ） */
+  var hadArmor=!!(bot.armor&&ARMORS[bot.armor]&&bot.armorDur>0);
   /* 防具反映: ヘルメット割合軽減→アーマー値→HP（的は防具なし） */
   var hpDmg=bot.isTarget?dmg:applyBotArmor(bot,dmg,weaponId);
   var beforeHp=bot.hp;
   bot.hp-=hpDmg;
   if(!bot.isTarget)applyStopping(bot,weaponId); /* 弾が当たると移動が遅くなる */
   spawnParticles(bot.x,bot.y,hpDmg>0?"#c0392b":"#9aa48c",5);
-  /* 出血: HPに通った分で確率発生（アーマーで受け止めたら出血しない） */
-  if(!bot.isTarget&&bot.hp>0&&!bot.bleeding&&hpDmg>0){
+  /* 出血: アーマー値があるうちは出血しない（β26.12.82）。
+     アーマーを割り切ってHPに通った一撃でも、その時点でアーマー値が
+     あれば出血せず、出血するのはアーマー値0でHPダメージを受けた時だけ */
+  if(!bot.isTarget&&bot.hp>0&&!bot.bleeding&&hpDmg>0&&!hadArmor){
     var bleedChance=Math.min(0.5,0.10+hpDmg*0.008)*
       (1-botHelmetReduction(bot)*0.7)*botBleedResistMul(bot);
     if(weaponId==="grenade")bleedChance*=1.4;
@@ -8950,6 +9181,8 @@ function damageMe(dmg,fromId,fromName,weaponId){
       }
     }
   }
+  /* 被弾時点でアーマー値があれば出血しない（β26.12.82） */
+  var hadArmor=!!(me.armor&&ARMORS[me.armor]&&me.armorDur>0);
   /* アーマーはアーマー値（HPの延長）で受ける。超えた分だけHPが減る */
   if(me.armor&&ARMORS[me.armor]&&me.armorDur>0&&dmg>0){
     var armorAbsorbed=Math.min(me.armorDur,dmg);
@@ -8962,9 +9195,11 @@ function damageMe(dmg,fromId,fromName,weaponId){
   }
   me.hp-=dmg;
   applyStopping(me,weaponId); /* 弾が当たると移動が遅くなる */
-  /* 出血: HPに通った分で確率発生（アーマーで受け止めたら出血しない）。
+  /* 出血: アーマー値があるうちは出血しない（β26.12.82）。
+     アーマーを割り切ってHPに通った一撃でも、その時点でアーマー値が
+     あれば出血せず、出血するのはアーマー値0でHPダメージを受けた時だけ。
      ヘルメットの軽減・出血耐性と訓練場で確率が下がる。包帯/救急キットで止血 */
-  if(me.hp>0&&!me.bleeding&&dmg>0){
+  if(me.hp>0&&!me.bleeding&&dmg>0&&!hadArmor){
     var bleedChance=Math.min(0.5,0.10+dmg*0.008)*(1-helmetReduction()*0.7)*
       bleedResistMul()*(1-0.15*hideoutLv("training"));
     if(weaponId==="grenade")bleedChance*=1.4;
@@ -10050,8 +10285,14 @@ function renderLootItems(){
     /* 長押しで詳細（金額など）。離すと消え、取る操作にはならない */
     onLongPress:function(key,tile){showItemDetail(tile);},
     onLongPressEnd:hideItemDetail,
-    /* Ctrl＋左=全部／Ctrl＋右=半分を即取る（入りきらない分は入るだけ） */
+    /* Ctrl＋左=全部／Ctrl＋右=半分を即取る（入りきらない分は入るだけ。
+       装備欄が空の装備系は手持ちの空きに関係なくそのまま装備） */
     onCtrlClick:function(key,tile,qty){
+      /* 武器は手持ちに入らなければ装備中の武器と交換するので、
+         空きチェックの前に取る処理へ回す */
+      if(lootAutoEquipSlot(tile.id)||WEAPONS[tile.id]){
+        takeLootTile(tile,1);return;
+      }
       var fit=lootFitMax(tile);
       if(fit<=0){
         toast("リュックに入らない（"+itemName(tile.id)+" "+
@@ -10165,6 +10406,14 @@ function lootFitMax(tile){
   }
   return lo;
 }
+/* 漁りで装備系を拾う時、装備欄が空ならそのまま装備する（β26.12.82）。
+   装備できるスロット名を返し、装備済み・装備系でなければ null */
+function lootAutoEquipSlot(id){
+  var me=Raid.me;if(!me)return null;
+  var slot=equipSlotForItem(id);
+  if(!slot||me[slot])return null;
+  return slot;
+}
 function takeLootTile(tile,qty){
   var t=Raid.lootTarget;
   if(!t||!t.revealed[tile.key])return;
@@ -10174,25 +10423,71 @@ function takeLootTile(tile,qty){
   /* 個数は選択時に見出し行へ出るパラメータ通り（qty未指定は全部）。
      入りきらない分はパラメータの上限（入る最大数）で止まる */
   var take=clamp(qty==null?tile.n:qty,1,tile.n);
-  var placed=tryAddLayout(me.backpack,me.bagLayout,d.cols,d.rows,id,take);
-  if(!placed){
-    toast("リュックに入らない（"+itemName(id)+" "+gridSpec(id).w+"×"+gridSpec(id).h+"マス）");
-    playDenied();
-    return;
-  }
-  var oldBagKeys={};
-  (me.bagLayout||[]).forEach(function(p){oldBagKeys[p.key]=true;});
-  me.backpack[id]=(me.backpack[id]||0)+take;
-  me.bagLayout=placed;
-  if(isGear(id)||WEAPONS[id]){
-    /* 新しく入ったタイルそのものへ耐久・装弾数を付ける
-       （同種の既存タイルへ付け替わらないように） */
-    var newTile=placed.filter(function(p){
-      return p.id===id&&!oldBagKeys[p.key];
-    })[0];
-    if(newTile){
-      if(isGear(id))newTile.dur=gearDurClamp(id,tile.dur);
-      if(WEAPONS[id])newTile.mag=weaponMag(id,tile.mag);
+  /* 装備系で装備欄が空なら、手持ちの空きに関係なくそのまま装備する */
+  var autoSlot=lootAutoEquipSlot(id);
+  if(autoSlot){
+    take=1;
+    if(autoSlot==="weapon"){
+      me.weapon=id;me.melee=false;
+      if(id!=="sniper")Raid.scope=false;
+      Raid.reloadUntil=0;Raid.reloadDone=null;
+      me.weaponDur=isGear(id)?gearDurClamp(id,tile.dur):null;
+      me.weaponInsured=false;
+      me.mag=weaponMag(id,tile.mag);
+    }else if(autoSlot==="bag"){
+      me.bag=id;bagRec(); /* 大きくなった手持ちへ配置し直す */
+    }else{
+      me[autoSlot]=id;
+      me[autoSlot+"Dur"]=gearDurClamp(id,tile.dur);
+    }
+    var sub=eqSubText(id,
+      autoSlot==="weapon"?me.weaponDur:me[autoSlot+"Dur"],
+      autoSlot==="weapon"?me.mag:null);
+    toast(itemName(id)+"を装備しました"+(sub?"（"+sub+"）":""));
+  }else{
+    var placed=tryAddLayout(me.backpack,me.bagLayout,d.cols,d.rows,id,take);
+    if(!placed&&WEAPONS[id]&&me.weapon){
+      /* 武器で手持ちがいっぱいなら、装備中の武器と交換して装備する
+         （β26.12.82）。交換した武器は耐久・装弾数のまま漁り先に残る */
+      take=1;
+      var oldId=me.weapon,oldDur=me.weaponDur;
+      var oldMag=weaponMag(oldId,me.mag),oldIns=me.weaponInsured;
+      me.weapon=id;me.melee=false;
+      if(id!=="sniper")Raid.scope=false;
+      Raid.reloadUntil=0;Raid.reloadDone=null;
+      me.weaponDur=isGear(id)?gearDurClamp(id,tile.dur):null;
+      me.weaponInsured=false;
+      me.mag=weaponMag(id,tile.mag);
+      t.items[oldId]=(t.items[oldId]||0)+1;
+      if(isGear(oldId))
+        (t.gearDur[oldId]=t.gearDur[oldId]||[]).push(oldDur);
+      (t.gearMag[oldId]=t.gearMag[oldId]||[]).push(oldMag);
+      var oldTile={id:oldId,n:1,key:newGridKey(oldId),mag:oldMag};
+      if(isGear(oldId))oldTile.dur=oldDur;
+      t.overflow.push(oldTile);
+      t.revealed[oldTile.key]=true;
+      toast(itemName(id)+"を装備（"+itemName(oldId)+"と交換"+
+        (oldIns?"。🛡️保険は外れました":"")+"）");
+    }else if(!placed){
+      toast("リュックに入らない（"+itemName(id)+" "+gridSpec(id).w+"×"+gridSpec(id).h+"マス）");
+      playDenied();
+      return;
+    }else{
+      var oldBagKeys={};
+      (me.bagLayout||[]).forEach(function(p){oldBagKeys[p.key]=true;});
+      me.backpack[id]=(me.backpack[id]||0)+take;
+      me.bagLayout=placed;
+      if(isGear(id)||WEAPONS[id]){
+        /* 新しく入ったタイルそのものへ耐久・装弾数を付ける
+           （同種の既存タイルへ付け替わらないように） */
+        var newTile=placed.filter(function(p){
+          return p.id===id&&!oldBagKeys[p.key];
+        })[0];
+        if(newTile){
+          if(isGear(id))newTile.dur=gearDurClamp(id,tile.dur);
+          if(WEAPONS[id])newTile.mag=weaponMag(id,tile.mag);
+        }
+      }
     }
   }
   t.items[id]-=take;
@@ -10407,48 +10702,8 @@ function renderInv(){
     eqSlotHTML("装備・ヘルメット",
       me.helmet?gridSpec(me.helmet).icon+" "+itemShort(me.helmet):"なし",
       eqSubText(me.helmet,me.helmetDur),"helmet");
-  /* 装備枠も長押しで詳細（金額など）。押している間だけ表示し離すと消える。
-     説明文を常時出すのではなく、見たい時だけ出す */
-  document.querySelectorAll("#inv-eq .eq-slot").forEach(function(el){
-    var slot=el.dataset.eqSlot;
-    var item=null;
-    if(slot==="weapon"&&me.weapon&&!me.melee)
-      item={id:me.weapon,n:1,dur:me.weaponDur,mag:me.mag,ins:me.weaponInsured?1:0};
-    else if(slot==="bag"&&me.bag)item={id:me.bag,n:1};
-    else if(slot==="armor"&&me.armor)item={id:me.armor,n:1,dur:me.armorDur};
-    else if(slot==="helmet"&&me.helmet)item={id:me.helmet,n:1,dur:me.helmetDur};
-    if(!item)return;
-    var timer=null,fired=false,sx=0,sy=0,pid=null;
-    function clearPress(){
-      if(timer)clearTimeout(timer);
-      timer=null;el.classList.remove("pressing");
-    }
-    el.addEventListener("pointerdown",function(e){
-      if(e.pointerType==="mouse"&&e.button!==0)return;
-      sx=e.clientX;sy=e.clientY;pid=e.pointerId;fired=false;
-      el.classList.add("pressing");
-      timer=setTimeout(function(){
-        if(!document.contains(el))return;
-        fired=true;eqLongPressAt=Date.now();
-        el.classList.remove("pressing");
-        if(navigator.vibrate)try{navigator.vibrate(10);}catch(err){}
-        showItemDetail(item);
-      },450);
-    });
-    el.addEventListener("pointermove",function(e){
-      if(e.pointerId!==pid)return;
-      if(Math.hypot(e.clientX-sx,e.clientY-sy)>10)clearPress();
-    });
-    function endPress(e){
-      if(e.pointerId!==pid)return;
-      clearPress();
-      if(fired)hideItemDetail();
-      fired=false;pid=null;
-    }
-    el.addEventListener("pointerup",endPress);
-    el.addEventListener("pointercancel",endPress);
-    el.addEventListener("pointerleave",endPress);
-  });
+  /* 装備枠の長押し詳細＋ドラッグ移動は、ボード描画後に
+     attachEqDrag で付ける（下記） */
   /* 回復アイテムもグレも全て手持ちマス内（回復はタップで使用、
      グレはグレボタンからフリック。捨てるのはマスのフリック） */
   var rec=bagRec();
@@ -10557,6 +10812,52 @@ function renderInv(){
     /* 外へフリックで捨てる。地面に落とし物として残り、拾い直せる */
     onFlickOut:Raid.range?null:function(key,tile,qty){dropFromInv("tile:"+key,true,qty);}
   });
+  /* 装備枠からドラッグで外す（β26.12.82）:
+     手持ちのマスへ落とせばそこへ戻り、外へ落とせば地面に捨てる
+     （射撃場では捨てられない）。装備枠の上はキャンセル。
+     長押しで詳細（押している間だけ）も今まで通り */
+  document.querySelectorAll("#inv-eq .eq-slot").forEach(function(el){
+    var slot=el.dataset.eqSlot;
+    var item=null;
+    if(slot==="weapon"&&me.weapon&&!me.melee)
+      item={id:me.weapon,n:1,dur:me.weaponDur,mag:me.mag,
+        ins:me.weaponInsured?1:0};
+    else if(slot==="bag"&&me.bag)item={id:me.bag,n:1};
+    else if(slot==="armor"&&me.armor)item={id:me.armor,n:1,dur:me.armorDur};
+    else if(slot==="helmet"&&me.helmet)item={id:me.helmet,n:1,dur:me.helmetDur};
+    if(!item)return;
+    function boardRect2(){
+      var b=document.querySelector("#inv-board .gridwrap");
+      return b?rectGame(b.getBoundingClientRect()):null;
+    }
+    function inRect2(px,py,r){
+      return r&&px>=r.left&&px<=r.left+r.width&&py>=r.top&&py<=r.top+r.height;
+    }
+    attachEqDrag(el,item,cell,function(px,py){
+      if(inRect2(px,py,boardRect2()))
+        return{kind:"move",to:"bag",label:"🎒 手持ちへ"};
+      var eqEl=$("inv-eq");
+      if(eqEl&&inRect2(px,py,rectGame(eqEl.getBoundingClientRect())))
+        return null;
+      return Raid.range?null:{kind:"discard"};
+    },function(zone,px,py){
+      if(zone.kind==="discard"){dropFromInv("eq:"+slot,true);return;}
+      var r=boardRect2(),sz=tileSize(item);
+      var dropPos=r?{
+        x:clamp(Math.floor((px-r.left)/r.width*d.cols)-Math.floor((sz.w-1)/2),
+          0,Math.max(0,d.cols-sz.w)),
+        y:clamp(Math.floor((py-r.top)/r.height*d.rows)-Math.floor((sz.h-1)/2),
+          0,Math.max(0,d.rows-sz.h))}:null;
+      unequipRaidEq(slot,dropPos);
+    },{
+      onLongPress:function(){
+        eqLongPressAt=Date.now();showItemDetail(item);
+      },
+      onLongPressEnd:function(){
+        eqLongPressAt=Date.now();hideItemDetail();
+      }
+    });
+  });
 }
 function invRotateSelected(){
   var me=Raid.me;if(!me||!invSelKey)return;
@@ -10566,6 +10867,59 @@ function invRotateSelected(){
   var res=attemptMove(rec.placed,d.cols,d.rows,tile.key,tile.x,tile.y,tile.rot?0:1);
   if(res){me.bagLayout=layoutAll(rec,res);renderInv();}
   else toast("そこでは回転できません");
+}
+/* 装備品を手持ちへ戻す（β26.12.82。装備枠から手持ちのマスへドラッグ）。
+   dropPos は落とした希望位置。入らなければ何もしない。
+   リュック自体は、中身とリュックがポケットに入りきる時だけ外せる */
+function unequipRaidEq(slot,dropPos){
+  var me=Raid.me;if(!me||!me[slot])return;
+  var id=me[slot];
+  bagRec(); /* 配置を最新化してから判定する */
+  if(slot==="bag"){
+    var counts={};for(var k in me.backpack)counts[k]=me.backpack[k];
+    counts[id]=(counts[id]||0)+1;
+    var layout=me.bagLayout||[];
+    if(dropPos)
+      layout=layout.concat([{id:id,n:1,key:newGridKey(id),
+        x:dropPos.x,y:dropPos.y,rot:0}]);
+    var rec=reconcileLayout(counts,layout,BASE_BAG.cols,BASE_BAG.rows);
+    if(rec.overflow.length)
+      rec=packLayout(counts,BASE_BAG.cols,BASE_BAG.rows,layout);
+    if(rec.overflow.length){
+      toast("中身とリュックがポケット（"+BASE_BAG.cols+"×"+BASE_BAG.rows+
+        "マス）に入りきらないので外せません");
+      renderInv();return;
+    }
+    me.bag=null;me.backpack=counts;me.bagLayout=layoutAll(rec);
+  }else{
+    var tile={id:id,n:1,key:newGridKey(id),rot:0,
+      x:dropPos?dropPos.x:-99,y:dropPos?dropPos.y:-99};
+    if(isGear(id))tile.dur=slot==="weapon"?me.weaponDur:me[slot+"Dur"];
+    if(slot==="weapon"){
+      tile.mag=weaponMag(id,me.mag);
+      if(me.weaponInsured)tile.ins=1;
+    }
+    var d=bagDims();
+    var counts2={};for(var k2 in me.backpack)counts2[k2]=me.backpack[k2];
+    counts2[id]=(counts2[id]||0)+1;
+    var layout2=(me.bagLayout||[]).concat([tile]);
+    var rec2=reconcileLayout(counts2,layout2,d.cols,d.rows);
+    if(rec2.overflow.length)
+      rec2=packLayout(counts2,d.cols,d.rows,layout2);
+    if(rec2.overflow.length){
+      toast("手持ちに入りません（マスが足りません）");
+      renderInv();return;
+    }
+    me.backpack=counts2;me.bagLayout=layoutAll(rec2);
+    if(slot==="weapon"){
+      me.weapon=null;me.weaponDur=null;me.weaponInsured=false;
+      me.mag=0;me.melee=true;Raid.scope=false;
+      Raid.reloadUntil=0;Raid.reloadDone=null; /* 外したらリロードは中断 */
+    }else{me[slot]=null;me[slot+"Dur"]=0;}
+  }
+  invEqSel=null;
+  toast(itemName(id)+(slot==="bag"?"を外しました":"を手持ちへ戻しました"));
+  renderInv();updateHud();
 }
 /* リュック内の装備品を装備枠へ（今の装備はリュックへ戻す） */
 function equipFromBag(){
