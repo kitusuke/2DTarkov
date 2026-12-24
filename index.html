@@ -1032,6 +1032,14 @@ function isPhoneLayout(){
         <li>ワイプ：月曜9:00</li>
       </ul>
     </div>
+    <div class="patch-note"><b>β26.12.102</b>
+      <ul>
+        <li>各建物の精鋭スカブは最大1体になった。1階と2階を合わせても同じ建物に精鋭は1体までで、初期配置でも倒した後のリスポーンでも上限を超えない</li>
+        <li>すでに精鋭がいる建物には別の精鋭は湧かず、別の建物か屋外に湧く。屋外が持ち場の精鋭が巡回で、すでに精鋭がいる建物に入ることもない</li>
+        <li>銀行は今まで通り精鋭2体だけ。スカブ全体の数（12体）と精鋭スカブの数（2〜4体）、各建物のスカブ最大3体は今まで通り</li>
+        <li>追跡や音の調査で精鋭が同じ建物に集まることは今まで通りある</li>
+      </ul>
+    </div>
     <div class="patch-note"><b>β26.12.101</b>
       <ul>
         <li>キルログが同じ内容で2行出るバグを直した。スカブを倒した時など、1回のキルで1行だけ表示される</li>
@@ -3846,6 +3854,9 @@ var SPAWNS=[
    各建物のスカブは最大3体（β26.12.99。1階+2階合計。初期配置・
    リスポーンとも上限を超えず、屋外持ち場の巡回でも満員の建物には
    入らない。追跡・調査で集まる分は制限しない）。
+   各建物の精鋭スカブは最大1体（β26.12.102。1階+2階合計。銀行だけ
+   例外で固定精鋭2体のまま。初期配置・リスポーン・屋外持ち場の
+   精鋭の巡回とも上限を超えない。追跡・調査で集まる分は制限しない）。
    スカブは階段で階移動できる（巡回・追跡・調査とも。botNavPoint参照） */
 /* 銀行の固定精鋭は1階に1体・2階に1体（巡回も持ち場の階。randomWaypoint） */
 var BOT_FIXED_HOMES=[
@@ -3856,6 +3867,7 @@ var BOT_ELITE_MAX=4; /* 銀行の固定2体を含むマップ全体の精鋭上�
 var BOT_RANDOM_TOTAL=10; /* ランダム配置の総数（固定2体と合わせて12体） */
 var BOT_NORMAL_COUNT=5; /* ランダム配置のうち通常（tier1）の数 */
 var BOT_BUILDING_MAX=3; /* 1つの建物に湧くスカブの上限（1階+2階合計） */
+var BOT_BUILDING_ELITE_MAX=1; /* 1つの建物に湧く精鋭の上限（銀行の固定2体は例外） */
 /* ---- ジオメトリ ---- */
 function wallActive(w,floor){
   if(w.open)return false; /* 開いた鍵扉 */
@@ -8576,6 +8588,21 @@ function botBuildingCount(placed,buildingId,exclude){
   }
   return n;
 }
+/* その建物に割り当て済みの精鋭スカブ数（β26.12.102）。
+   数え方はbotBuildingCountと同じで、持ち場か今いる建物の
+   どちらか一方でもその建物なら精鋭1体と数える。
+   placedの各要素にはtierが必要（初期配置の持ち場・リスポーン時の
+   生存中スカブとも持たせる） */
+function botBuildingEliteCount(placed,buildingId,exclude){
+  var n=0;
+  for(var i=0;i<placed.length;i++){
+    if(placed[i]===exclude)continue;
+    if((placed[i].tier||1)>=3&&
+       (placed[i].building===buildingId||
+        placed[i].currentBuilding===buildingId))n++;
+  }
+  return n;
+}
 /* 生存中のスカブのうち、その建物が持ち場か今その建物にいる数。
    屋外持ち場のスカブが巡回で満員の建物に入らないために使う */
 function botsAssignedToBuilding(buildingId,excludeBot){
@@ -8588,11 +8615,25 @@ function botsAssignedToBuilding(buildingId,excludeBot){
   });
   return n;
 }
+/* 生存中の精鋭スカブのうち、その建物が持ち場か今その建物にいる数。
+   屋外持ち場の精鋭が巡回で、すでに精鋭がいる建物に入らないために使う */
+function elitesAssignedToBuilding(buildingId,excludeBot){
+  var n=0;
+  Raid.bots.forEach(function(b){
+    if(b===excludeBot||!b.alive||(b.tier||1)<3)return;
+    var cur=buildingAt(b.x,b.y);
+    if((b.home&&b.home.building===buildingId)||
+       (cur&&cur.id===buildingId))n++;
+  });
+  return n;
+}
 /* ランダム配置の湧き場所を1つ選ぶ。構造物（建物）の中に湧きやすく、
    外には湧きにくくする（約75%が建物内・約25%が屋外）。
    2階建ての建物（病院・事務所・商店）の中に湧く時は、半分は2階に湧く。
-   各建物は最大3体まで（β26.12.99）で、上限に達した建物は選ばず
-   別の建物を引き直す。全建物が上限なら屋外に湧く。
+   各建物は最大3体まで（β26.12.99）、精鋭は各建物最大1体まで
+   （β26.12.102。銀行は固定精鋭2体だけなので対象外）で、上限に
+   達した建物は選ばず別の建物を引き直す。湧ける建物がなければ
+   屋外に湧く。
    銀行の中（固定の精鋭2体だけ）・鍵部屋・階段・壁の中・
    脱出地点とプレイヤースポーンの近く・他のボットの近くには置かない */
 var BOT_INDOOR_RATE=0.75;
@@ -8620,9 +8661,11 @@ function randomBotHome(rng,tier,placed){
   /* 建物内か屋外かは最初に決める（試行ごとに引き直すと、壁や間隔で
      弾かれやすい建物内が実際には減ってしまうため） */
   var wantIndoor=rng()<BOT_INDOOR_RATE;
-  /* 全建物が上限3体に達していたら建物内には湧かせない */
+  /* 湧ける建物がなければ建物内には湧かせない（精鋭なら、
+     上限3体未満でもすでに精鋭がいる建物には湧けない） */
   if(wantIndoor&&houses.every(function(b){
-    return botBuildingCount(placed,b.id)>=BOT_BUILDING_MAX;
+    return botBuildingCount(placed,b.id)>=BOT_BUILDING_MAX||
+      (tier>=3&&botBuildingEliteCount(placed,b.id)>=BOT_BUILDING_ELITE_MAX);
   }))wantIndoor=false;
   for(var t=0;t<300;t++){
     var x,y,bld=null,floor=0;
@@ -8634,8 +8677,11 @@ function randomBotHome(rng,tier,placed){
         if(pickA<=0){bld=houses[bi];break;}
       }
       if(!bld)bld=houses[houses.length-1];
-      /* 上限3体に達した建物には湧かせない（別の建物を引き直す） */
+      /* 上限3体に達した建物には湧かせない（別の建物を引き直す）。
+         精鋭は、すでに精鋭がいる建物にも湧かせない */
       if(botBuildingCount(placed,bld.id)>=BOT_BUILDING_MAX)continue;
+      if(tier>=3&&
+         botBuildingEliteCount(placed,bld.id)>=BOT_BUILDING_ELITE_MAX)continue;
       /* 2階建てなら2階にも湧く（銀行は固定精鋭だけなので対象外） */
       floor=(bld.floors>1&&rng()<BOT_2F_RATE)?1:0;
       x=bld.x+44+rng()*(bld.w-88);
@@ -8808,10 +8854,13 @@ function initBots(){
     var rh=randomHomes[gj];
     if((rh.floor||0)===1)continue;
     /* 移動先も上限3体まで（自分を除いて数えるので、同じ建物内の
-       階移動は上限に当たらない）。満員なら別の2階建てを試す */
+       階移動は上限に当たらない）。精鋭なら、すでに精鋭がいる建物へは
+       移さない。満員なら別の2階建てを試す */
     var twoF=BUILDINGS.filter(function(b){
       return b.floors>1&&b.id!=="bank"&&
-        botBuildingCount(randomHomes,b.id,rh)<BOT_BUILDING_MAX;});
+        botBuildingCount(randomHomes,b.id,rh)<BOT_BUILDING_MAX&&
+        ((rh.tier||1)<3||
+         botBuildingEliteCount(randomHomes,b.id,rh)<BOT_BUILDING_ELITE_MAX);});
     while(twoF.length&&on2F<2){
       var tb=twoF.splice(Math.floor(rng()*twoF.length),1)[0];
       var rp=randomFloorSpot(rng,tb,1,randomHomes);
@@ -9311,10 +9360,13 @@ function randomWaypoint(bot){
       if(bank&&x>bank.x&&x<bank.x+bank.w&&y>bank.y&&y<bank.y+bank.h)continue;
     }
     /* 屋外が持ち場のスカブは巡回で上限3体に達した建物に入らない
-       （追跡・調査は制限しない） */
+       （追跡・調査は制限しない）。精鋭は、すでに精鋭がいる建物にも
+       巡回では入らない */
     var wpBld=buildingAt(x,y);
     if(wpBld&&wpBld.id!==(home.building||null)&&
        botsAssignedToBuilding(wpBld.id,bot)>=BOT_BUILDING_MAX)continue;
+    if(elite&&wpBld&&wpBld.id!==(home.building||null)&&
+       elitesAssignedToBuilding(wpBld.id,bot)>=BOT_BUILDING_ELITE_MAX)continue;
     return{x:x,y:y,floor:floor};
   }
   return{x:home.x,y:home.y,floor:home.floor||0};
@@ -9341,13 +9393,14 @@ function updateBots(dt,now){
         /* 銀行の固定精鋭は同じ場所、それ以外は別のランダムな場所に湧く */
         var home=bot.home;
         if(!home.fixed){
-          /* 上限3体のため、生存中の他スカブの持ち場の建物と
-             今いる建物の両方を数える（botBuildingCount） */
+          /* 上限3体・精鋭1体のため、生存中の他スカブの持ち場の建物と
+             今いる建物の両方を数える（botBuildingCount／
+             botBuildingEliteCount。精鋭判定にtierも渡す） */
           var placed=Raid.bots.filter(function(b){
             return b!==bot&&b.alive;
           }).map(function(b){
             var cur=buildingAt(b.x,b.y);
-            return{x:b.x,y:b.y,floor:b.floor||0,
+            return{x:b.x,y:b.y,floor:b.floor||0,tier:b.tier||1,
               building:b.home?b.home.building:(b.building||null),
               currentBuilding:cur?cur.id:null};
           });
