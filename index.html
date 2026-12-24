@@ -1032,6 +1032,20 @@ function isPhoneLayout(){
         <li>ワイプ：月曜9:00</li>
       </ul>
     </div>
+    <div class="patch-note"><b>β26.12.101</b>
+      <ul>
+        <li>キルログが同じ内容で2行出るバグを直した。スカブを倒した時など、1回のキルで1行だけ表示される</li>
+        <li>あわせて、倒した数の集計が2重に数えられていたのも直した。ミッションの進行も1回分だけ進む</li>
+        <li>キルログの内容と表示される時間は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.100</b>
+      <ul>
+        <li>たまにラグくなるのを軽くした。視野の計算・スカブの経路探索・HUD表示・音の生成を高速化し、処理が重い端末では描画解像度を自動で少し下げて滑らかさを優先する</li>
+        <li>一瞬止まった後に追いつこうとしてさらに重くなる連鎖を止めた。裏タブ・アプリ切替から戻った時の追いつきは今まで通り</li>
+        <li>複数ブローカーから届く同じ状態の重複処理を省いた。ゲームのルール・見える範囲・スカブの強さは今まで通り</li>
+      </ul>
+    </div>
     <div class="patch-note"><b>β26.12.99</b>
       <ul>
         <li>各建物のスカブは最大3体になった。1階と2階を合わせても1つの建物に湧くのは3体までで、初期配置でも倒した後のリスポーンでも上限を超えない</li>
@@ -3860,16 +3874,31 @@ function pointInWall(x,y,pad,floor,ignoreWindows){
     if(x>=w.x-pad&&x<=w.x+w.w+pad&&y>=w.y-pad&&y<=w.y+w.h+pad)return true;}
   return false;
 }
-/* 線分と矩形の交差（Liang-Barsky）。入る位置 t(0..1) を返す */
+/* 線分と矩形の交差（Liang-Barsky）。入る位置 t(0..1) を返す。
+   β26.12.100: 毎フレーム大量に呼ばれるので配列を作らずに計算する
+   （判定結果は従来と同一） */
 function segRectT(x1,y1,x2,y2,r){
-  var dx=x2-x1,dy=y2-y1,t0=0,t1=1;
-  var p=[-dx,dx,-dy,dy],q=[x1-r.x,r.x+r.w-x1,y1-r.y,r.y+r.h-y1];
-  for(var i=0;i<4;i++){
-    if(p[i]===0){if(q[i]<0)return null;}
-    else{var t=q[i]/p[i];
-      if(p[i]<0){if(t>t1)return null;if(t>t0)t0=t;}
-      else{if(t<t0)return null;if(t<t1)t1=t;}}
-  }
+  var dx=x2-x1,dy=y2-y1,t0=0,t1=1,t;
+  /* 左辺 p=-dx, q=x1-r.x */
+  if(dx===0){if(x1<r.x)return null;}
+  else{t=(x1-r.x)/-dx;
+    if(dx>0){if(t>t1)return null;if(t>t0)t0=t;}
+    else{if(t<t0)return null;if(t<t1)t1=t;}}
+  /* 右辺 p=dx, q=r.x+r.w-x1 */
+  if(dx===0){if(r.x+r.w<x1)return null;}
+  else{t=(r.x+r.w-x1)/dx;
+    if(dx<0){if(t>t1)return null;if(t>t0)t0=t;}
+    else{if(t<t0)return null;if(t<t1)t1=t;}}
+  /* 上辺 p=-dy, q=y1-r.y */
+  if(dy===0){if(y1<r.y)return null;}
+  else{t=(y1-r.y)/-dy;
+    if(dy>0){if(t>t1)return null;if(t>t0)t0=t;}
+    else{if(t<t0)return null;if(t<t1)t1=t;}}
+  /* 下辺 p=dy, q=r.y+r.h-y1 */
+  if(dy===0){if(r.y+r.h<y1)return null;}
+  else{t=(r.y+r.h-y1)/dy;
+    if(dy<0){if(t>t1)return null;if(t>t0)t0=t;}
+    else{if(t<t0)return null;if(t<t1)t1=t;}}
   if(t0>t1||t1<=0.001||t0>=0.999)return null;
   return clamp(t0,0,1);
 }
@@ -3893,8 +3922,11 @@ function segHitsWall(x1,y1,x2,y2,floor,ignoreWindows){
 function segWallHitT(x1,y1,x2,y2,floor,ignoreWindows){
   if(typeof Raid!=="undefined"&&Raid.range)return null;
   var best=null;
+  var mnx=Math.min(x1,x2),mxx=Math.max(x1,x2),
+      mny=Math.min(y1,y2),mxy=Math.max(y1,y2);
   for(var i=0;i<WALLS.length;i++){var w=WALLS[i];
     if(ignoreWindows&&w.window)continue;
+    if(mxx<w.x||mnx>w.x+w.w||mxy<w.y||mny>w.y+w.h)continue;
     if(!wallActive(w,floor))continue;
     var t=segRectT(x1,y1,x2,y2,w);
     if(t!=null&&(best==null||t<best))best=t;
@@ -3921,11 +3953,16 @@ function obstacleBlockT(x1,y1,x2,y2,floor){
   if(typeof Raid!=="undefined"&&Raid.range)return null; /* 射撃場に障害物はない */
   if((floor||0)!==0)return null; /* 屋外障害物は1階のみ */
   var best=null;
+  var mnx=Math.min(x1,x2),mxx=Math.max(x1,x2),
+      mny=Math.min(y1,y2),mxy=Math.max(y1,y2);
   for(var i=0;i<OBSTACLES.length;i++){var o=OBSTACLES[i],t=null;
     if(o.kind==="car"){
+      if(mxx<o.x-36||mnx>o.x+36||mxy<o.y-19||mny>o.y+19)continue;
       t=segRectT(x1,y1,x2,y2,{x:o.x-36,y:o.y-19,w:72,h:38});
     }else{
-      t=segCircleEntryT(x1,y1,x2,y2,o.x,o.y,o.kind==="tree"?7:o.r);
+      var orad=o.kind==="tree"?7:o.r;
+      if(mxx<o.x-orad||mnx>o.x+orad||mxy<o.y-orad||mny>o.y+orad)continue;
+      t=segCircleEntryT(x1,y1,x2,y2,o.x,o.y,orad);
     }
     if(t!=null&&(best==null||t<best))best=t;
   }
@@ -3951,16 +3988,21 @@ function segPoint(x1,y1,x2,y2,px,py){
 }
 function losClear(x1,y1,x2,y2,floor){
   if(typeof Raid!=="undefined"&&Raid.range)return true;
-  for(var i=0;i<WALLS.length;i++){
-    if(wallBlocksSight(WALLS[i],floor)&&segRect(x1,y1,x2,y2,WALLS[i]))return false;
+  var mnx=Math.min(x1,x2),mxx=Math.max(x1,x2),
+      mny=Math.min(y1,y2),mxy=Math.max(y1,y2);
+  for(var i=0;i<WALLS.length;i++){var w=WALLS[i];
+    if(mxx<w.x||mnx>w.x+w.w||mxy<w.y||mny>w.y+w.h)continue;
+    if(wallBlocksSight(w,floor)&&segRect(x1,y1,x2,y2,w))return false;
   }
   if((floor||0)!==0)return true; /* 屋外障害物は1階のみ */
+  var dx=x2-x1,dy=y2-y1,L2=dx*dx+dy*dy||1;
   for(var j=0;j<OBSTACLES.length;j++){var o=OBSTACLES[j];
     if(o.kind==="tree")continue; /* 木は視線を遮らない（葉の下） */
-    var dx=x2-x1,dy=y2-y1,L2=dx*dx+dy*dy||1;
+    var orad=o.r*0.85;
+    if(o.x<mnx-orad||o.x>mxx+orad||o.y<mny-orad||o.y>mxy+orad)continue;
     var t=clamp(((o.x-x1)*dx+(o.y-y1)*dy)/L2,0,1);
     var px=x1+dx*t,py=y1+dy*t;
-    if(dist(px,py,o.x,o.y)<o.r*0.85)return false;
+    if(dist(px,py,o.x,o.y)<orad)return false;
   }
   return true;
 }
@@ -4049,13 +4091,20 @@ function groundVisibleFrom2F(x,y,viewer){
   var tb=buildingAt(x,y);
   if(vb&&tb&&vb.id===tb.id&&!inStair(x,y))return false;
   var vbId=vb?vb.id:null;
-  for(var i=0;i<WALLS.length;i++){
-    if(wallBlocksGroundView(WALLS[i],vbId)&&
-       segRect(viewer.x,viewer.y,x,y,WALLS[i]))return false;
+  var mnx=Math.min(viewer.x,x),mxx=Math.max(viewer.x,x),
+      mny=Math.min(viewer.y,y),mxy=Math.max(viewer.y,y);
+  for(var i=0;i<WALLS.length;i++){var w=WALLS[i];
+    if(mxx<w.x||mnx>w.x+w.w||mxy<w.y||mny>w.y+w.h)continue;
+    if(wallBlocksGroundView(w,vbId)&&
+       segRect(viewer.x,viewer.y,x,y,w))return false;
   }
+  var dx=x-viewer.x,dy=y-viewer.y,L2=dx*dx+dy*dy||1;
   for(var j=0;j<OBSTACLES.length;j++){var o=OBSTACLES[j];
     if(o.kind==="tree")continue;
-    if(segPoint(viewer.x,viewer.y,x,y,o.x,o.y).d<o.r*0.85)return false;
+    var orad=o.r*0.85;
+    if(o.x<mnx-orad||o.x>mxx+orad||o.y<mny-orad||o.y>mxy+orad)continue;
+    var t=clamp(((o.x-viewer.x)*dx+(o.y-viewer.y)*dy)/L2,0,1);
+    if(dist(viewer.x+dx*t,viewer.y+dy*t,o.x,o.y)<orad)return false;
   }
   return true;
 }
@@ -4077,21 +4126,29 @@ var AudioSys={
   setVolume:function(v){this.volume=v;if(this.master)this.master.gain.value=this.muted?0:v;},
   setMuted:function(m){this.muted=m;if(this.master)this.master.gain.value=m?0:this.volume;},
   /* pan:-1..1, vol:0..1 */
+  _noiseBuf:null,
   noise:function(dur,freq,vol,pan,type){
     if(!this.ctx||vol<=0.003)return;
     var ctx=this.ctx,t=ctx.currentTime;
-    var len=Math.max(1,Math.floor(ctx.sampleRate*dur));
-    var buf=ctx.createBuffer(1,len,ctx.sampleRate);
-    var d=buf.getChannelData(0);
-    for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
-    var src=ctx.createBufferSource();src.buffer=buf;
+    /* β26.12.100: ノイズ波形は1秒分を1回だけ作って使い回す。
+       以前は足音・銃声のたびにバッファを生成して全サンプルを
+       埋めていたため、戦闘中に小さな引っかかりの原因になっていた。
+       減衰はゲイン側の指数カーブで付ける（聞こえ方はほぼ同じ） */
+    if(!this._noiseBuf){
+      var len=ctx.sampleRate;
+      this._noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);
+      var d=this._noiseBuf.getChannelData(0);
+      for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
+    }
+    var src=ctx.createBufferSource();src.buffer=this._noiseBuf;src.loop=true;
     var f=ctx.createBiquadFilter();f.type=type||"lowpass";f.frequency.value=freq;
     var g=ctx.createGain();g.gain.setValueAtTime(vol,t);
     g.gain.exponentialRampToValueAtTime(0.001,t+dur);
     var out=g;
     if(ctx.createStereoPanner){var p=ctx.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);out=p;}
     src.connect(f);f.connect(g);out.connect(this.master);
-    src.start();
+    src.onended=function(){try{src.disconnect();f.disconnect();g.disconnect();out.disconnect();}catch(e){}};
+    src.start(t,Math.random()*0.9,dur+0.05);
   },
   tone:function(freq,dur,vol,pan,type,slideTo){
     if(!this.ctx||vol<=0.003)return;
@@ -4103,6 +4160,7 @@ var AudioSys={
     var out=g;
     if(ctx.createStereoPanner){var p=ctx.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);out=p;}
     o.connect(g);out.connect(this.master);
+    o.onended=function(){try{o.disconnect();g.disconnect();out.disconnect();}catch(e){}};
     o.start();o.stop(t+dur+0.02);
   }
 };
@@ -4149,9 +4207,11 @@ function playFootstep(x,y,running,own,floor){
   if(!me)return;
   var fd=(floor||0)-(me.floor||0);
   if(!running&&fd!==0)return;
+  var maxD=running?DASH_HEAR_R*(fd!==0?0.7:1):WALK_HEAR_R;
+  /* 聞こえる範囲の外なら壁判定もしない（全スカブの足音で毎回走るため） */
+  if(dist(me.x,me.y,x,y)>maxD)return;
   var throughWall=!!segHitsWall(me.x,me.y,x,y,me.floor||0,true);
   if(!running&&throughWall)return;
-  var maxD=running?DASH_HEAR_R*(fd!==0?0.7:1):WALK_HEAR_R;
   var sp=spatial(x,y,maxD,floor);
   if(sp.vol<=0)return;
   if(throughWall)sp.vol*=0.55;
@@ -7744,7 +7804,7 @@ function startRaid(){
   Raid.invOpen=false;Raid.mapOpen=false;Raid.vault=null;applyDoors();
   Raid.aimAngle=Raid.me.angle;
   Raid.players={};Raid.bullets=[];Raid.grenades=[];Raid.tracers=[];Raid.particles=[];
-  Raid.noiseEvents=[];
+  Raid.noiseEvents=[];Raid.lastElectAt=-1000;Raid.hudBagAt=0;
   Raid.deadline=choice.deadline;
   Raid.scope=false;Raid.aimHold=false;curFov=FOV;curRange=VIEW_RANGE;curScale=baseScale();Raid.viewScale=curScale;
   var remainMs=Raid.deadline-startNow;
@@ -7956,6 +8016,7 @@ function exitRange(){
     Raid.containerItems=saved.containerItems;Raid.doorsOpen=saved.doorsOpen;
     Raid.sessionId=saved.sessionId;Raid.hostId=saved.hostId;
     Raid.isHost=saved.isHost;Raid.deadline=saved.deadline;
+    Raid.lastElectAt=-1000;Raid.hudBagAt=0;
     Raid.extractIds=saved.extractIds;
     Raid.extractProgress=saved.extractProgress;Raid.stats=saved.stats;
     Raid.lootTarget=saved.lootTarget;Raid.lootingUntil=saved.lootingUntil;
@@ -8130,20 +8191,53 @@ function dieInRaid(killerId,killerName,weaponId){
    届かなかった場合に備えて端末に記録を残し、次回ログイン時に死亡を確定
    させる（HP30・未保存なら持ち込み分を控除・死体を再発行）。 */
 var raidSnapBrought=null;
+var raidSnapLastSig="",raidSnapLastX=0,raidSnapLastY=0,raidSnapLastFloor=-1;
 function raidSnapKey(){return "2dtk-raid-"+myNameHash;}
+/* 死体・保険の中身が変わったかだけを安く判定する署名。
+   位置は別に見る（少し動いただけでは書き直さない） */
+function raidSnapSignature(me){
+  var s=Raid.sessionId+"|"+(me.weapon||"")+","+(me.weaponDur||0)+","+
+    (me.mag||0)+","+(me.weaponInsured?1:0)+"|"+(me.bag||"")+","+
+    (me.bagInsured?1:0)+"|"+(me.armor||"")+","+(me.armorDur||0)+","+
+    (me.armorInsured?1:0)+"|"+(me.helmet||"")+","+(me.helmetDur||0)+","+
+    (me.helmetInsured?1:0)+"|";
+  for(var id in me.backpack)s+=id+":"+(me.backpack[id]||0)+";";
+  s+="|";
+  (me.bagLayout||[]).forEach(function(t){
+    s+=t.id+":"+(t.n||0)+":"+(t.dur==null?"":t.dur)+":"+
+      (t.mag==null?"":t.mag)+":"+(t.ins?1:0)+";";
+  });
+  return s;
+}
 function writeRaidSnapshot(deathPublished){
   if(Raid.range)return; /* 射撃場はタブを閉じても死亡判定なし */
   if(!Raid.active||!Raid.me||!Raid.me.alive||!Account||!myNameHash)return;
+  /* β26.12.100: 毎秒の定期記録は、中身も位置もほぼ変わっていなければ
+     省く（localStorageへの同期書き込みは端末によって引っかかる）。
+     タブを閉じる時（deathPublished）は今まで通り必ず書き直すので、
+     死亡判定・死体・保険の内容は変わらない */
+  var snapSig=null;
+  if(!deathPublished){
+    var me=Raid.me;
+    snapSig=raidSnapSignature(me);
+    if(snapSig===raidSnapLastSig&&(me.floor||0)===raidSnapLastFloor&&
+       Math.abs(me.x-raidSnapLastX)<24&&Math.abs(me.y-raidSnapLastY)<24)
+      return;
+  }
   try{
     localStorage.setItem(raidSnapKey(),JSON.stringify({
       v:1,sessionId:Raid.sessionId,name:Account.name,wipeId:Account.wipeId,
       ts:Date.now(),deathPublished:!!deathPublished,
       brought:raidSnapBrought||{},insured:insuredItemsOf(Raid.me),
       corpse:buildMyCorpse()}));
+    if(snapSig!=null){
+      raidSnapLastSig=snapSig;raidSnapLastX=Raid.me.x;
+      raidSnapLastY=Raid.me.y;raidSnapLastFloor=Raid.me.floor||0;
+    }
   }catch(e){}
 }
 function clearRaidSnapshot(){
-  raidSnapBrought=null;
+  raidSnapBrought=null;raidSnapLastSig="";raidSnapLastFloor=-1;
   try{if(myNameHash)localStorage.removeItem(raidSnapKey());}catch(e){}
 }
 function onTabCloseInRaid(){
@@ -8303,6 +8397,14 @@ function onStateMsg(m){
   if(m.cycle!=null&&m.cycle!==mapCycleAt(Date.now()))return; /* リセット前の状態は無視 */
   var p=Raid.players[m.id];
   if(!p)p=Raid.players[m.id]={};
+  /* β26.12.100: 同じ状態が接続中の全ブローカーから重複して届く。
+     同じ時刻・同じ内容の重複と、遅れて届いた古い状態は処理しない
+     （ボット状態の再適用も省ける）。死亡などの強制送信は
+     aliveが変わるので同じ時刻でも通る */
+  if(m.ts!=null&&p.lastTs!=null&&
+     (m.ts<p.lastTs||(m.ts===p.lastTs&&m.alive===p.alive&&
+      m.x===p.tx&&m.y===p.ty)))return;
+  if(m.ts!=null)p.lastTs=m.ts;
   p.name=m.name;p.tx=m.x;p.ty=m.y;p.a=m.a;p.hp=m.hp;p.w=m.w;
   p.alive=m.alive;p.spd=m.spd||0;p.loot=!!m.loot;p.f=m.f||0;p.lastSeen=Date.now();
   if(p.x==null){p.x=m.x;p.y=m.y;p.stepTimer=0;p.lootTimer=0;}
@@ -8347,6 +8449,11 @@ function onCorpseMsg(topic,m){
 function sendEv(obj){
   if(Raid.range)return obj; /* 射撃場は通信しない */
   obj.uid=uid();obj.from=Raid.sessionId;obj.name=Account?Account.name:"?";obj.cycle=mapCycleAt(Date.now());
+  /* 自分が送ったイベントはブローカーから自分にも跳ね返ってくる。
+     表示・集計はローカル側で済ませているので、跳ね返りをもう一度
+     処理するとキルログやキル数・ミッションが2重になる
+     （β26.12.101）。送信時点で処理済みにして跳ね返りを捨てる */
+  Raid.seenEv[obj.uid]=Date.now();
   Net.publish(TOPIC+"ev",obj,false);
   return obj;
 }
@@ -8869,6 +8976,18 @@ function botSegClear(x1,y1,x2,y2,floor){
   }
   var d=dist(x1,y1,x2,y2);
   if(d>900)return true; /* 長い屋外区間は直線＋壁ずりに任せる */
+  /* β26.12.100: 区間の近くにある障害物だけ先に集める。
+     以前は区間上の各点で全障害物（150個）を走査していた */
+  var candObs=null;
+  if(!onlyBld&&(floor||0)===0){
+    candObs=[];
+    for(var k0=0;k0<OBSTACLES.length;k0++){var o0=OBSTACLES[k0];
+      var orad0=17+(o0.kind==="tree"?7:o0.r*0.8);
+      if(o0.x<mnx-orad0||o0.x>mxx+orad0||
+         o0.y<mny-orad0||o0.y>mxy+orad0)continue;
+      candObs.push(o0);
+    }
+  }
   var steps=Math.max(1,Math.ceil(d/18));
   for(var s2=1;s2<steps;s2++){
     var t=s2/steps;
@@ -8878,7 +8997,7 @@ function botSegClear(x1,y1,x2,y2,floor){
       var cx=clamp(px,cw.x,cw.x+cw.w),cy=clamp(py,cw.y,cw.y+cw.h);
       if(dist(px,py,cx,cy)<17)return false;
     }
-    if(!onlyBld&&(floor||0)===0)for(var k=0;k<OBSTACLES.length;k++){var o=OBSTACLES[k];
+    if(candObs)for(var k=0;k<candObs.length;k++){var o=candObs[k];
       var orad=17+(o.kind==="tree"?7:o.r*0.8);
       if(Math.abs(px-o.x)>orad||Math.abs(py-o.y)>orad)continue;
       if(dist(px,py,o.x,o.y)<orad)return false;
@@ -9071,11 +9190,19 @@ function botNavPoint(bot,dest,now){
     !!buildingAt(bot.x,bot.y)||!!buildingAt(dest.x,dest.y);
   if(!needPath){bot.path=null;bot.navDest=null;bot.currentNav=dest;return dest;}
   var nd=bot.navDest;
-  if(!bot.path||!nd||nd.floor!==df||
-     dist(nd.x,nd.y,dest.x,dest.y)>28||now-(bot.navAt||0)>2000){
+  /* β26.12.100: 目的地が動く追跡中は経路の引き直しが毎フレーム級に
+     なり、複数体が同時に引き直すと引っかかった。引き直しは
+     1体あたり約0.2〜0.3秒に1回まで（個体ごとにずらす）にし、
+     その間は今の経路を使い続ける。経路が無い時・階が変わった時は
+     今まで通りすぐ引く */
+  var navDue=!bot.path||!nd||nd.floor!==df||
+    ((dist(nd.x,nd.y,dest.x,dest.y)>28||now-(bot.navAt||0)>2000)&&
+     now-(bot.navAt||0)>200+(bot.navJitter||0));
+  if(navDue){
     bot.path=computeBotPath(bot,dest);
     bot.navDest={x:dest.x,y:dest.y,floor:df};
     bot.navAt=now;
+    bot.navJitter=Math.random()*110;
   }
   while(bot.path&&bot.path.length){
     var p=bot.path[0];
@@ -10557,6 +10684,11 @@ function setupLootTarget(t){
       Raid.containersLooted[t.obj.id]=until;
       sendEv({t:"contlooted",cid:t.obj.id,until:until,
         x:Math.round(t.obj.x),y:Math.round(t.obj.y),f:t.obj.floor||0});
+      /* ホストが漁った時の音は今まで自分のイベントの跳ね返りで
+         出していた。跳ね返りを捨てるようになったのでここで出す
+         （β26.12.101。他のプレイヤーが漁った時は受信側で出す） */
+      if(Raid.isHost&&!Raid.range)
+        addNoise(t.obj.x,t.obj.y,170,"loot",t.obj.floor||0);
     }
     t.items=stored.items;t.revealed=stored.revealed;
     t.gearDur=stored.gearDur;t.gearMag=stored.gearMag||(stored.gearMag={});
@@ -11581,6 +11713,9 @@ document.addEventListener("click",function(e){
 "use strict";
 /* ================= レイド更新 ================= */
 var lastFrameAt=0,reachCheckAt=0;
+/* 変わっていないDOM表示は書き直さない（毎フレームの再計算を避ける） */
+function setTextIfChanged(el,text){if(el&&el.textContent!==text)el.textContent=text;}
+function setDisplayIfChanged(el,val){if(el&&el.style.display!==val)el.style.display=val;}
 /* タブを切り替えてもレイドは動き続ける。
    表のタブでは requestAnimationFrame、裏のタブでは Worker／タイマーの
    ティック（startBackgroundTicker）で同じ raidTick を刻む。裏では
@@ -11590,17 +11725,51 @@ var lastFrameAt=0,reachCheckAt=0;
    復帰時に最大20秒分まで追いつき、脱出・マップリセット・回復などの
    時刻で決まる結果は実時刻で判定する（脱出エリアにいたまま切り替え
    たら、5秒経った時点で脱出が成立する）。描画は表の時だけ行う */
+/* β26.12.100: 描画解像度の自動調整。1フレームの処理時間が
+   長い状態が続く端末では解像度を段階的に下げて滑らかさを優先し、
+   余裕が戻れば上げる（HUDなどのDOM表示は解像度の影響を受けない） */
+var dprScale=1,frameWorkEma=8,frameIntervalEma=16.7,dprEvalAt=0;
+function adaptResolution(now,workMs,intervalMs){
+  frameWorkEma+=(workMs-frameWorkEma)*0.06;
+  if(intervalMs>0&&intervalMs<250)
+    frameIntervalEma+=(intervalMs-frameIntervalEma)*0.06;
+  if(now<dprEvalAt)return;
+  dprEvalAt=now+2000;
+  /* 処理時間かフレーム間隔（描画側の重さ）のどちらかが
+     長い状態が続いたら下げる。上げるのは両方に余裕がある時だけ */
+  if((frameWorkEma>14||frameIntervalEma>21)&&dprScale>0.55){
+    dprScale=Math.max(0.55,dprScale-0.15);
+    resizeCanvas();
+  }else if(frameWorkEma<6.5&&frameIntervalEma<18&&dprScale<1){
+    dprScale=Math.min(1,dprScale+0.15);
+    resizeCanvas();
+  }
+}
 function raidLoop(now){
   requestAnimationFrame(raidLoop);
+  /* 120Hzなどの高リフレッシュ画面では約60fpsに間引く
+     （見た目はほぼ同じで処理量が半分になる）。間引いた分は
+     次のフレームの経過時間に含まれるので速度は変わらない */
+  if(lastFrameAt&&now-lastFrameAt<10&&!document.hidden)return;
+  var intervalMs=lastFrameAt?now-lastFrameAt:0;
+  var workStart=performance.now();
   raidTick(now);
+  if(Raid.active&&!document.hidden)
+    adaptResolution(now,performance.now()-workStart,intervalMs);
 }
-function raidTick(now){
+function raidTick(now,catchUp){
   if(!lastFrameAt){lastFrameAt=now;return;}
   var elapsed=(now-lastFrameAt)/1000;
   if(elapsed<=0)return;
   lastFrameAt=now;
   if(!Raid.active||!Raid.me)return;
-  var sim=Math.min(elapsed,20);
+  /* 表のタブで一瞬止まった時は、追いつこうとして何十ステップも
+     一気に回すとさらに止まる（ラグの連鎖）。表では最大0.15秒分
+     だけ進めて少しスローになる方を選び、裏タブ・復帰時
+     （catchUp）は今まで通り最大20秒分まで追いつく。
+     脱出・リセット・回復などの時刻判定は実時刻基準のまま */
+  var cap=(catchUp||document.hidden)?20:0.15;
+  var sim=Math.min(elapsed,cap);
   var steps=Math.max(1,Math.ceil(sim/0.05));
   var dt=sim/steps;
   for(var i=0;i<steps;i++){
@@ -11661,7 +11830,8 @@ function raidStep(now,dt,isLast){
     return;
   }
   if(Raid.aimHold&&(!me.alive||(me.weapon!=="sniper"&&me.weapon!=="shotgun")||Raid.invOpen||isVaulting()))cancelAimHold();
-  electHost();
+  /* ホスト判定は0.2秒に1回で十分（毎ステップの配列生成とソートを省く） */
+  if(now-(Raid.lastElectAt||0)>200){Raid.lastElectAt=now;electHost();}
   if(me.alive&&now-(Raid.lastSnapAt||0)>1000){
     Raid.lastSnapAt=now;
     writeRaidSnapshot(false); /* タブ閉じ死亡判定用 */
@@ -11780,18 +11950,20 @@ function raidStep(now,dt,isLast){
       updateHud();
     }
   }
-  /* 漁る／開錠ボタン（右下）と窓ボタン（左下）表示 */
-  if(!Input.isPC){
+  /* 漁る／開錠ボタン（右下）と窓ボタン（左下）表示。
+     DOM更新は描画する最後のステップだけ（追いつき中の
+     中間ステップや裏タブでは触らない。β26.12.100） */
+  if(!Input.isPC&&isLast&&!document.hidden){
     var canAct=me.alive&&!Raid.range&&!Raid.lootTarget&&!Raid.invOpen&&!vaulting;
     /* 回復中は左下にキャンセルボタン（窓ボタンと同じ位置）を優先表示。
        持ち物・漁りを開いている間も回復中なら出す（閉じればすぐ押せる） */
     var healing=me.alive&&performance.now()<Raid.healUntil;
-    $("btn-heal-cancel").style.display=healing?"block":"none";
+    setDisplayIfChanged($("btn-heal-cancel"),healing?"block":"none");
     /* 乗り越えた直後のクールダウン中は窓ボタンを出さない（連打で戻る暴発防止）。
        回復中はキャンセルボタンが同じ位置を占めるので窓ボタンは出さない */
     var winNear=canAct&&!healing&&performance.now()>=(Raid.vaultCooldownUntil||0)?
       nearestWindow():null;
-    $("btn-window").style.display=winNear?"block":"none";
+    setDisplayIfChanged($("btn-window"),winNear?"block":"none");
     $("scr-raid").classList.toggle("window-on",!!winNear||healing);
     var near=null;
     if(canAct){
@@ -11800,18 +11972,18 @@ function raidStep(now,dt,isLast){
       if(doorNear&&(!near||doorNear.d<near.d))near=doorNear;
     }
     var btn=$("btn-loot");
-    btn.style.display=near?"block":"none";
+    setDisplayIfChanged(btn,near?"block":"none");
     $("scr-raid").classList.toggle("loot-on",!!near);
     if(near){
       if(near.kind==="door"){
         var room=near.room;
         var inside=inRect(me.x,me.y,room);
-        btn.textContent=inside?"🔑 "+room.name+"を開ける（内側）":
+        setTextIfChanged(btn,inside?"🔑 "+room.name+"を開ける（内側）":
           (me.backpack[room.key]>0?"🔑 "+room.name+"を開ける（鍵×"+me.backpack[room.key]+"）":
-           "🔒 "+room.name+"（鍵が必要）");
+           "🔒 "+room.name+"（鍵が必要）"));
       }else{
-        btn.textContent=near.kind==="container"?near.obj.kind+"を漁る":
-          (near.obj.drop?"🎒 落とし物を拾う":near.obj.name+"を漁る");
+        setTextIfChanged(btn,near.kind==="container"?near.obj.kind+"を漁る":
+          (near.obj.drop?"🎒 落とし物を拾う":near.obj.name+"を漁る"));
       }
     }
   }
@@ -11938,14 +12110,18 @@ function raidStep(now,dt,isLast){
     if(!Raid.extractSinceAt)
       Raid.extractSinceAt=nowMs-Raid.extractProgress*1000;
     Raid.extractProgress=(nowMs-Raid.extractSinceAt)/1000;
-    $("extract-bar").style.display="block";
-    $("extract-bar").querySelector("i").style.width=clamp(Raid.extractProgress/5*100,0,100)+"%";
+    if(isLast&&!document.hidden){
+      var exBar=$("extract-bar");
+      setDisplayIfChanged(exBar,"block");
+      if(!exBar._fill)exBar._fill=exBar.querySelector("i");
+      exBar._fill.style.width=clamp(Raid.extractProgress/5*100,0,100)+"%";
+    }
     if(Raid.extractProgress>=5&&Raid.extractSinceAt+5000<Raid.deadline){
       endRaid("extract");
     }
   }else{
     Raid.extractProgress=0;Raid.extractSinceAt=0;
-    $("extract-bar").style.display="none";
+    if(isLast&&!document.hidden)setDisplayIfChanged($("extract-bar"),"none");
   }
   /* --- マップリセット --- */
   var remain=Raid.deadline-nowMs;
@@ -11971,63 +12147,78 @@ function updateHud(remain){
   if(!me)return;
   updateScopeButton();
   if(remain==null)remain=Raid.deadline-Date.now();
+  /* β26.12.100: 変わっていない表示は書き直さず、持ち物の
+     金額・使用マス（配置の再計算が要る）は0.25秒に1回だけ
+     計算する。HP・残弾・タイマーなどは今まで通り毎フレーム */
   var timer=$("hud-timer");
-  timer.textContent=Raid.range?"🎯 射撃場（弾消費なし）":
-    (mapName(Raid.mapId)+" リセットまで "+fmtRemain(remain));
-  timer.className=!Raid.range?(remain<=30*1000?"crit":(remain<=2*60*1000?"warn":"")):"";
-  timer.id="hud-timer";
-  if(Raid.range){
-    var aliveTargets=Raid.bots.filter(function(b){return b.isTarget&&b.alive;}).length;
-    var aliveBots=Raid.bots.filter(function(b){return !b.isTarget&&b.alive;}).length;
-    $("hud-players").textContent="的 "+aliveTargets+" / ボット "+aliveBots+" 体";
-    $("hud-lootval").textContent="討伐 的"+Range.targetKills+" ボット"+Range.botKills;
-  }else{
-    var others=Object.keys(Raid.players).filter(function(id){
-      return Date.now()-Raid.players[id].lastSeen<6000&&Raid.players[id].alive;
-    }).length;
-    $("hud-players").textContent="他プレイヤー "+others+" 人";
-    $("hud-lootval").textContent="戦利品 "+fmtMoney(backpackValue());
+  setTextIfChanged(timer,Raid.range?"🎯 射撃場（弾消費なし）":
+    (mapName(Raid.mapId)+" リセットまで "+fmtRemain(remain)));
+  var timerCls=!Raid.range?(remain<=30*1000?"crit":(remain<=2*60*1000?"warn":"")):"";
+  if(timer.className!==timerCls){timer.className=timerCls;timer.id="hud-timer";}
+  var nowMs=Date.now();
+  if(Raid.hudBagAt==null||nowMs-Raid.hudBagAt>250){
+    Raid.hudBagAt=nowMs;
+    Raid.hudBagVal=Raid.range?0:backpackValue();
+    Raid.hudBagUsed=bagUsedCells();
   }
-  $("hp-fill").style.width=clamp(me.hp,0,100)+"%";
+  if(Raid.range){
+    var aliveTargets=0,aliveBots=0;
+    for(var bi=0;bi<Raid.bots.length;bi++){
+      if(!Raid.bots[bi].alive)continue;
+      if(Raid.bots[bi].isTarget)aliveTargets++;else aliveBots++;
+    }
+    setTextIfChanged($("hud-players"),"的 "+aliveTargets+" / ボット "+aliveBots+" 体");
+    setTextIfChanged($("hud-lootval"),"討伐 的"+Range.targetKills+" ボット"+Range.botKills);
+  }else{
+    var others=0;
+    for(var pid in Raid.players){
+      if(nowMs-Raid.players[pid].lastSeen<6000&&Raid.players[pid].alive)others++;
+    }
+    setTextIfChanged($("hud-players"),"他プレイヤー "+others+" 人");
+    setTextIfChanged($("hud-lootval"),"戦利品 "+fmtMoney(Raid.hudBagVal||0));
+  }
+  var hpW=clamp(me.hp,0,100)+"%";
+  var hpFill=$("hp-fill");
+  if(hpFill.style.width!==hpW)hpFill.style.width=hpW;
   var red=helmetReduction();
-  $("hp-num").textContent="HP "+Math.max(0,Math.ceil(me.hp))+
+  setTextIfChanged($("hp-num"),"HP "+Math.max(0,Math.ceil(me.hp))+
     (me.armor&&ARMORS[me.armor]?"　🦺"+Math.ceil(Math.max(0,me.armorDur))+"/"+gearMaxDur(me.armor)+(me.armorInsured?"🛡️":""):"")+
     (red>0?"　🪖-"+Math.round(red*100)+"%"+(me.helmetInsured?"🛡️":""):"")+
     (performance.now()<Raid.healUntil?
       "（"+(Raid.healKind?itemName(Raid.healKind)+"使用中":"回復中")+" あと"+
-      Math.ceil((Raid.healUntil-performance.now())/1000)+"秒）":"");
-  $("bleed-ind").style.display=me.bleeding&&me.alive?"block":"none";
+      Math.ceil((Raid.healUntil-performance.now())/1000)+"秒）":""));
+  setDisplayIfChanged($("bleed-ind"),me.bleeding&&me.alive?"block":"none");
   if(Raid.invOpen&&typeof invSubText==="function"){
     var invSub=$("inv-sub");
-    if(invSub)invSub.textContent=invSubText();
+    if(invSub)setTextIfChanged(invSub,invSubText());
   }
   var knifeBtn=$("btn-knife");
   if(knifeBtn){
     knifeBtn.classList.toggle("on",!!me.melee);
-    knifeBtn.textContent=me.melee?"🔫 銃":"🔪 ナイフ";
+    setTextIfChanged(knifeBtn,me.melee?"🔫 銃":"🔪 ナイフ");
   }
   if(me.melee||!me.weapon){
-    $("hud-wname").textContent="🔪 ナイフ（威力"+KNIFE.dmg+"・近接）";
-    $("hud-mag").textContent="—";
-    $("hud-reserve").textContent=me.weapon?
-      WEAPONS[me.weapon].name+" "+me.mag+"発":"銃なし";
+    setTextIfChanged($("hud-wname"),"🔪 ナイフ（威力"+KNIFE.dmg+"・近接）");
+    setTextIfChanged($("hud-mag"),"—");
+    setTextIfChanged($("hud-reserve"),me.weapon?
+      WEAPONS[me.weapon].name+" "+me.mag+"発":"銃なし");
   }else{
-    $("hud-wname").textContent=WEAPONS[me.weapon].name+
+    setTextIfChanged($("hud-wname"),WEAPONS[me.weapon].name+
       (me.weaponInsured?" 🛡️":"")+
       (me.weaponDur!=null?" 耐久"+Math.ceil(me.weaponDur)+"/"+gearMaxDur(me.weapon):"")+
-      (performance.now()<Raid.reloadUntil?"（リロード中…）":"");
-    $("hud-mag").textContent=me.mag;
-    $("hud-reserve").textContent=Raid.range?"∞":reserveAmmo();
+      (performance.now()<Raid.reloadUntil?"（リロード中…）":""));
+    setTextIfChanged($("hud-mag"),String(me.mag));
+    setTextIfChanged($("hud-reserve"),Raid.range?"∞":String(reserveAmmo()));
   }
   var keyCount=0;
   KEY_IDS.forEach(function(id){keyCount+=me.backpack[id]||0;});
   var bld=Raid.range?null:buildingAt(me.x,me.y);
   var loc=Raid.range?"射撃場":(bld?bld.name+(bld.floors>1?" "+((me.floor||0)+1)+"階":""):"屋外");
-  $("hud-sub").textContent=(Raid.range?"包帯∞ 救急∞ 軍用∞ グレ∞":
+  setTextIfChanged($("hud-sub"),(Raid.range?"包帯∞ 救急∞ 軍用∞ グレ∞":
     "包帯"+bandageCount()+" 救急"+medCount("medkit")+
     (medCount("surgkit")?" 軍用"+medCount("surgkit"):"")+" グレ"+nadeCount())+
     (keyCount?" 鍵×"+keyCount:"")+
-    " 🎒"+bagUsedCells()+"/"+bagTotalCells()+"マス ・ "+loc;
+    " 🎒"+(Raid.hudBagUsed||0)+"/"+bagTotalCells()+"マス ・ "+loc);
 }
 </script>
 <script>
@@ -12036,11 +12227,14 @@ function updateHud(remain){
 var canvas,ctx,darkCanvas,darkCtx,viewW=0,viewH=0,DPR=1;
 function resizeCanvas(){
   canvas=$("game");ctx=canvas.getContext("2d");
-  DPR=Math.min(2,window.devicePixelRatio||1);
+  /* dprScaleは処理が重い端末で自動的に下がる（adaptResolution） */
+  var scale=(typeof dprScale!=="undefined")?dprScale:1;
+  DPR=Math.min(2,window.devicePixelRatio||1)*scale;
   viewW=gameW();viewH=gameH();
-  canvas.width=viewW*DPR;canvas.height=viewH*DPR;
+  canvas.width=Math.max(1,Math.round(viewW*DPR));
+  canvas.height=Math.max(1,Math.round(viewH*DPR));
   if(!darkCanvas){darkCanvas=document.createElement("canvas");darkCtx=darkCanvas.getContext("2d");}
-  darkCanvas.width=viewW*DPR;darkCanvas.height=viewH*DPR;
+  darkCanvas.width=canvas.width;darkCanvas.height=canvas.height;
 }
 var FOV=Math.PI*2; /* 通常視野は円形（全方向が見える。壁で遮られる） */
 var VIEW_RANGE=450,NEAR_R=86; /* プレイヤーの円形視野の半径（β26.12.40で600から縮小）。
@@ -12119,21 +12313,43 @@ function wallBlocksRay(w,floor,mode,viewerBldId){
   if(mode==="ground")return wallBlocksGroundView(w,viewerBldId);
   return wallBlocksSight(w,floor);
 }
-/* 壁までの距離を解析的に求める（レイと矩形のスラブ交差）。
-   以前は14px刻みのステップ判定で、厚さ12pxの壁を飛び越えて
-   壁越しに少し見えていた。戻り値 {d:壁の手前面, end:壁の向こう面
-   （最大で手前面+18px。壁自体は見えるが、その先は見えない）} */
-function rayHit(x,y,angle,maxD,floor,mode){
-  if(Raid.range)return null; /* 射撃場は遮蔽なし（円形視野そのまま） */
-  var dx=Math.cos(angle),dy=Math.sin(angle),best=null;
+/* β26.12.100: レイが届く範囲にある壁だけを先に集める。
+   以前は視野ポリゴンの全レイ（約1000本以上）が毎フレーム
+   全ての壁を走査していた。候補を絞るだけで判定結果は同一 */
+function rayCandidates(x,y,maxD,floor,mode){
   var vb=mode==="ground"?buildingAt(x,y):null;
   var vbId=vb?vb.id:null;
+  var out=[];
   for(var i=0;i<WALLS.length;i++){
     var w=WALLS[i];
     if(!wallBlocksRay(w,floor,mode,vbId))continue;
     var ox=Math.max(w.x-x,0,x-(w.x+w.w));
     var oy=Math.max(w.y-y,0,y-(w.y+w.h));
     if(ox*ox+oy*oy>maxD*maxD)continue;
+    out.push(w);
+  }
+  return out;
+}
+/* 壁までの距離を解析的に求める（レイと矩形のスラブ交差）。
+   以前は14px刻みのステップ判定で、厚さ12pxの壁を飛び越えて
+   壁越しに少し見えていた。戻り値 {d:壁の手前面, end:壁の向こう面
+   （最大で手前面+18px。壁自体は見えるが、その先は見えない）} */
+function rayHit(x,y,angle,maxD,floor,mode,cands){
+  if(Raid.range)return null; /* 射撃場は遮蔽なし（円形視野そのまま） */
+  var dx=Math.cos(angle),dy=Math.sin(angle),best=null;
+  var list=cands||WALLS;
+  var vbId=null;
+  if(!cands&&mode==="ground"){
+    var vb=buildingAt(x,y);vbId=vb?vb.id:null;
+  }
+  for(var i=0;i<list.length;i++){
+    var w=list[i];
+    if(!cands){
+      if(!wallBlocksRay(w,floor,mode,vbId))continue;
+      var ox=Math.max(w.x-x,0,x-(w.x+w.w));
+      var oy=Math.max(w.y-y,0,y-(w.y+w.h));
+      if(ox*ox+oy*oy>maxD*maxD)continue;
+    }
     var tmin=-Infinity,tmax=Infinity,t1,t2;
     if(Math.abs(dx)<1e-9){
       if(x<w.x||x>w.x+w.w)continue;
@@ -12164,85 +12380,101 @@ function rayDist(x,y,angle,maxD,floor){
   if(ot!=null)d*=ot;
   return d;
 }
+/* 隣り合うレイの到達距離が大きく跳ぶ所（壁の角の影の縁）では、
+   遠い側のレイ上に近い側と同程度の距離の中間点を挟み、
+   ポリゴンの弦が影の内側へ食い込まないようにする。
+   戻り値は {pts:Float64Array(x,y,x,y...),count:点数}
+   （小さい配列を大量に作らないため。β26.12.100） */
+function densifyFan(x,y,angs,dists){
+  var n=angs.length;
+  var pts=new Float64Array(Math.max(2,n*4));
+  var m=0;
+  for(var i=0;i<n;i++){
+    if(i>0){
+      var prevD=dists[i-1],curD=dists[i];
+      if(curD>prevD+40&&curD>prevD*1.4){
+        var md=prevD+6;
+        pts[m++]=x+Math.cos(angs[i])*md;
+        pts[m++]=y+Math.sin(angs[i])*md;
+      }else if(prevD>curD+40&&prevD>curD*1.4){
+        var md2=curD+6;
+        pts[m++]=x+Math.cos(angs[i-1])*md2;
+        pts[m++]=y+Math.sin(angs[i-1])*md2;
+      }
+    }
+    pts[m++]=x+Math.cos(angs[i])*dists[i];
+    pts[m++]=y+Math.sin(angs[i])*dists[i];
+  }
+  return{pts:pts,count:m/2};
+}
 /* 視野ポリゴンの頂点列。均一レイに加え、壁の角の角度±εにもレイを飛ばす。
    角を挟むレイで影の縁が正確に決まり、角の先の部屋が
    ポリゴンの弦に切り取られて漏れることがない。端点は2.5px手前に引く。 */
 function fanPoints(x,y,angle,fov,range,floor,mode,uniform){
   var angles=[],i,fi;
   uniform=uniform||720;
-  var vb=mode==="ground"?buildingAt(x,y):null;
-  var vbId=vb?vb.id:null;
+  var cands=rayCandidates(x,y,range+24,floor,mode);
   for(fi=0;fi<=uniform;fi++)angles.push(angle-fov/2+fov*fi/uniform);
-  for(i=0;i<WALLS.length;i++){
-    var w=WALLS[i];
-    if(!wallBlocksRay(w,floor,mode,vbId))continue;
-    var corners=[[w.x,w.y],[w.x+w.w,w.y],[w.x,w.y+w.h],[w.x+w.w,w.y+w.h]];
+  for(i=0;i<cands.length;i++){
+    var w=cands[i];
     for(var ci=0;ci<4;ci++){
-      var cx=corners[ci][0],cy=corners[ci][1];
-      if(dist(x,y,cx,cy)>range+24)continue;
-      var a=Math.atan2(cy-y,cx-x);
+      var cx=(ci%2)?w.x+w.w:w.x,cy=(ci<2)?w.y:w.y+w.h;
+      var ddx=cx-x,ddy=cy-y;
+      if(ddx*ddx+ddy*ddy>(range+24)*(range+24))continue;
+      var a=Math.atan2(ddy,ddx);
       if(Math.abs(angDiff(a,angle))>fov/2)continue;
-      angles.push(a-0.00012);angles.push(a);angles.push(a+0.00012);
+      /* angle±πの範囲に揃えてから数値ソートする
+         （比較のたびに角度差を計算しない。並びは従来と同じ） */
+      var a0=a-0.00012,a1=a,a2=a+0.00012;
+      while(a0<angle-Math.PI)a0+=Math.PI*2;
+      while(a0>=angle+Math.PI)a0-=Math.PI*2;
+      while(a1<angle-Math.PI)a1+=Math.PI*2;
+      while(a1>=angle+Math.PI)a1-=Math.PI*2;
+      while(a2<angle-Math.PI)a2+=Math.PI*2;
+      while(a2>=angle+Math.PI)a2-=Math.PI*2;
+      angles.push(a0);angles.push(a1);angles.push(a2);
     }
   }
-  angles.sort(function(p,q){return angDiff(p,angle)-angDiff(q,angle);});
-  var raw=[];
+  angles.sort(function(p,q){return p-q;});
+  var dists=new Float64Array(angles.length);
   for(i=0;i<angles.length;i++){
-    var fa=angles[i];
-    var hit=rayHit(x,y,fa,range,floor,mode);
-    var d=hit?Math.max(0,hit.end-2.5):range;
-    raw.push({a:fa,d:d});
+    var hit=rayHit(x,y,angles[i],range,floor,mode,cands);
+    dists[i]=hit?Math.max(0,hit.end-2.5):range;
   }
-  return densifyFan(x,y,raw);
-}
-/* 隣り合うレイの到達距離が大きく跳ぶ所（壁の角の影の縁）では、
-   遠い側のレイ上に近い側と同程度の距離の中間点を挟み、
-   ポリゴンの弦が影の内側へ食い込まないようにする */
-function densifyFan(x,y,raw){
-  var pts=[];
-  for(var i=0;i<raw.length;i++){
-    var cur=raw[i];
-    if(i>0){
-      var prev=raw[i-1];
-      if(cur.d>prev.d+40&&cur.d>prev.d*1.4){
-        var md=prev.d+6;
-        pts.push([x+Math.cos(cur.a)*md,y+Math.sin(cur.a)*md]);
-      }else if(prev.d>cur.d+40&&prev.d>cur.d*1.4){
-        var md2=cur.d+6;
-        pts.push([x+Math.cos(prev.a)*md2,y+Math.sin(prev.a)*md2]);
-      }
-    }
-    pts.push([x+Math.cos(cur.a)*cur.d,y+Math.sin(cur.a)*cur.d]);
-  }
-  return pts;
+  return densifyFan(x,y,angles,dists);
 }
 function circlePoints(x,y,r,floor){
   var angles=[],i,ri;
   var uniform=360;
+  var cands=rayCandidates(x,y,r+24,floor);
   for(ri=0;ri<uniform;ri++)angles.push(ri/uniform*Math.PI*2);
-  for(i=0;i<WALLS.length;i++){
-    var w=WALLS[i];
-    if(!wallBlocksSight(w,floor))continue;
-    var corners=[[w.x,w.y],[w.x+w.w,w.y],[w.x,w.y+w.h],[w.x+w.w,w.y+w.h]];
+  for(i=0;i<cands.length;i++){
+    var w=cands[i];
     for(var ci=0;ci<4;ci++){
-      var cx=corners[ci][0],cy=corners[ci][1];
-      if(dist(x,y,cx,cy)>r+24)continue;
-      var a=Math.atan2(cy-y,cx-x);
+      var cx=(ci%2)?w.x+w.w:w.x,cy=(ci<2)?w.y:w.y+w.h;
+      var ddx=cx-x,ddy=cy-y;
+      if(ddx*ddx+ddy*ddy>(r+24)*(r+24))continue;
+      var a=Math.atan2(ddy,ddx);
       if(a<0)a+=Math.PI*2; /* 均一レイ(0..2π)と範囲を揃える */
       angles.push(a-0.00012);angles.push(a);angles.push(a+0.00012);
     }
   }
   angles.sort(function(p,q){return p-q;});
-  var raw=[];
+  var dists=new Float64Array(angles.length);
   for(i=0;i<angles.length;i++){
-    var a=angles[i];
-    var hit=rayHit(x,y,a,r,floor);
+    var hit=rayHit(x,y,angles[i],r,floor,null,cands);
     var d=hit?Math.max(0,hit.end-2.5):r;
     if(d>r)d=r;
-    raw.push({a:a,d:d});
+    dists[i]=d;
   }
-  return densifyFan(x,y,raw);
+  return densifyFan(x,y,angles,dists);
 }
+var GRASS_PATCHES=(function(){
+  var rng=seedRng(7),out=[];
+  for(var i=0;i<260;i++)
+    out.push({x:rng()*WORLD.w,y:rng()*WORLD.h,r:34+rng()*56});
+  return out;
+})();
 function render(now){
   if(!ctx)resizeCanvas();
   var me=Raid.me;
@@ -12274,13 +12506,12 @@ function render(now){
   ctx.save();
   ctx.translate(-camX*curScale,-camY*curScale);
   ctx.scale(curScale,curScale);
-  /* 草地のまだら */
+  /* 草地のまだら（配置は事前計算。β26.12.100） */
   ctx.fillStyle="#434f36";
-  var rng=seedRng(7);
-  for(var i=0;i<260;i++){
-    var gx=rng()*WORLD.w,gy=rng()*WORLD.h;
-    if(gx>camX-90&&gx<camX+vw+90&&gy>camY-90&&gy<camY+vh+90){
-      ctx.beginPath();ctx.arc(gx,gy,34+rng()*56,0,7);ctx.fill();
+  for(var i=0;i<GRASS_PATCHES.length;i++){
+    var gp=GRASS_PATCHES[i];
+    if(gp.x>camX-90&&gp.x<camX+vw+90&&gp.y>camY-90&&gp.y<camY+vh+90){
+      ctx.beginPath();ctx.arc(gp.x,gp.y,gp.r,0,7);ctx.fill();
     }
   }
   if(Raid.range){
@@ -12318,6 +12549,7 @@ function render(now){
   ctx.setLineDash([]);
   /* 建物床（見ている階の床。2階は少し暗い色） */
   BUILDINGS.forEach(function(b){
+    if(b.x+b.w<camX||b.x>camX+vw||b.y+b.h<camY||b.y>camY+vh)return;
     var on2=(me.floor||0)===1&&b.floors>1;
     ctx.fillStyle=on2?"#5d5a4c":"#6b6252";
     ctx.fillRect(b.x,b.y,b.w,b.h);
@@ -12329,6 +12561,7 @@ function render(now){
   });
   /* 階段 */
   STAIRS.forEach(function(st){
+    if(st.x+st.w<camX||st.x>camX+vw||st.y+st.h<camY||st.y>camY+vh)return;
     ctx.fillStyle="#7a7260";
     ctx.fillRect(st.x,st.y,st.w,st.h);
     ctx.fillStyle="rgba(0,0,0,.28)";
@@ -12341,6 +12574,7 @@ function render(now){
   /* 鍵部屋の床（同じ階のときだけ） */
   LOCKED_ROOMS.forEach(function(r){
     if(r.floor!==(me.floor||0))return;
+    if(r.x+r.w<camX||r.x>camX+vw||r.y+r.h<camY||r.y>camY+vh)return;
     ctx.fillStyle="rgba(200,164,74,.16)";
     ctx.fillRect(r.x,r.y,r.w,r.h);
     ctx.fillStyle="rgba(245,220,150,.85)";
@@ -12349,6 +12583,7 @@ function render(now){
   });
   /* 脱出地点 */
   EXTRACTS.forEach(function(ex){
+    if(ex.x<camX-120||ex.x>camX+vw+120||ex.y<camY-120||ex.y>camY+vh+120)return;
     var mine=Raid.extractIds.indexOf(ex.id)>=0;
     ctx.beginPath();ctx.arc(ex.x,ex.y,95,0,7);
     ctx.fillStyle=mine?"rgba(110,180,80,.20)":"rgba(150,150,150,.10)";ctx.fill();
@@ -12415,8 +12650,11 @@ function render(now){
     }else{
       ctx.fillStyle="#5d4a3a";ctx.fillRect(o.x-36,o.y-19,72,38);
       ctx.fillStyle="#3c3f42";ctx.fillRect(o.x-18,o.y-15,34,30);
-      ctx.fillStyle="#222";[[ -26,-19],[26,-19],[-26,19],[26,19]].forEach(function(w){
-        ctx.beginPath();ctx.arc(o.x+w[0],o.y+w[1],8,0,7);ctx.fill();});
+      ctx.fillStyle="#222";
+      ctx.beginPath();ctx.arc(o.x-26,o.y-19,8,0,7);ctx.fill();
+      ctx.beginPath();ctx.arc(o.x+26,o.y-19,8,0,7);ctx.fill();
+      ctx.beginPath();ctx.arc(o.x-26,o.y+19,8,0,7);ctx.fill();
+      ctx.beginPath();ctx.arc(o.x+26,o.y+19,8,0,7);ctx.fill();
     }
   });
   /* 壁（自分の階のものだけ。鍵扉と窓は別描画）。
@@ -12454,6 +12692,7 @@ function render(now){
   /* 鍵扉と看板 */
   LOCKED_ROOMS.forEach(function(r){
     if(r.floor!==(me.floor||0))return;
+    if(r.x+r.w<camX-90||r.x>camX+vw+90||r.y+r.h<camY-90||r.y>camY+vh+90)return;
     var open=r.doorWall.open;
     ctx.fillStyle=open?"rgba(110,180,80,.45)":"#4a5a6a";
     ctx.fillRect(r.door.x,r.door.y,r.door.w,r.door.h);
@@ -12573,47 +12812,49 @@ function render(now){
      半径の辺）が黒い線として残る（β26.12.53で修正）。先になぞれば
      継ぎ目や、近距離円・地上視野を横切る部分は消去で消え、境界の
      外側半分だけがアンチエイリアスのにじみ防止として残る */
+  /* Path2Dに一度だけ組み立てて、なぞりと消去の両方に使う
+     （β26.12.100。以前は同じパスを2回組み立てていた） */
   var visPaths=[];
   /* 近距離円（全周レイキャストで壁に遮られる） */
   var nearPts=circlePoints(me.x,me.y,NEAR_R,me.floor);
-  visPaths.push(function(){
-    darkCtx.beginPath();
-    nearPts.forEach(function(pt,i){
-      var px=sx+(pt[0]-me.x)*curScale,py=sy+(pt[1]-me.y)*curScale;
-      if(i===0)darkCtx.moveTo(px,py);else darkCtx.lineTo(px,py);
-    });
-    darkCtx.closePath();
-  });
+  var nearPath=new Path2D();
+  for(var ni=0;ni<nearPts.count;ni++){
+    var npx=sx+(nearPts.pts[ni*2]-me.x)*curScale,
+        npy=sy+(nearPts.pts[ni*2+1]-me.y)*curScale;
+    if(ni===0)nearPath.moveTo(npx,npy);else nearPath.lineTo(npx,npy);
+  }
+  nearPath.closePath();
+  visPaths.push(nearPath);
   /* 視野ポリゴン（通常は全周＝円形、スコープ時は細く長い扇型） */
   var fanPts=fanPoints(me.x,me.y,me.angle,curFov,curRange,me.floor);
-  visPaths.push(function(){
-    darkCtx.beginPath();
-    darkCtx.moveTo(sx,sy);
-    fanPts.forEach(function(pt){
-      darkCtx.lineTo(sx+(pt[0]-me.x)*curScale,sy+(pt[1]-me.y)*curScale);
-    });
-    darkCtx.closePath();
-  });
+  var fanPath=new Path2D();
+  fanPath.moveTo(sx,sy);
+  for(var fi2=0;fi2<fanPts.count;fi2++){
+    fanPath.lineTo(sx+(fanPts.pts[fi2*2]-me.x)*curScale,
+                   sy+(fanPts.pts[fi2*2+1]-me.y)*curScale);
+  }
+  fanPath.closePath();
+  visPaths.push(fanPath);
   /* 2階からは視野内の地上も見える（自分の建物の外壁は見下ろして素通し。
      他建物の内部や真下の1階は見えない） */
   if((me.floor||0)===1){
     var gPts=fanPoints(me.x,me.y,me.angle,curFov,curRange,0,"ground",480);
-    visPaths.push(function(){
-      darkCtx.beginPath();
-      darkCtx.moveTo(sx,sy);
-      gPts.forEach(function(pt){
-        darkCtx.lineTo(sx+(pt[0]-me.x)*curScale,sy+(pt[1]-me.y)*curScale);
-      });
-      darkCtx.closePath();
-    });
+    var gPath=new Path2D();
+    gPath.moveTo(sx,sy);
+    for(var gi=0;gi<gPts.count;gi++){
+      gPath.lineTo(sx+(gPts.pts[gi*2]-me.x)*curScale,
+                   sy+(gPts.pts[gi*2+1]-me.y)*curScale);
+    }
+    gPath.closePath();
+    visPaths.push(gPath);
   }
   darkCtx.globalCompositeOperation="source-over";
   darkCtx.strokeStyle="#040604";
   darkCtx.lineWidth=3;
-  visPaths.forEach(function(build){build();darkCtx.stroke();});
+  for(var vi=0;vi<visPaths.length;vi++)darkCtx.stroke(visPaths[vi]);
   darkCtx.globalCompositeOperation="destination-out";
   darkCtx.fillStyle="#000";
-  visPaths.forEach(function(build){build();darkCtx.fill();});
+  for(var vj=0;vj<visPaths.length;vj++)darkCtx.fill(visPaths[vj]);
   darkCtx.globalCompositeOperation="source-over";
   ctx.drawImage(darkCanvas,0,0,viewW,viewH);
   /* 被弾フラッシュ */
@@ -12750,6 +12991,7 @@ function render(now){
     });
   }
 }
+var nameWidthCache={};
 function drawCharacter(x,y,angle,body,vest,hp,name,weaponId,maxHp,gear){
   ctx.save();ctx.translate(x,y);ctx.rotate(angle);
   if(weaponId==="knife"){
@@ -12794,10 +13036,14 @@ function drawCharacter(x,y,angle,body,vest,hp,name,weaponId,maxHp,gear){
   ctx.beginPath();ctx.arc(13,-9,6,0,7);ctx.fill();
   ctx.beginPath();ctx.arc(13,9,6,0,7);ctx.fill();
   ctx.restore();
-  /* 名前とHP */
+  /* 名前とHP（名前の幅はキャッシュして毎フレーム測らない） */
   ctx.font="bold 12px sans-serif";ctx.textAlign="center";
   ctx.fillStyle="rgba(0,0,0,.55)";
-  var tw=ctx.measureText(name).width;
+  var tw=nameWidthCache[name];
+  if(tw==null){
+    if(Object.keys(nameWidthCache).length>64)nameWidthCache={};
+    tw=nameWidthCache[name]=ctx.measureText(name).width;
+  }
   ctx.fillRect(x-tw/2-5,y-38,tw+10,16);
   ctx.fillStyle="#f0eedd";ctx.fillText(name,x,y-26);
   ctx.fillStyle="rgba(0,0,0,.6)";ctx.fillRect(x-19,y-21,38,5);
@@ -13452,7 +13698,7 @@ function init(){
       if(Account)saveAccount(true);
     }
     if(!document.hidden){
-      raidTick(performance.now()); /* 止まっていた分を追いつく */
+      raidTick(performance.now(),true); /* 止まっていた分を追いつく */
       /* 裏に回っている間にロックが切れて別端末が入っていたら、
          publishSessionLock側の再確認でこちらが降りる */
       publishPresence();
