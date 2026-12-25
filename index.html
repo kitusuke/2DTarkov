@@ -27,6 +27,9 @@ input{font-family:inherit}
 .field input:focus{outline:2px solid #c8a44a;outline-offset:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #55624a;background:#2c3524;color:#eef0e2;border-radius:10px;padding:11px 16px;font-size:15px;font-weight:700;min-height:46px}
 .btn:active{transform:translateY(1px)}
+/* β26.12.103: 触れた瞬間に反応するボタンの押下表示 */
+.fast-pressed{filter:brightness(1.22)}
+.btn.fast-pressed{transform:translateY(1px)}
 .btn.primary{background:#c8a44a;border-color:#c8a44a;color:#1c1a10;width:100%;font-size:17px;padding:14px}
 .btn.danger{background:#5a2a24;border-color:#7a3a30}
 .btn:disabled{opacity:.45;cursor:default}
@@ -110,11 +113,21 @@ input{font-family:inherit}
 #hud-weapon .sub{font-size:11.5px;color:#b9c2a6}
 #killfeed{top:calc(60px + env(safe-area-inset-top,0px));left:var(--raid-edge);text-align:left;font-size:12.5px;color:#e8e0c4;text-shadow:0 1px 3px #000}
 #killfeed div{margin-bottom:3px;background:rgba(14,17,11,.55);padding:3px 9px;border-radius:7px}
+/* β26.12.107: ミッション進行通知（キルログの場所に小さく3秒だけ） */
+#killfeed div.mission-feed{font-size:11px;padding:2px 7px;color:#d8e6c0;background:rgba(20,28,14,.5)}
 #center-msg{top:22%;left:50%;transform:translateX(-50%);font-size:17px;font-weight:800;text-shadow:0 2px 6px #000;text-align:center;color:#f3ecd4}
 #extract-bar{top:60%;left:50%;transform:translateX(-50%);width:240px;display:none}
 #extract-bar .lbl{text-align:center;font-weight:800;text-shadow:0 1px 4px #000;margin-bottom:5px}
 #extract-bar .bar{height:10px;background:rgba(0,0,0,.6);border:1px solid #7fae5a;border-radius:99px;overflow:hidden}
 #extract-bar .bar i{display:block;height:100%;background:#7fae5a;width:0}
+/* グレ長押し（クッキング）中の残り時間。スマホ・PC共通 */
+#nade-cook{top:64%;left:50%;transform:translateX(-50%);width:230px;display:none;text-align:center;background:rgba(14,17,11,.78);border:1px solid rgba(245,197,66,.65);border-radius:10px;padding:6px 10px 8px;pointer-events:none}
+#nade-cook .lbl{font-weight:900;font-size:15px;color:#f5e3ae;text-shadow:0 1px 3px #000;margin-bottom:4px;white-space:nowrap}
+#nade-cook .bar{height:9px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+#nade-cook .bar i{display:block;height:100%;background:#f5c542;width:100%}
+#nade-cook.danger{border-color:rgba(255,90,60,.9)}
+#nade-cook.danger .lbl{color:#ffb59d}
+#nade-cook.danger .bar i{background:#e5482e}
 /* touch controls */
 .tc{position:absolute;z-index:12;touch-action:none}
 /* スティックは表示専用（入力はキャンバスが画面左2割で受ける）。
@@ -148,7 +161,7 @@ input{font-family:inherit}
 #scr-raid.loot-on #hud-weapon{right:calc(var(--raid-edge) + 180px)}
 #btn-menu-raid{position:absolute;z-index:12;touch-action:none;top:calc(var(--raid-edge) + env(safe-area-inset-top,0px));left:var(--raid-edge);width:48px;height:48px;font-size:18px;border-radius:12px}
 /* PC: マップ（レイド画面）のボタン類UIは全部消す。操作はキーボード＋マウス
-   （WASD/Shift/マウス射撃、Rリロード、Cグレ、F漁る、Space窓、X回復キャンセル、I持ち物、Mマップ、
+   （WASD/Shift/マウス射撃、Rリロード、Cグレ（マウス距離で飛距離）、F漁る、Space窓、X回復キャンセル、I持ち物、Mマップ、
    Vスコープ、Qナイフ切替、Escメニュー） */
 body.pc #scr-raid .tbtn{display:none!important}
 body.pc #stick-base{display:none!important}
@@ -165,6 +178,46 @@ body.pc #stick-base{display:none!important}
 #loot-progress i{display:block;height:100%;background:#c8a44a;width:0}
 .result-big{font-size:30px;font-weight:900;text-align:center;margin:4px 0 10px}
 .result-list{font-size:14px;line-height:1.9}
+/* β26.12.107: レイドメニューの現在のミッション */
+#raidmenu-missions{margin-top:10px;border-top:1px solid #39422c;padding-top:10px}
+#raidmenu-missions .rm-head{font-weight:800;font-size:14px;margin-bottom:8px}
+#raidmenu-missions .mission{margin-bottom:7px;padding:8px 10px;align-items:flex-start}
+#raidmenu-missions .mission .t{font-size:13.5px;line-height:1.35}
+#raidmenu-missions .mission .d{font-size:11.5px;line-height:1.5}
+#raidmenu-missions .mission .rw{font-size:12.5px}
+#raidmenu-missions .fixed-tag{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid #8a7a3a;border-radius:999px;color:#e8c96a;font-size:10px;font-weight:700;line-height:1.6;vertical-align:1px;white-space:nowrap}
+#raidmenu-missions .rm-note{font-size:11.5px;color:#9aa48c;line-height:1.6}
+/* β26.12.107: 手持ち一括移動・一括売却（選択ダイアログ） */
+.bulk-tools{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:none}
+.bulk-tools .btn{width:100%;min-height:38px;padding:4px 4px;font-size:12px;line-height:1.3;white-space:normal}
+body.low-h .bulk-tools .btn{min-height:32px;font-size:11.5px}
+/* 低い画面で個数パラメータ表示中は、一括ボタンを畳んで
+   売るボタンと個数パラメータの場所を確保する */
+body.low-h .stash-side.has-qty .bulk-tools{display:none}
+.tile.multi-sel{border-color:#e8c96a;box-shadow:0 0 0 2px #e8c96a inset;background:#4a3f1e}
+.tile .multi-check{position:absolute;top:1px;right:1px;z-index:2;width:17px;height:17px;border-radius:50%;background:#c8a44a;color:#1c1a10;font-size:12px;font-weight:900;line-height:17px;text-align:center}
+#ov-bulksell{padding:8px;z-index:43}
+.dialog.bulksell-dialog{max-width:min(880px,calc(var(--gw) - 16px));max-height:calc(var(--gh) - 16px);overflow-y:auto;padding:12px 14px}
+.bs-layout{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+#bs-board{flex:none;min-width:0}
+.bs-side{flex:1 1 190px;min-width:180px;display:flex;flex-direction:column;gap:6px}
+.bs-quick{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.bs-quick .btn{width:100%;min-height:40px;padding:4px 4px;font-size:12.5px;line-height:1.3;white-space:normal}
+#bs-total{font-weight:800;font-size:14px;line-height:1.5}
+#bs-warn{font-size:11.5px;color:#e0b45a;line-height:1.5}
+#bs-warn:empty{display:none}
+.bs-confirm{width:100%;min-height:50px;font-size:16px;font-weight:900;background:#c8a44a;border-color:#c8a44a;color:#1c1a10}
+.bs-confirm:disabled{opacity:.45}
+#bs-cancel{width:100%;min-height:42px}
+body:not(.pc) .bs-quick .btn{min-height:44px}
+body:not(.pc) .bs-confirm{min-height:54px}
+body.low-h .dialog.bulksell-dialog{padding:8px 10px}
+body.low-h .dialog.bulksell-dialog .sub{font-size:11px;line-height:1.4;margin-bottom:6px}
+body.low-h .bs-side{gap:4px}
+body.low-h .bs-quick .btn{min-height:34px;font-size:11.5px}
+body.low-h #bs-total{font-size:13px}
+body.low-h .bs-confirm{min-height:44px}
+body.low-h #bs-cancel{min-height:36px}
 /* 縦画面警告: PORTRAIT_CHECK=true のときだけ表示する（index書き出し版）。
    URL版（このファイル）は false で、縦画面では全体を90度回転して横画面表示。
    書き出し時は PORTRAIT_CHECK の代入を true に置換するだけでよい。 */
@@ -1029,7 +1082,82 @@ function isPhoneLayout(){
         <li>次回から自動ログイン</li>
         <li id="li-reset-login">マップリセット：A :00/:10/:20…／B :05/:15/:25…（出撃時は残り時間の長い方へ）</li>
         <li id="li-reset-lose">脱出すれば戦利品を持ち帰れる</li>
-        <li>ワイプ：月曜9:00</li>
+        <li>ワイプ：月曜9:00（跨いで開いたままの場合は、再読み込みしないとレイドに参加できません）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.111</b>
+      <ul>
+        <li>12/28（月）9:00のワイプ後から、経済をもう一度見直す。ワイプ前は今まで通り（価格・出現率・修理費とも変わらない）</li>
+        <li>銀行襲撃が稼げすぎていたので、銀行（貴重品コンテナ）と金庫室・武器庫・保管庫・医療保管室の中身を少し抑えた。銀行は今まで通り一番おいしい場所だが、1回で一気に稼げるほどではなくなる。精鋭スカブが金庫室の鍵を持っている確率と、漁り・スカブの予備弾の量も少し減る</li>
+        <li>修理に費用がかかるようになった（減った耐久と売値で決まり、修理台を強化すると割引される）。壊れた装備を安く修理して高く売る稼ぎはできなくなる</li>
+        <li>クラフトの製作費は、完成品を分解した時の素材の売値も基準に計算されるようになった（軽量ベスト等、作って分解して売るループ対策）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.110</b>
+      <ul>
+        <li>12/28（月）9:00のワイプ後から、GPUは出現率が今の約半分になり、レア度はミシック、売値は₽52,180になる（ワイプ前は今まで通り）</li>
+        <li>スナイパーライフルの売値は₽45,000→₽35,000、保険料は₽15,000→₽10,000。アサルトライフルの売値は₽33,000→₽22,500、保険料は₽11,000→₽5,000</li>
+        <li>銃はクラフトして売れてしまうため、製作費は新しい売値に合わせて再計算され、作ってすぐ売っても少し損する。銃を分解した時の貴金属ボーナスも売値基準になり、作って分解して素材を売っても儲からない</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.109</b>
+      <ul>
+        <li>12/28（月）9:00のワイプ後から経済バランスを見直す。ワイプ前は今まで通り</li>
+        <li>缶詰（₽800→₽2,000）・ウォッカ・金時計・宝石・CPU・大型バッテリー・工具箱・絵画・高級医薬品・貴金属・電子部品・木材・布を値上げし、素材に使われない貴重品も持ち帰る価値が出るようになった（缶詰は銀行など高額エリアでは少し出にくくなる）。アーマープレートは₽16,000→₽9,000に値下げ</li>
+        <li>クラフトに製作費（お金）がかかるようになった。完成品の売値から素材の売値を引いた額が目安で、作ってすぐ売っても儲からない（少し損する）。自分で使う分には今まで通りお得で、武器・装備の価格は変わらない（スナイパー・アサルトの売値と保険料はβ26.12.110で変更）。キャンセルすると素材と製作費が全部戻る</li>
+        <li>鍵が高くなった（保管庫の鍵は購入₽6,000→₽9,000、医療保管室₽9,000→₽12,000、武器庫₽14,000→₽18,000、金庫室₽30,000→₽40,000）</li>
+        <li>絵画・大型バッテリー・工具箱・宝石・木材が少し出やすくなり、木材回収ミッションは8個→5個になった</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.108</b>
+      <ul>
+        <li>ワイプ（月曜9:00）を跨いでページを開いたままにしていた場合、ページを再読み込み（リログ）しないとレイドに参加できなくなった。ログアウトして入り直しても解除されず、再読み込みが必要</li>
+        <li>ワイプの瞬間にレイド中だった場合は、そのレイドはそのまま続けられ、次の出撃から止まる。出撃ボタンとバナーにリログが必要なことが表示される</li>
+        <li>ワイプ後にページを開いた場合や再読み込みした場合は、今まで通りすぐ出撃できる（自動ログインのままでOK）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.107</b>
+      <ul>
+        <li>レイド中のメニュー（スマホは☰、PCはEsc）で現在のミッション（内容・進捗・報酬・完了数）を確認できるようになった。ミッションが進んだ時は、キルログの場所に小さく3秒だけ進行が表示される</li>
+        <li>スタッシュ画面に「手持ち→スタッシュ一括」を追加。手持ちの武器・弾薬・装備（リュック／アーマー／ヘルメット）以外をまとめてスタッシュへ移せる</li>
+        <li>「一括売却」も追加。売る物をタップで選ぶか、貴重品だけ・素材だけ等のボタンでまとめて選んで売れる。スタッシュ容量オーバー（未配置）の物は、レイド出発時に自動で売却される（売値は通常の売却と同じ。保険加入中も売れて保険は消える）</li>
+        <li>死亡時に死亡原因（誰に何で倒されたか・出血・離脱・マップリセット）が結果画面に表示されるようになった</li>
+        <li>ゾンビ戦法防止のため、レイド入室後1分は再参加できなくなった（死亡・脱出・離脱のいずれでも。リログしても解除されない。出撃ボタンに残り秒数が表示される）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.106</b>
+      <ul>
+        <li>グレネードは長押しで爆発時間を短くできるようになった（スマホ・PC両方）。押している間は爆発までの残り時間が表示され、離すとその残り時間のまま投げる</li>
+        <li>スマホはグレボタンを長押ししてからフリック（タップは真下）、PCはCキーを長押しして離すと投げる。飛距離の決まり方は今まで通りで、短いタップ／フリックは今まで通り1.5秒で爆発する</li>
+        <li>長く持ちすぎると手の中で爆発する。残り0.5秒を切ると残り時間の表示が赤くなるので、投げるタイミングに注意</li>
+        <li>ミッションは同じワイプの間は全員共通。抽選はワイプの開始時刻だけで決まるので、誰が見ても同じ内容・同じ順番になる（進行状況は各自のもの）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.105</b>
+      <ul>
+        <li>PC版のグレ（Cキー）は、マウスがキャラ（画面中央）から離れているほど遠く、近いほど近くに飛ぶようになった。マウス位置あたりに着弾する強さで投げ、最大の飛距離はスマホのフリック最大と同じ</li>
+        <li>マウスをキャラのすぐ近くに置いて投げると足元近くに落とせる。Cキーの押しっぱなしでは連投せず、1回押すごとに1個投げる</li>
+        <li>スマホ版のグレ（フリック／タップで真下）は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.104</b>
+      <ul>
+        <li>このアプデはアプデ検知も含めて全部、12/28（月）9:00のワイプ後から適用される。ワイプ前は今まで通りレイドに参加できる。ワイプ後からは、アップデートを検知したらページを再読み込み（リログ）しないとレイドに参加できなくなる（新しいバージョンで遊んでいる人がいると検知する。今のレイドはそのまま続けられ、次の出撃から止まる）</li>
+        <li>12/28（月）9:00のワイプ後から、発電機Lv3（発電所）・作業台Lv4・調薬台Lv4が追加される。レベル4装備（特大リュック・特級アーマー・特級ヘルメット）は作業台Lv4で作るようになる（作業台・調薬台Lv4には発電機Lv3が必要）</li>
+        <li>ワイプ後、調薬台Lv4でアドレナリンを作れる。使用10秒で、脱出するまで出血しなくなり、最後にダメージを受けてから10秒ごとにHPが10回復する。救急キットと軍用救急キットのクラフト素材も減る</li>
+        <li>ワイプ後、死んだ時のHPは1になる。シャワー類は少し弱くなり、シャワーHP+20（30秒毎）・風呂HP+40（40秒毎）・ジャグジーHP+60（45秒毎）になり、Lv4「エステ」HP+100（60秒毎、発電機Lv3が必要・₽150,000＋素材）が追加される。自然回復は今まで通り。クールタイム中もタップ／クリック毎に少し回復する（シャワー+1・風呂+2・ジャグジー+3・エステ+5）</li>
+        <li>ワイプ後、分解が大幅に強化される。素材回収率は分解台Lv1で80%・Lv2/Lv3で100%（端数切り上げ）になり、耐久の影響も小さく、Lv3では耐久無関係で破損品も満額回収できる。Lv2以上は高い装備ほど貴金属ボーナスも付く</li>
+        <li>ワイプ後、リュックのマス目サイズが小さくなる（容量はそのまま、小型リュックは変更なし）。中型 3×2→2×2、大型 4×3→3×2、特大 4×4→3×3 で、スタッシュや持ち物を圧迫しにくくなる</li>
+        <li>ワイプ後、初期スタッシュが4行分減る（8×10行→8×6行）。スタッシュ増量は今まで通り1回+2行×4回で、最大は8×14行になる</li>
+        <li>ワイプ後からミッションがレベル制になる。レベル1〜7の候補から週ごとに抽選され、情報センターLv1でレベル1×2＋レベル2×5、Lv2でレベル3×3＋レベル4×4、Lv3でレベル5×3＋レベル6×3＋レベル7×1に挑戦する（情報網I・IIを含め全23個）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.103</b>
+      <ul>
+        <li>ボタンを押した時の反応を速くした。スマホでは指を離すのを待たず、触れた瞬間にボタンが反応する（スクロールする一覧の中のボタンと離脱ボタンは、誤操作防止のため今まで通り離した時に反応する）</li>
+        <li>メニューのボタン操作で、表示していないタブまで全部描き直していたのをやめた。買う・作る・強化・タブ切替が軽くなる</li>
+        <li>レイド中の視野計算と画面外の物の判定を軽くし、重い端末では描画解像度の自動調整が今までより早く効くようにした</li>
+        <li>ゲームのルール・見える範囲・スカブの強さは今まで通り</li>
       </ul>
     </div>
     <div class="patch-note"><b>β26.12.102</b>
@@ -1634,13 +1762,15 @@ function isPhoneLayout(){
         <button class="btn small" data-goto-stash="1">🎒 スタッシュで装備・持ち物を整える</button>
       </div>
       <div class="raid-side">
+        <div class="reset-banner warn" id="update-banner" style="display:none">⬆️ アップデートを検知しました。ページを再読み込み（リログ）しないとレイドに参加できません</div>
+        <div class="reset-banner warn" id="wipe-banner" style="display:none">🔄 ワイプされました。ページを再読み込み（リログ）しないとレイドに参加できません</div>
         <div class="reset-banner" id="map-reset-info">⏰ 次回マップリセット --:--（あと --:--）</div>
         <div class="panel raid-hints">
         <ul class="hint explain">
           <li class="warn-note">💻 PCの方が操作しやすいです</li>
           <li id="li-reset-extract">リセットまでの時間が長いマップに入る。緑の円で5秒待って脱出</li>
           <li>漁り中は動けず無防備（閉じるまで移動不可）。タブ閉じ／リロードは死亡判定</li>
-          <li>PC：WASD＋マウス／Rリロード／Cグレ／F漁る／Space窓を乗り越える／X回復キャンセル／I持ち物／Mマップ／Vスコープ／Qナイフ／Escメニュー</li>
+          <li>PC：WASD＋マウス／Rリロード／Cグレ（長押しで爆発時間短縮・離して投げる。マウスが遠いほど遠くへ）／F漁る／Space窓を乗り越える／X回復キャンセル／I持ち物／Mマップ／Vスコープ／Qナイフ／Escメニュー</li>
         </ul>
         </div>
         <button class="raid-start" id="btn-raid">レイドに出撃</button>
@@ -1666,6 +1796,10 @@ function isPhoneLayout(){
             <button class="btn small" id="btn-stash-sort">自動整理</button>
           </div>
         </div>
+        <div class="bulk-tools">
+          <button class="btn small" id="btn-bulk-stash" aria-label="手持ちの武器・弾薬・装備以外を一括でスタッシュへ移す">🎒 手持ち→スタッシュ一括</button>
+          <button class="btn small" id="btn-bulk-sell" aria-label="スタッシュの物を選んで一括売却する">💰 一括売却</button>
+        </div>
         <div class="grid-detail" id="stash-detail"></div>
         <div class="qty-param" id="sq-qty-param" hidden>
           <span class="qp-label" id="sq-label">移動個数</span>
@@ -1681,7 +1815,7 @@ function isPhoneLayout(){
       </div>
     </div></div>
     <div id="tab-trader" style="display:none">
-      <div class="panel trader-buy-panel" id="trader-buy-panel"><h3>買う</h3><p class="hint trader-note">買えるのはピストル・拳銃弾・包帯・保管庫の鍵・最下位装備のみ。売却はスタッシュ画面で物を選択して「売る」（買値の55%、武器は30%）。銃・装備の保険（値段の10%）はスタッシュ画面で銃・装備を選択してかける。</p><div class="grid" id="trader-buy"></div></div>
+      <div class="panel trader-buy-panel" id="trader-buy-panel"><h3>買う</h3><p class="hint trader-note">買えるのはピストル・拳銃弾・包帯・保管庫の鍵・最下位装備のみ。売却はスタッシュ画面で物を選択して「売る」（基本は買値の55%、武器は30%。一部例外あり）。銃・装備の保険（基本は値段の10%）はスタッシュ画面で銃・装備を選択してかける。</p><div class="grid" id="trader-buy"></div></div>
     </div>
     <div id="tab-craft" style="display:none"><div class="panel craft-panel">
       <div class="craft-head"><h3>クラフト（作業台／調薬台・素材消費）</h3>
@@ -1706,7 +1840,7 @@ function isPhoneLayout(){
     </div>
     <div id="tab-mission" style="display:none">
       <div class="panel mission-panel"><h3 id="mission-head">ミッション</h3><div id="mission-list"></div>
-      <p class="hint">情報センターのLvで解放され、Lvの数だけ同時に進行できる（Lv1で1つ／Lv2で2つ／Lv3で3つ）。</p></div>
+      <p class="hint">ミッションは同じワイプの間、全員共通（内容・順番とも同じ。進行状況は各自）。情報センターのLvで解放され、Lvの数だけ同時に進行できる（Lv1で1つ／Lv2で2つ／Lv3で3つ）。</p></div>
     </div>
   </div>
 </section>
@@ -1719,13 +1853,14 @@ function isPhoneLayout(){
   <div class="hud" id="killfeed"></div>
   <div class="hud" id="center-msg"></div>
   <div class="hud" id="extract-bar"><div class="lbl">脱出中…</div><div class="bar"><i></i></div></div>
+  <div class="hud" id="nade-cook" aria-hidden="true"><div class="lbl">💣 爆発まで 1.50秒</div><div class="bar"><i></i></div></div>
   <div class="hud" id="hud-bottom-left"><div id="hp-wrap"><div id="hp-bar"><div id="hp-fill"></div></div><div id="hp-num">HP 100</div><div id="bleed-ind">🩸 出血中（包帯で止血）</div></div></div>
   <div class="hud" id="hud-weapon"><div class="wn" id="hud-wname">ピストル</div><div class="ammo"><span id="hud-mag">12</span><small> / <span id="hud-reserve">60</span></small></div><div class="sub" id="hud-sub"></div></div>
   <div class="tc" id="stick-base"><div id="stick-knob"></div></div>
   <button class="tbtn" id="btn-scope">🔭 スコープ</button>
   <button class="tc tbtn" id="btn-reload">リロード</button>
   <button class="tc tbtn" id="btn-knife" aria-label="ナイフと銃を切り替える">🔪 ナイフ</button>
-  <button class="tc tbtn" id="btn-nade" aria-label="グレネード（フリックした方向に投げる。タップは真下に落とす）"><span>グレ<small>フリック／タップ足元</small></span></button>
+  <button class="tc tbtn" id="btn-nade" aria-label="グレネード（フリックした方向に投げる。タップは真下。長押しで爆発時間を短くし、離して投げる）"><span>グレ<small>フリック・長押し短縮</small></span></button>
   <div id="nade-flick" aria-hidden="true"></div>
   <button class="tc tbtn" id="btn-window" aria-label="窓を乗り越える（タップ）">🪟 窓を乗り越える<small>タップのみ・硬直あり</small></button>
   <button class="tc tbtn" id="btn-heal-cancel" aria-label="回復をキャンセル（タップ）">✖ 回復キャンセル<small>タップのみ・アイテムは戻る</small></button>
@@ -1844,10 +1979,34 @@ function isPhoneLayout(){
   </div>
 </div></div>
 
+<!-- BULK SELL -->
+<div class="overlay" id="ov-bulksell"><div class="dialog bulksell-dialog">
+  <h3>💰 一括売却</h3>
+  <div class="sub">売る物をタップで選択（スタックごと売れます）。下のボタンでもまとめて選べます。売値は通常の売却と同じで、銃の装弾はスタッシュに戻ります。</div>
+  <div class="bs-layout">
+    <div id="bs-board"></div>
+    <div class="bs-side">
+      <div class="bs-quick">
+        <button class="btn small" data-bulk-sell-pick="valuable">貴重品だけ</button>
+        <button class="btn small" data-bulk-sell-pick="material">素材だけ</button>
+        <button class="btn small" data-bulk-sell-pick="consumable">回復・グレ・鍵</button>
+        <button class="btn small" data-bulk-sell-pick="nongear">武器・装備以外</button>
+        <button class="btn small" data-bulk-sell-pick="all">全選択</button>
+        <button class="btn small" data-bulk-sell-pick="none">選択解除</button>
+      </div>
+      <div id="bs-total">選択中 0個 ＝ ₽0</div>
+      <div id="bs-warn"></div>
+      <button class="btn bs-confirm" id="bs-confirm" disabled>選択した物を売る</button>
+      <button class="btn" id="bs-cancel">キャンセル</button>
+    </div>
+  </div>
+</div></div>
+
 <!-- RAID MENU -->
 <div class="overlay" id="ov-raidmenu"><div class="dialog">
   <h3 id="raidmenu-title">レイドメニュー</h3><div class="sub" id="raidmenu-sub">レイドは進行中です。離脱すると持ち込み装備と拾った物を失います。</div>
   <div class="result-list" id="raidmenu-info"></div>
+  <div id="raidmenu-missions"></div>
   <div id="range-menu-tools" style="display:none">
     <div class="vol-row"><label>武器</label><select id="range-menu-weapon" aria-label="射撃場の武器"></select></div>
     <button class="btn" id="btn-range-spawn-bot">ボットを出す</button>
@@ -1933,7 +2092,75 @@ function isPhoneLayout(){
    アカウントは名前+パスワードで暗号化し retained メッセージに保存
    （アルゴURL版と同方式）。ワイプは毎週月曜9:00 JST。
    ================================================================ */
-var VERSION="β26.12.88";
+var VERSION="β26.12.88"; /* 旧リセットID用に残す（変更しない） */
+/* β26.12.104: アプデ検知も含め、このアプデは全部次回ワイプ
+   （2026-12-28 9:00 JST）から適用する（updateApplied参照）。
+   ワイプ前は今まで通りレイドに参加できる（新しいビルドを見ても
+   検知として記録せず、バナー・出撃不可・トーストも出さない）。
+   ワイプ後は presence（在席）にビルド番号を載せ合い、自分より
+   新しいビルドで遊んでいる人を検知したら、ページを再読み込み
+   （リログ）するまでレイドに参加できないようにする。今のレイドは
+   そのまま続けられ、次の出撃から止まる。検知はメモリ上だけなので、
+   再読み込みで新しい版になれば解ける。開いたままワイプを跨いだ
+   場合も、在席は15秒ごとに届くのでワイプ後に検知が始まる。
+   β26.12.108: ワイプを跨いだページは、アプデ検知の有無にかかわらず
+   必ず再読み込み（リログ）しないとレイドに参加できない
+   （wipeRelogBlocking参照。ログアウト→再ログインでは解除されない）。 */
+/* β26.12.109: 経済バランス見直し（下記）も12/28ワイプ後から適用。
+   ワイプ前は価格・出現率・クラフトとも今まで通り（pricePre /
+   出現テーブルの第3要素 / craftFee のゲート参照）。
+   - 素材に使われない貴重品が安すぎた（缶詰は1マス売値₽440で
+     布・木材並み）ので、缶詰・ウォッカ・金時計・宝石・CPU・GPU・
+     大型バッテリー・工具箱・絵画・高級医薬品・貴金属・電子部品・
+     木材・布を値上げ。缶詰は高額エリアでの出現を少し減らした
+   - クラフト品の売値が素材の売値合計の2〜8倍で、作って売るだけで
+     儲かっていた（スナイパー: 素材約₽16,500→売値₽45,000）。
+     装備・武器の価格を下げると保険料（価格の10%）まで安くなるため
+     価格は据え置き、クラフトに製作費（お金）を追加して
+     作って売っても儲からないようにした（craftFee参照）
+   - 鍵の価格を上げ（保管庫の鍵は購入価格も）、GPU・絵画・
+     大型バッテリー・工具箱・宝石・木材の出現を少し増やして
+     納品ミッションを現実的にし、木材回収は8個→5個にした */
+/* β26.12.110: GPU・スナイパー・アサルトの調整も12/28ワイプ後から。
+   - GPUは出現率を今の約半分に下げ（出現テーブルの重み＋金庫室の
+     当たり枠）、レア度をミシック（rarity:5、ワイプ前は
+     rarityPre:4=レジェンダリー）、売値を₽52,180にした
+     （sellPost。価格₽55,000は出現の重み付け等の基準として残す）
+   - スナイパー売値₽35,000・保険料₽10,000、アサルト売値₽22,500・
+     保険料₽5,000（sellPost / insPost）。価格は据え置きで、売値と
+     保険料だけを価格から切り離した。銃はクラフトして売れるため、
+     製作費（craftFee）は新しい売値で再計算されて作って売っても
+     少し損し、銃の分解ボーナスも売値基準にして作って分解して
+     素材を売るループでも儲からないようにした */
+/* β26.12.111: 経済の再見直しも12/28ワイプ後から（ワイプ前は不変）。
+   全クリ後の手持ちが₽800,000残り、銀行襲撃（貴重品コンテナ8個＋
+   精鋭2体＋金庫室）で稼げすぎていたため、銀行・鍵部屋の出現を
+   抑えた（valuable はロール2〜3回・武器/装備率と高額品の重み減、
+   vault はロール2回＋武器/装備率・当たり枠減、armory/storage/
+   medstore も同様。出現テーブルの第3要素・当たり枠の第4要素・
+   LOOT_WEAPON_POST/LOOT_GEAR_POST がワイプ前後の切替）。
+   漁りとスカブ予備弾の弾数、精鋭の金庫室の鍵ドロップ（22%→15%）も
+   少し減らした。修理には費用がかかる（repairFee、ワイプ後のみ）。
+   クラフト製作費は分解時の素材売値も基準にする（craftFee）ことで、
+   軽量ベスト（素材₽2,970＋製作費₽8,580→分解台Lv3で素材売値
+   ₽12,870）のような作って分解して売るループを塞いだ */
+var BUILD=111;
+var UPDATE_APPLY_AT=Date.UTC(2026,11,28,0,0,0); /* 2026-12-28 9:00 JST */
+function updateApplied(){return Date.now()>=UPDATE_APPLY_AT;}
+var updateDetected=false,updateDetectedVer=0;
+/* ワイプ前は検知してもレイドを止めない（記録もしない） */
+function updateBlocking(){return updateDetected&&updateApplied();}
+function noteSeenBuild(v){
+  if(!updateApplied())return;
+  if(!v||v<=BUILD||updateDetected)return;
+  updateDetected=true;updateDetectedVer=v;
+  if(typeof onUpdateDetected==="function")onUpdateDetected();
+}
+function onUpdateDetected(){
+  if(typeof toast==="function")
+    toast("アップデートを検知しました。再読み込み（リログ）しないとレイドに参加できません");
+  if(typeof updateMapResetInfo==="function")updateMapResetInfo();
+}
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy);}
@@ -2119,6 +2346,25 @@ function wipeCountdownText(now){
   var d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000);
   return "次回ワイプ（月曜9:00）まで "+d+"日"+h+"時間"+m+"分";
 }
+/* β26.12.108: ワイプ後は必ずリログ（ページ再読み込み）しないと
+   レイドに参加できない。ページを開いた時点のワイプを記録し、
+   現在のワイプと違えば（＝開いたままワイプを跨いだ）出撃を止める。
+   アプデ検知と違い、誰もいなくても・同じバージョンでも必ず止まる。
+   ログアウト→再ログインでは PAGE_WIPE_ID が変わらないので解除されず、
+   再読み込みで新しい PAGE_WIPE_ID になって初めて解ける。
+   ワイプの瞬間にレイド中だった場合はそのレイドは続けられ
+   （結果は通常通りワイプで消える）、次の出撃から止まる。 */
+var PAGE_WIPE_ID=wipeStartAt(Date.now());
+var wipeRelogNotified=false;
+function wipeRelogBlocking(){return wipeStartAt(Date.now())!==PAGE_WIPE_ID;}
+function noteWipeRelogIfNeeded(){
+  if(wipeRelogNotified||!wipeRelogBlocking())return;
+  wipeRelogNotified=true;
+  var msg="ワイプされました。次の出撃には再読み込み（リログ）が必要です";
+  if(typeof Raid!=="undefined"&&Raid.active&&!Raid.range&&
+     typeof centerMsg==="function")centerMsg(msg,4200);
+  else if(typeof toast==="function")toast(msg);
+}
 
 /* ================= マップリセット（2マップ制） =================
    同じ形状のマップが2つあり、どちらも10分おきにリセットされる。
@@ -2207,6 +2453,14 @@ function fmtRemain(ms){
 function raidEntryLocked(now){
   return false; /* 残り時間の長いマップに入るので常に出撃できる（残り5分以上） */
 }
+/* β26.12.107: ゾンビ戦法防止。レイド入室後1分は再参加できない
+   （死亡・脱出・離脱・タブ閉じのいずれでも、入室時刻から1分）。
+   入室時刻はアカウントに保存するのでリログしても解除されない */
+var RAID_REJOIN_MS=60*1000;
+function raidRejoinRemainMs(now){
+  if(!Account||!Account.lastRaidAt)return 0;
+  return Math.max(0,RAID_REJOIN_MS-(now-Account.lastRaidAt));
+}
 function updateMapResetInfo(){
   var el=$("map-reset-info");if(!el)return;
   var now=Date.now(),choice=chooseMapAt(now),next=choice.deadline,remain=next-now;
@@ -2225,30 +2479,50 @@ function updateMapResetInfo(){
   if(liLogin)liLogin.textContent="マップリセット：A :00/:10/:20…／B :05/:15/:25…（出撃時は残り時間の長い方へ）";
   var liLose=$("li-reset-lose");
   if(liLose)liLose.textContent="リセットまでに脱出しないと全物資を失う";
+  noteWipeRelogIfNeeded(); /* ワイプを跨いだ瞬間に一度だけ知らせる */
+  var wipeBlock=wipeRelogBlocking();
   var btn=$("btn-raid");
   if(btn){
-    btn.disabled=locked;
-    btn.textContent=locked?"リセット1分前は出撃不可（あと "+fmtRemain(remain)+"）":"レイドに出撃";
+    var rejoinRemain=raidRejoinRemainMs(now);
+    btn.disabled=locked||wipeBlock||updateBlocking()||rejoinRemain>0;
+    btn.textContent=wipeBlock?"ワイプ後：再読み込み（リログ）が必要":
+      (updateBlocking()?"アップデート検知：再読み込み（リログ）が必要":
+      (locked?"リセット1分前は出撃不可（あと "+fmtRemain(remain)+"）":
+      (rejoinRemain>0?"再参加まであと "+Math.ceil(rejoinRemain/1000)+"秒（入室後1分）":"レイドに出撃")));
   }
+  var wb=$("wipe-banner");
+  if(wb)wb.style.display=wipeBlock?"":"none";
+  var ub=$("update-banner");
+  if(ub)ub.style.display=(updateBlocking()&&!wipeBlock)?"":"none";
   updateShowerButton();
   if(Account&&Account.crafting){
     if(Date.now()>=Account.crafting.readyAt)checkCraftCompletion();
-    else if($("tab-craft")&&$("tab-craft").style.display!=="none")renderCraft();
+    else if($("tab-craft")&&$("tab-craft").style.display!=="none"&&
+      typeof updateCraftProgress==="function")updateCraftProgress();
   }
 }
 
 /* ================= アイテム / 武器 ================= */
-/* price=トレーダー買値。売値は55%。value=売却額（買えない物は price が売却基準） */
+/* price=トレーダー買値。売値は55%（武器は30%）。買えない物は price が売却基準。
+   pricePre がある物はβ26.12.109の経済見直しで価格が変わる物で、
+   ワイプ前（12/28 9:00 JSTまで）は pricePre、ワイプ後は price を使う
+   （itemPrice参照）。sellPost / insPost がある物（GPU・スナイパー・
+   アサルト、β26.12.110）はワイプ後の売値・保険料を価格から
+   切り離して直接指定する（sellPrice / insuranceFee参照） */
 var ITEMS={
   pistol:{name:"ピストル",kind:"weapon",price:8000,desc:"初期装備の弱い拳銃。"},
   smg:{name:"サブマシンガン",kind:"weapon",price:42000,desc:"連射が速い近距離向け。"},
   shotgun:{name:"ショットガン",kind:"weapon",price:55000,desc:"近距離で絶大な火力。全弾命中で通常ボットを一発（精鋭はHP300で一発では倒れない）。長押しで狙うとブレが小さくなるが、最大でも扇は約15度までしか狭まらない。離して発射。"},
-  ar:{name:"アサルトライフル",kind:"weapon",price:110000,desc:"中距離の主力。"},
-  sniper:{name:"スナイパーライフル",kind:"weapon",price:150000,desc:"一撃必殺の長射程（通常ボットは一発、精鋭はHP300で一発では倒れない）。最初は大きくブレる。長押しで狙い、離して発射。最大まで溜めると直線に飛ぶ。"},
-  grenade:{name:"グレネード",kind:"grenade",price:6000,desc:"投げて爆発。範囲ダメージ。手持ち1マス（3個まで重なる）。"},
+  ar:{name:"アサルトライフル",kind:"weapon",price:110000,sellPost:22500,insPost:5000,desc:"中距離の主力。"},
+  sniper:{name:"スナイパーライフル",kind:"weapon",price:150000,sellPost:35000,insPost:10000,desc:"一撃必殺の長射程（通常ボットは一発、精鋭はHP300で一発では倒れない）。最初は大きくブレる。長押しで狙い、離して発射。最大まで溜めると直線に飛ぶ。"},
+  grenade:{name:"グレネード",kind:"grenade",price:6000,desc:"投げて爆発。範囲ダメージ。長押しで爆発時間を短くできる（持ちすぎると手の中で爆発）。手持ち1マス（3個まで重なる）。"},
   bandage:{name:"包帯",kind:"med",price:1200,heal:10,useMs:4000,desc:"使用4秒。HPを10回復。止血が主。使用中は移動が遅くなる。手持ち1マス（3個まで重なる）。"},
   medkit:{name:"救急キット",kind:"med",price:4500,heal:50,useMs:6000,desc:"使用6秒。HPを50回復。使用中は移動が遅くなる。手持ち2マス使う（2個まで重なる）。"},
   surgkit:{name:"軍用救急キット",kind:"med",price:9000,heal:100,useMs:8000,desc:"使用8秒。HPを100回復。使用中は移動が遅くなる。手持ち2マス使う。調薬台Lv3で作れる。"},
+  /* アドレナリン（β26.12.104、ワイプ後）。heal は持たず、効果は
+     useAdrenaline 側（出血抑制＋自動回復）。kind:"med" は
+     スタック・回復カテゴリ・持ち物タップ使用のため */
+  adrenaline:{name:"アドレナリン",kind:"med",price:15000,useMs:10000,desc:"使用10秒。脱出するまで出血しなくなり、最後にダメージを受けてから10秒ごとにHPが10回復する。使用中は移動が遅くなる。手持ち1マス（2個まで重なる）。調薬台Lv4で作れる。"},
   /* 弾のレア度は金額基準だと全部コモン（灰色）で見分けが付かないため、
      武器の格の順に1段ずつ別々のレア度にする（β26.12.69）:
      拳銃弾コモン灰 → SMG弾アンコモン緑 → 散弾レア青 →
@@ -2259,22 +2533,22 @@ var ITEMS={
   ammo_rifle:{name:"ライフル弾",kind:"ammo",price:90,rarity:3,desc:"アサルトライフル用。150発で1スタック、2マス使う。レア度はエピック（紫）。"},
   ammo_sniper:{name:"狙撃弾",kind:"ammo",price:350,rarity:4,desc:"スナイパー用。25発で1スタック、2マス使う。レア度はレジェンダリー（橙色）。"},
   metal:{name:"金属片",kind:"material",price:900,desc:"クラフト素材。"},
-  wood:{name:"木材",kind:"material",price:500,desc:"クラフト素材。ショットガン（4個）・小型リュック（2個）のクラフト、作業台Lv2・風呂Lv2/3・スタッシュ拡張の素材、木材回収ミッションの納品に使う。"},
-  cloth:{name:"布",kind:"material",price:450,desc:"クラフト素材。"},
-  circuit:{name:"電子部品",kind:"material",price:2600,desc:"クラフト素材（貴重）。"},
+  wood:{name:"木材",kind:"material",price:700,pricePre:500,desc:"クラフト素材。ショットガン（4個）・小型リュック（2個）のクラフト、作業台Lv2・風呂Lv2/3・スタッシュ拡張の素材、木材回収ミッションの納品に使う。"},
+  cloth:{name:"布",kind:"material",price:600,pricePre:450,desc:"クラフト素材。"},
+  circuit:{name:"電子部品",kind:"material",price:3200,pricePre:2600,desc:"クラフト素材（貴重）。"},
   powder:{name:"火薬",kind:"material",price:1800,desc:"クラフト素材。"},
-  precious_metal:{name:"貴金属",kind:"material",price:7000,desc:"クラフト素材（貴重）。"},
-  armor_plate:{name:"アーマープレート",kind:"plate",price:16000,useMs:6000,desc:"使用6秒。装備中アーマーのアーマー値（耐久）を全回復する。手持ち1マス（3個まで重なる）。金属片2個でクラフト。"},
-  watch:{name:"金時計",kind:"valuable",price:2400,desc:"売れる貴重品。"},
-  gem:{name:"宝石",kind:"valuable",price:22000,rarity:4,desc:"ケース入りで2マス使う。非常に高く売れる。レジェンダリー。"},
-  vodka:{name:"ウォッカ",kind:"valuable",price:2500,desc:"大きい瓶で2マス使うウォッカ。"},
-  can:{name:"缶詰",kind:"valuable",price:800,desc:"そこそこ売れる。"},
-  cpu:{name:"CPU",kind:"valuable",price:20000,rarity:3,desc:"2マス使う。高く売れる電子部品。エピック。"},
-  gpu:{name:"GPU",kind:"valuable",price:47000,desc:"4マス（2×2）使う。非常に高く売れる電子部品。滅多に出ない。"},
-  meds_rare:{name:"高級医薬品",kind:"valuable",price:3800,desc:"箱入りで2マス使う医薬品。"},
-  battery:{name:"大型バッテリー",kind:"valuable",price:24000,desc:"2×2マス使う大型物資。高く売れる。"},
-  toolbox:{name:"工具箱",kind:"valuable",price:32000,desc:"3×2マス使う大型物資。かなり高く売れる。"},
-  painting:{name:"絵画",kind:"valuable",price:38000,desc:"3×2マス使う大型物資。かなり高く売れる。"},
+  precious_metal:{name:"貴金属",kind:"material",price:9000,pricePre:7000,desc:"クラフト素材（貴重）。"},
+  armor_plate:{name:"アーマープレート",kind:"plate",price:9000,pricePre:16000,useMs:6000,desc:"使用6秒。装備中アーマーのアーマー値（耐久）を全回復する。手持ち1マス（3個まで重なる）。金属片2個でクラフト。"},
+  watch:{name:"金時計",kind:"valuable",price:3600,pricePre:2400,desc:"売れる貴重品。"},
+  gem:{name:"宝石",kind:"valuable",price:28000,pricePre:22000,rarity:4,desc:"ケース入りで2マス使う。非常に高く売れる。レジェンダリー。"},
+  vodka:{name:"ウォッカ",kind:"valuable",price:4500,pricePre:2500,desc:"大きい瓶で2マス使うウォッカ。"},
+  can:{name:"缶詰",kind:"valuable",price:2000,pricePre:800,desc:"そこそこ売れる。"},
+  cpu:{name:"CPU",kind:"valuable",price:24000,pricePre:20000,rarity:3,desc:"2マス使う。高く売れる電子部品。エピック。"},
+  gpu:{name:"GPU",kind:"valuable",price:55000,pricePre:47000,rarity:5,rarityPre:4,sellPost:52180,desc:"4マス（2×2）使う。非常に高く売れる電子部品。滅多に出ない。"},
+  meds_rare:{name:"高級医薬品",kind:"valuable",price:5000,pricePre:3800,desc:"箱入りで2マス使う医薬品。"},
+  battery:{name:"大型バッテリー",kind:"valuable",price:28000,pricePre:24000,desc:"2×2マス使う大型物資。高く売れる。"},
+  toolbox:{name:"工具箱",kind:"valuable",price:38000,pricePre:32000,desc:"3×2マス使う大型物資。かなり高く売れる。"},
+  painting:{name:"絵画",kind:"valuable",price:45000,pricePre:38000,desc:"3×2マス使う大型物資。かなり高く売れる。"},
   backpack_s:{name:"小型リュック",kind:"backpack",price:18000,desc:"装備で持ち物が5×4マスに。"},
   backpack_m:{name:"中型リュック",kind:"backpack",price:45000,desc:"装備で持ち物が6×5マスに。"},
   backpack_l:{name:"大型リュック",kind:"backpack",price:95000,desc:"装備で持ち物が7×6マスに。クラフト/漁りで入手。"},
@@ -2287,10 +2561,10 @@ var ITEMS={
   helmet_m:{name:"防弾ヘルメット",kind:"helmet",price:40000,desc:"装備で被ダメージ-16%・出血確率-6%。"},
   helmet_l:{name:"重装ヘルメット",kind:"helmet",price:90000,desc:"装備で被ダメージ-24%・出血確率-9%。クラフト/漁りで入手。"},
   helmet_xl:{name:"特級ヘルメット",kind:"helmet",price:180000,desc:"装備で被ダメージ-32%・出血確率-12%。入手はかなり難しい。"},
-  key_storage:{name:"保管庫の鍵",kind:"key",price:6000,desc:"南倉庫の保管庫を開ける。トレーダーでも買える。漁りで見つかることもある。1回で消費。"},
-  key_med:{name:"医療保管室の鍵",kind:"key",price:9000,desc:"病院2階の医療保管室を開ける。漁りで見つかることがある。1回で消費。"},
-  key_armory:{name:"武器庫の鍵",kind:"key",price:14000,desc:"工場の武器庫を開ける。漁りで見つかることがある。1回で消費。"},
-  key_vault:{name:"金庫室の鍵",kind:"key",price:30000,desc:"銀行2階の金庫室を開ける。精鋭スカブが持っていることがある。1回で消費。"}
+  key_storage:{name:"保管庫の鍵",kind:"key",price:9000,pricePre:6000,desc:"南倉庫の保管庫を開ける。トレーダーでも買える。漁りで見つかることもある。1回で消費。"},
+  key_med:{name:"医療保管室の鍵",kind:"key",price:12000,pricePre:9000,desc:"病院2階の医療保管室を開ける。漁りで見つかることがある。1回で消費。"},
+  key_armory:{name:"武器庫の鍵",kind:"key",price:18000,pricePre:14000,desc:"工場の武器庫を開ける。漁りで見つかることがある。1回で消費。"},
+  key_vault:{name:"金庫室の鍵",kind:"key",price:40000,pricePre:30000,desc:"銀行2階の金庫室を開ける。精鋭スカブが持っていることがある。1回で消費。"}
 };
 var KEY_IDS=["key_storage","key_med","key_armory","key_vault"];
 var WEAPONS={
@@ -2371,8 +2645,12 @@ var CRAFTS=[
   {out:"sniper",n:1,need:{metal:12,circuit:6},fac:"workbench",lv:3},
   {out:"grenade",n:1,need:{powder:2,metal:2},fac:"workbench",lv:1},
   {out:"bandage",n:2,need:{cloth:2},fac:"pharmacy",lv:1},
-  {out:"medkit",n:1,need:{cloth:3,meds_rare:1},fac:"pharmacy",lv:2},
-  {out:"surgkit",n:1,need:{cloth:4,meds_rare:2},fac:"pharmacy",lv:3},
+  /* 医療キットのコスト引き下げ（β26.12.104、ワイプ後）:
+     救急キット 布3+高級医薬品1 → 布3のみ／
+     軍用救急キット 布4+高級医薬品2 → 布4+高級医薬品1 */
+  {out:"medkit",n:1,need:{cloth:3},needPre:{cloth:3,meds_rare:1},fac:"pharmacy",lv:2},
+  {out:"surgkit",n:1,need:{cloth:4,meds_rare:1},needPre:{cloth:4,meds_rare:2},fac:"pharmacy",lv:3},
+  {out:"adrenaline",n:1,need:{cloth:2,meds_rare:2},fac:"pharmacy",lv:4,afterWipe:true},
   {out:"bandage",n:4,need:{cloth:3},fac:"pharmacy",lv:3},
   {out:"ammo_pistol",n:60,need:{metal:1,powder:1},fac:"workbench",lv:1},
   {out:"ammo_smg",n:160,need:{metal:3,powder:2},fac:"workbench",lv:2},
@@ -2382,36 +2660,83 @@ var CRAFTS=[
   {out:"backpack_s",n:1,need:{cloth:4,wood:2},fac:"workbench",lv:1},
   {out:"backpack_m",n:1,need:{cloth:8,metal:2,circuit:1},fac:"workbench",lv:2},
   {out:"backpack_l",n:1,need:{cloth:12,metal:4,circuit:2},fac:"workbench",lv:3},
-  {out:"backpack_xl",n:1,need:{cloth:16,metal:6,circuit:4,powder:2},fac:"workbench",lv:3},
+  {out:"backpack_xl",n:1,need:{cloth:16,metal:6,circuit:4,powder:2},fac:"workbench",lv:4,lvPre:3},
   {out:"armor_s",n:1,need:{cloth:6,metal:2},fac:"workbench",lv:1},
   {out:"armor_m",n:1,need:{cloth:8,metal:5,circuit:1},fac:"workbench",lv:2},
   {out:"armor_l",n:1,need:{cloth:6,metal:8,circuit:3,powder:2},fac:"workbench",lv:3},
-  {out:"armor_xl",n:1,need:{metal:12,circuit:5,powder:3},fac:"workbench",lv:3},
+  {out:"armor_xl",n:1,need:{metal:12,circuit:5,powder:3},fac:"workbench",lv:4,lvPre:3},
   {out:"helmet_s",n:1,need:{metal:3,cloth:2},fac:"workbench",lv:1},
   {out:"helmet_m",n:1,need:{metal:5,circuit:1},fac:"workbench",lv:2},
   {out:"helmet_l",n:1,need:{metal:8,circuit:3},fac:"workbench",lv:3},
-  {out:"helmet_xl",n:1,need:{metal:10,circuit:5,powder:2},fac:"workbench",lv:3},
+  {out:"helmet_xl",n:1,need:{metal:10,circuit:5,powder:2},fac:"workbench",lv:4,lvPre:3},
   {out:"armor_plate",n:1,need:{metal:2},fac:"workbench",lv:1}
 ];
-function craftUnlocked(c){return !c.fac||hideoutLv(c.fac)>=(c.lv||1);}
+/* レシピの必要施設Lvと素材はワイプ前後で変わるものがある
+   （lvPre / needPre がワイプ前、lv / need がワイプ後。
+   afterWipe のレシピはワイプ前は一覧にも出さない） */
+function craftLv(c){return updateApplied()?(c.lv||1):(c.lvPre!=null?c.lvPre:(c.lv||1));}
+function craftNeed(c){return updateApplied()?c.need:(c.needPre||c.need);}
+function craftVisible(c){return updateApplied()||!c.afterWipe;}
+function craftUnlocked(c){
+  if(!craftVisible(c))return false;
+  return !c.fac||hideoutLv(c.fac)>=craftLv(c);
+}
 /* クラフト所要時間。作業台/調薬台のレベルで速くなる */
 function craftDurationMs(c){
   var kind=ITEMS[c.out].kind;
   var base=kind==="weapon"?30000:
     (kind==="backpack"||kind==="armor"||kind==="helmet")?20000:
     kind==="med"?6000:8000;
-  var mult=c.fac==="workbench"?[1,1,0.6,0.35][hideoutLv("workbench")]:
-    c.fac==="pharmacy"?[1,1,0.7,0.45][hideoutLv("pharmacy")]:1;
+  var mult=c.fac==="workbench"?[1,1,0.6,0.35,0.25][hideoutLv("workbench")]:
+    c.fac==="pharmacy"?[1,1,0.7,0.45,0.3][hideoutLv("pharmacy")]:1;
   return Math.round(base*mult);
 }
-function craftUnlocked(c){return !c.fac||hideoutLv(c.fac)>=(c.lv||1);}
+/* レシピの必要施設Lvと素材はワイプ前後で変わるものがある
+   （lvPre / needPre がワイプ前、lv / need がワイプ後。
+   afterWipe のレシピはワイプ前は一覧にも出さない） */
+function craftLv(c){return updateApplied()?(c.lv||1):(c.lvPre!=null?c.lvPre:(c.lv||1));}
+function craftNeed(c){return updateApplied()?c.need:(c.needPre||c.need);}
+function craftVisible(c){return updateApplied()||!c.afterWipe;}
+function craftUnlocked(c){
+  if(!craftVisible(c))return false;
+  return !c.fac||hideoutLv(c.fac)>=craftLv(c);
+}
+/* 製作費（β26.12.109、ワイプ後から）。完成品の売値が素材の売値合計の
+   2〜8倍あり、作って売るだけで儲かっていた（例: スナイパーは素材
+   金属片12+電子部品6の売値約₽16,500に対し売値₽35,000、特級アーマーは
+   素材約₽17,700に対し売値₽132,000）。武器・装備の価格を下げると
+   保険料（価格の10%）まで安くなるため価格は据え置き、製作費で
+   埋める: 製作費 = 完成品の売値 - 素材の売値合計 + 完成品売値の5%
+   （10₽単位に丸め）。作ってすぐ売ると売値の5%ほど損し、素材を
+   そのまま売る方が得になる。自分で使う場合は総額（素材+製作費）が
+   売値の105% = 価格の約58%（武器は約32%）で、買うより十分安い。
+   分解台の貴金属ボーナス狙い（作る→分解）も製作費で割に合わない。
+   ワイプ前は0（今まで通り無料） */
+function craftFee(c){
+  if(!updateApplied())return 0;
+  var outSell=sellPrice(c.out)*c.n;
+  /* β26.12.111: 分解した時の素材売値（分解台Lv3・満耐久）の方が
+     高い物はそちらを基準にする。軽量ベストは売値₽11,000に対し
+     分解素材（布6・金属片2・貴金属1＋ボーナス貴金属1）の売値が
+     ₽12,870あり、売値基準の製作費だと作って分解して売るだけで
+     ₽1,320儲かっていた。他の装備は売値の方が高いので不変 */
+  if(typeof canDismantle==="function"&&canDismantle(c.out)){
+    var dy=dismantleYield(c.out,gearMaxDur(c.out),3),dSell=0;
+    if(dy)Object.keys(dy).forEach(function(id){dSell+=sellPrice(id)*dy[id];});
+    if(dSell*c.n>outSell)outSell=dSell*c.n;
+  }
+  var need=craftNeed(c),matSell=0;
+  Object.keys(need).forEach(function(id){matSell+=sellPrice(id)*need[id];});
+  var fee=outSell-matSell+outSell*0.05;
+  return fee>0?Math.round(fee/10)*10:0;
+}
 function itemName(id){return ITEMS[id]?ITEMS[id].name:id;}
 /* 省略マーク: スタッシュ／インベントリ／装備欄では正式名の代わりに
    最大4文字の省略名を表示する（マス内では2文字×2行の2×2に収まる）。
    正式名は選択時の詳細とツールチップで確認できる。 */
 var ITEM_SHORT={
   pistol:"拳銃",smg:"SMG",shotgun:"SG",ar:"AR",sniper:"SR",
-  grenade:"グレ",bandage:"包帯",medkit:"救急",surgkit:"軍用",
+  grenade:"グレ",bandage:"包帯",medkit:"救急",surgkit:"軍用",adrenaline:"アドレ",
   ammo_pistol:"拳銃弾",ammo_smg:"SMG弾",ammo_shell:"散弾",
   ammo_rifle:"小銃弾",ammo_sniper:"狙撃弾",
   metal:"金属",wood:"木材",cloth:"布",circuit:"電子",powder:"火薬",
@@ -2450,15 +2775,24 @@ function eqSubText(id,dur,mag){
   if(WEAPONS[id])parts.push(magText(id,mag));
   return parts.join("・");
 }
+/* 現在の価格。pricePre がある物はワイプ前だけ旧価格（β26.12.109） */
+function itemPrice(id){
+  var it=ITEMS[id];if(!it)return 0;
+  return (!updateApplied()&&it.pricePre!=null)?it.pricePre:it.price;
+}
 function sellPrice(id){
   var it=ITEMS[id];if(!it)return 0;
+  /* sellPost はワイプ後の売値の直接指定（β26.12.110: GPU₽52,180・
+     スナイパー₽35,000・アサルト₽22,500）。ワイプ前は従来の計算 */
+  if(updateApplied()&&it.sellPost!=null)return it.sellPost;
   /* 武器は買取が渋い（ボット狩りで稼ぎすぎないように） */
-  return Math.floor(it.price*(it.kind==="weapon"?0.3:0.55));
+  return Math.floor(itemPrice(id)*(it.kind==="weapon"?0.3:0.55));
 }
 function stackValue(items){var v=0;for(var id in items)v+=sellPrice(id)*(items[id]||0);return v;}
 /* レア度: 基本はアイテム1個の金額（price）で決めるが、アイテムに
    rarity（RARITIESの添字）が指定されていればそちらを優先する
-   （宝石は₽22,000でもレジェンダリー、CPUはエピック。弾5種も金額だと全部コモンに
+   （宝石は₽28,000でもレジェンダリー、CPUはエピック、GPUはワイプ後
+   ミシックでワイプ前は rarityPre のレジェンダリー。弾5種も金額だと全部コモンに
    なるため、武器の格順にコモン〜レジェンダリーを1段ずつ割り当て）。
    タイルの枠・上辺、マップ／フィールドのコンテナ・死体の色に使う。 */
 var RARITIES=[
@@ -2478,10 +2812,11 @@ function rarityOfPrice(price){
 function itemRarity(id){
   var it=ITEMS[id];
   if(it&&it.rarity!=null){
-    var r=RARITIES[it.rarity];
-    return{tier:it.rarity,name:r.name,color:r.color};
+    var tier=(!updateApplied()&&it.rarityPre!=null)?it.rarityPre:it.rarity;
+    var r=RARITIES[tier];
+    return{tier:tier,name:r.name,color:r.color};
   }
-  return rarityOfPrice(it?it.price:0);
+  return rarityOfPrice(it?itemPrice(id):0);
 }
 function maxRarityOfItems(items){
   var best=null;
@@ -2511,7 +2846,7 @@ function containerRarity(c){
    残り、消えることはない（旧アカウント移行・脱出持ち帰りでも同様）。 */
 var ITEM_GRID={ /* id:[横,縦,スタック上限,アイコン] */
   pistol:[2,1,1,"🔫"],smg:[3,2,1,"🔫"],shotgun:[4,2,1,"🔫"],ar:[5,2,1,"🔫"],sniper:[6,2,1,"🎯"],
-  grenade:[1,1,3,"💣"],bandage:[1,1,3,"🩹"],medkit:[2,1,2,"🧰"],surgkit:[2,1,1,"⛑️"],
+  grenade:[1,1,3,"💣"],bandage:[1,1,3,"🩹"],medkit:[2,1,2,"🧰"],surgkit:[2,1,1,"⛑️"],adrenaline:[1,1,2,"💉"],
   ammo_pistol:[1,1,60,"•"],ammo_smg:[1,1,160,"•"],ammo_shell:[1,1,24,"•"],ammo_rifle:[2,1,150,"•"],ammo_sniper:[2,1,25,"•"],
   metal:[1,1,5,"🔩"],wood:[1,1,3,"🪵"],cloth:[1,1,5,"🧵"],circuit:[1,1,3,"🔌"],powder:[1,1,3,"🧨"],
   precious_metal:[1,1,1,"✨"],armor_plate:[1,1,3,"🛡️"],
@@ -2558,7 +2893,8 @@ function gearDurClamp(id,dur){
   return clamp(n,0,gearMaxDur(id));
 }
 /* ---- 銃・装備の保険（β26.12.57、装備はβ26.12.98） ----
-   対象は銃と装備（リュック・アーマー・ヘルメット）。保険料は値段の10%
+   対象は銃と装備（リュック・アーマー・ヘルメット）。保険料は基本
+   値段の10%（スナイパー₽10,000・アサルト₽5,000は insPost で直接指定）
    （β26.12.58で20%から引き下げ）。個体ごとに付く
    （タイルは ins:1、装備中は char/me の weaponInsured・bagInsured・
    armorInsured・helmetInsured）。
@@ -2570,49 +2906,88 @@ function isInsurable(id){
   return !!(WEAPONS[id]||BACKPACKS[id]||ARMORS[id]||HELMETS[id]);
 }
 function insuranceFee(id){
-  return isInsurable(id)?Math.ceil(ITEMS[id].price*INSURANCE_RATE):0;
+  if(!isInsurable(id))return 0;
+  var it=ITEMS[id];
+  /* insPost はワイプ後の保険料の直接指定（β26.12.110） */
+  if(updateApplied()&&it&&it.insPost!=null)return it.insPost;
+  return Math.ceil(itemPrice(id)*INSURANCE_RATE);
 }
 var STASH_COLS=8,STASH_BASE_ROWS=10,STASH_EXPAND_COSTS=[30000,80000,160000,320000];
+/* 初期スタッシュはβ26.12.104（ワイプ後）に4行分減らす（10行→6行）。
+   増量は今まで通り1回+2行×4回。入らない分は未配置に残り消えない */
+function stashBaseRows(){return updateApplied()?STASH_BASE_ROWS-4:STASH_BASE_ROWS;}
 var STASH_EXPAND_NEED=[{metal:3},{metal:6,wood:3},{metal:10,circuit:2},{metal:14,circuit:3}];
 var HIDEOUT={
-  /* 発電機は最大Lv2（β26.12.86）。旧Lv3は実効果がなかったため廃止。
-     既にLv3まで強化済みのアカウントは hideoutLv の上限クランプで
-     Lv2として扱われ、他施設Lv3の前提（発電機Lv2）はそのまま満たす。 */
-  generator:{name:"発電機",desc:"燃料不要。他施設の強化の前提",base:0,max:2,
-    costs:[{money:15000,need:{metal:3,circuit:1}},{money:40000,need:{metal:6,circuit:2}}],
-    effect:["他施設Lv2の前提","他施設Lv3の前提"]},
-  workbench:{name:"作業台",desc:"武器・装備・弾薬のクラフト",base:1,max:3,genReq:[0,1,2],
+  /* 発電機Lv3（発電所）と作業台・調薬台Lv4はβ26.12.104で追加し、
+     ワイプ後（2026-12-28 9:00 JST）から強化できる。maxPre は
+     ワイプ前の上限。発電機Lv3は作業台・調薬台Lv4の前提。
+     （旧Lv3は実効果がなくβ26.12.86で廃止していたが、今回は
+     Lv4施設の前提として意味を持たせて復活する） */
+  generator:{name:"発電機",desc:"燃料不要。他施設の強化の前提",base:0,max:3,maxPre:2,
+    costs:[{money:15000,need:{metal:3,circuit:1}},{money:40000,need:{metal:6,circuit:2}},
+      {money:90000,need:{metal:10,circuit:4,precious_metal:1}}],
+    effect:["他施設Lv2の前提","他施設Lv3の前提","発電所。作業台・調薬台Lv4の前提"]},
+  workbench:{name:"作業台",desc:"武器・装備・弾薬のクラフト",base:1,max:4,maxPre:3,genReq:[0,1,2,3],
     costs:[null,{money:30000,need:{metal:5,wood:3}},
-      {money:80000,need:{metal:8,circuit:3}}],
-    effect:["グレ・小型装備を作れる","クラフト速度UP＋SMG・ショットガン解放","クラフト速度UP＋AR・スナイパー解放"]},
-  pharmacy:{name:"調薬台",desc:"回復アイテムのクラフト",base:1,max:3,genReq:[0,1,2],
+      {money:80000,need:{metal:8,circuit:3}},
+      {money:160000,need:{metal:12,circuit:5,powder:2}}],
+    effect:["グレ・小型装備を作れる","クラフト速度UP＋SMG・ショットガン解放","クラフト速度UP＋AR・スナイパー解放","クラフト速度UP＋レベル4装備（特大リュック・特級アーマー・特級ヘルメット）解放"]},
+  pharmacy:{name:"調薬台",desc:"回復アイテムのクラフト",base:1,max:4,maxPre:3,genReq:[0,1,2,3],
     costs:[null,{money:20000,need:{cloth:5,meds_rare:1}},
-      {money:60000,need:{cloth:8,meds_rare:2,circuit:2}}],
-    effect:["包帯（使用4秒・HP+10・止血）を作れる","救急キット（使用6秒・HP+50）解放","軍用救急キット（使用8秒・HP+100）解放"]},
-  bath:{name:"シャワー／風呂／ジャグジー",short:"シャワー／風呂",desc:"家でのHP回復",base:1,max:3,genReq:[0,1,2],
+      {money:60000,need:{cloth:8,meds_rare:2,circuit:2}},
+      {money:120000,need:{cloth:10,meds_rare:3,circuit:3}}],
+    effect:["包帯（使用4秒・HP+10・止血）を作れる","救急キット（使用6秒・HP+50）解放","軍用救急キット（使用8秒・HP+100）解放","アドレナリン（使用10秒・出血抑制＋自動回復）解放"]},
+  /* シャワー類はβ26.12.104（ワイプ後）に少しナーフし、Lv4エステを追加。
+     自然回復（放置）は現状維持。effectPre / maxPre はワイプ前 */
+  bath:{name:"シャワー／風呂／ジャグジー／エステ",namePre:"シャワー／風呂／ジャグジー",short:"シャワー／風呂",desc:"家でのHP回復",base:1,max:4,maxPre:3,genReq:[0,1,2,3],
     costs:[null,{money:25000,need:{wood:5,cloth:3}},
-      {money:70000,need:{wood:8,metal:3,circuit:2}}],
-    effect:["放置10/分＋シャワーHP+25","放置20/分＋風呂HP+50","放置20/分＋ジャグジー10秒毎全回復"]},
+      {money:70000,need:{wood:8,metal:3,circuit:2}},
+      {money:150000,need:{wood:10,metal:6,circuit:4}}],
+    effect:["放置10/分＋シャワーHP+20（30秒毎・待ち時間中タップで+1）","放置20/分＋風呂HP+40（40秒毎・待ち時間中タップで+2）","放置20/分＋ジャグジーHP+60（45秒毎・待ち時間中タップで+3）","放置20/分＋エステHP+100（60秒毎・待ち時間中タップで+5）"],
+    effectPre:["放置10/分＋シャワーHP+25","放置20/分＋風呂HP+50","放置20/分＋ジャグジー10秒毎全回復"]},
   info:{name:"情報センター",desc:"ミッションの解放と同時進行",base:1,max:3,genReq:[0,1,2],
     costs:[null,{money:20000,need:{circuit:2}},
       {money:50000,need:{circuit:3,metal:4}}],
-    effect:["ミッション1〜8解放・同時進行1つ","ミッション9〜15解放・同時進行2つ","ミッション16〜22解放・同時進行3つ"]},
+    /* effectPre はワイプ前の文言（旧ミッション構成） */
+    effect:["レベル1〜2ミッション解放・同時進行1つ","レベル3〜4ミッション解放・同時進行2つ","レベル5〜7ミッション解放・同時進行3つ"],
+    effectPre:["ミッション1〜8解放・同時進行1つ","ミッション9〜15解放・同時進行2つ","ミッション16〜22解放・同時進行3つ"]},
   repair:{name:"修理台",desc:"防具・銃の修理素材が減る",base:0,max:3,genReq:[0,1,2],
     costs:[{money:20000,need:{metal:4}},{money:60000,need:{metal:8,circuit:2}},
       {money:140000,need:{metal:12,circuit:4,powder:2}}],
-    effect:["修理素材 -30%（アーマーは金属片1個）","修理素材 -60%（アーマーは布1個）","修理素材 -85%（アーマーは無料）"]},
+    effect:["修理素材・費用 -30%（アーマーは金属片1個）","修理素材・費用 -60%（アーマーは布1個）","修理素材・費用 -85%（アーマーの素材は無料）"],
+    effectPre:["修理素材 -30%（アーマーは金属片1個）","修理素材 -60%（アーマーは布1個）","修理素材 -85%（アーマーは無料）"]},
+  /* 分解はβ26.12.104（ワイプ後）に大幅強化。effectPre はワイプ前 */
   dismantle:{name:"分解台",desc:"不要な装備を素材に分解",base:1,max:3,genReq:[0,1,2],
     costs:[null,{money:25000,need:{metal:5,circuit:1}},
       {money:70000,need:{metal:9,circuit:3,powder:1}}],
-    effect:["素材回収率50%（耐久で増減）","素材回収率70%","素材回収率90%"]},
+    effect:["素材回収率80%（端数切り上げ・耐久の影響小）","素材回収率100%＋貴金属ボーナス","素材回収率100%（耐久無関係・破損品も満額）＋貴金属ボーナス大"],
+    effectPre:["素材回収率50%（耐久で増減）","素材回収率70%","素材回収率90%"]},
   training:{name:"訓練場",desc:"出血しにくくなる",base:0,max:3,
     costs:[{money:15000,need:{cloth:5}},{money:45000,need:{cloth:8,meds_rare:2}},
       {money:100000,need:{cloth:12,meds_rare:3,circuit:2}}],
     effect:["出血確率 -15%","出血確率 -30%","出血確率 -45%"]}
 };
+/* 施設の上限はワイプ前後で変わる（maxPre → max） */
+function facilityMax(key){
+  var f=HIDEOUT[key];
+  if(!f)return 3;
+  return updateApplied()?f.max:(f.maxPre!=null?f.maxPre:f.max);
+}
+function facilityEffect(key,lv){
+  var f=HIDEOUT[key];
+  if(!f||lv<1)return "";
+  var arr=(!updateApplied()&&f.effectPre)?f.effectPre:f.effect;
+  return arr[lv-1]||"";
+}
+function facilityName(key,lv){
+  var f=HIDEOUT[key];
+  if(key==="generator"&&lv>=3)return "発電所";
+  if(f&&!updateApplied()&&f.namePre)return f.namePre;
+  return f?f.name:key;
+}
 function hideoutLv(key){
   var f=HIDEOUT[key];
-  var base=f?(f.base||0):0,max=f?f.max:3;
+  var base=f?(f.base||0):0,max=facilityMax(key);
   if(typeof Account==="undefined"||!Account||!Account.hideout)return base;
   var v=Account.hideout[key];
   return clamp(v==null?base:v,0,max);
@@ -2666,6 +3041,20 @@ function repairCost(id,dur){
   }
   return cost;
 }
+/* 修理費用（β26.12.111、ワイプ後から。ワイプ前は0）。
+   耐久が減った分×売値の50%が目安で、修理台の割引
+   （素材と同じ -30%/-60%/-85%）がかかる。素材だけだと
+   壊れた高額装備（特級アーマー: 売値₽33,000→修理で₽132,000）を
+   金属片1個＋布1個で直して売る稼ぎができていたため。
+   自分で使う分にはクラフト総額（売値の約105%）より十分安い */
+function repairFee(id,dur){
+  if(!updateApplied()||!isGear(id))return 0;
+  var max=gearMaxDur(id);
+  if(!max||dur>=max)return 0;
+  var missing=1-clamp(dur/max,0,1);
+  var disc=[1,0.7,0.4,0.15][hideoutLv("repair")];
+  return Math.round(sellPrice(id)*missing*0.5*disc/10)*10;
+}
 function costText(cost){
   var keys=Object.keys(cost);
   if(!keys.length)return"素材なし";
@@ -2674,8 +3063,12 @@ function costText(cost){
   }).join("、");
 }
 /* 分解台: 不要な装備（武器・リュック・アーマー・ヘルメット）を素材に戻す。
-   基準量はクラフト素材と同等で、分解台Lvの回収率（50/70/90%）と
-   耐久（破損品は少なくなる）で実際の取得量が決まる。最低でも金属片1個。 */
+   基準量はクラフト素材と同等。ワイプ前は回収率50/70/90%・切り捨て・
+   耐久で増減（破損品は少なくなる）。β26.12.104（ワイプ後）は大幅強化:
+   回収率80/100/100%・端数切り上げ、耐久の影響はLv1で小・Lv2で微・
+   Lv3は耐久無関係（破損品も満額）。Lv2以上は値段の高い装備ほど
+   貴金属ボーナスが付く（クラフト素材には含まれないので
+   クラフト→分解の無限増殖にはならない）。最低でも金属片1個。 */
 var DISMANTLE_YIELD={
   pistol:{metal:3},smg:{metal:6,circuit:2},shotgun:{metal:8,wood:4},
   ar:{metal:10,circuit:4,powder:2},sniper:{metal:12,circuit:6},
@@ -2689,29 +3082,51 @@ var DISMANTLE_YIELD={
   helmet_l:{metal:8,circuit:3},helmet_xl:{metal:10,circuit:5,powder:2}
 };
 function canDismantle(id){return !!DISMANTLE_YIELD[id];}
-function dismantleYield(id,dur){
+function dismantleRate(){
+  var lv=hideoutLv("dismantle");
+  return updateApplied()?([0,0.8,1,1][lv]||0.8):([0,0.5,0.7,0.9][lv]||0.5);
+}
+function dismantleYield(id,dur,lvOverride){
   var base=DISMANTLE_YIELD[id];
   if(!base)return null;
-  var rate=[0,0.5,0.7,0.9][hideoutLv("dismantle")]||0.5;
+  var lv=lvOverride!=null?lvOverride:hideoutLv("dismantle");
+  var rate=lvOverride!=null?(updateApplied()?([0,0.8,1,1][lv]||0.8)
+    :([0,0.5,0.7,0.9][lv]||0.5)):dismantleRate();
+  var post=updateApplied();
   var factor=1;
   if(isGear(id)){
     var ratio=clamp((dur!=null?dur:gearMaxDur(id))/gearMaxDur(id),0,1);
-    factor=0.4+0.6*ratio;
+    factor=post?(lv>=3?1:lv>=2?0.85+0.15*ratio:0.7+0.3*ratio)
+               :(0.4+0.6*ratio);
   }
   var out={};
   Object.keys(base).forEach(function(mid){
-    var n=Math.floor(base[mid]*rate*factor);
+    var n=post?Math.ceil(base[mid]*rate*factor)
+              :Math.floor(base[mid]*rate*factor);
     if(n<=0&&base[mid]>=4)n=1;
     if(n>0)out[mid]=n;
   });
+  if(post&&lv>=2){ /* 貴金属ボーナス: 高い装備ほど多い。銃は売値基準
+     （価格基準だとクラフト→分解→素材売却で儲かるため。β26.12.110） */
+    var price=WEAPONS[id]?sellPrice(id):itemPrice(id);
+    var bonus=price>=90000?(lv>=3?3:2):price>=40000?(lv>=3?2:1):
+              price>=15000?(lv>=3?1:0):0;
+    if(bonus>0)out.precious_metal=(out.precious_metal||0)+bonus;
+  }
   if(!Object.keys(out).length)out.metal=1;
   return out;
 }
 /* スタックするのは回復・弾・グレだけ（グレは1マスに3個まで、
    救急キットは2マスに2個まで）。それ以外は同じアイテムでも
    1個ごとに別のマスを使う（鍵・素材・貴重品も含む）。 */
+/* リュックのマス目サイズはβ26.12.104（ワイプ後）に小さくする。
+   容量（BACKPACKS）は変えず、S（2×2）もそのまま。
+   M 3×2→2×2、L 4×3→3×2、XL 4×4→3×3（スタッシュ圧迫対策） */
+var BACKPACK_GRID_POST={backpack_m:[2,2],backpack_l:[3,2],backpack_xl:[3,3]};
 function gridSpec(id){
   var g=ITEM_GRID[id]||[1,1,1,"📦"];
+  if(updateApplied()&&BACKPACK_GRID_POST[id])
+    g=[BACKPACK_GRID_POST[id][0],BACKPACK_GRID_POST[id][1],g[2],g[3]];
   var kind=ITEMS[id]?ITEMS[id].kind:"";
   var stack=(kind==="med"||kind==="ammo"||kind==="grenade"||kind==="plate")?g[2]:1;
   return{w:g[0],h:g[1],stack:stack,icon:g[3]};
@@ -2870,18 +3285,21 @@ function tileHTML(p,opts){
   var style=opts.inTray?"":('left:'+(p.x/opts.cols*100)+'%;top:'+(p.y/opts.rows*100)+
     '%;width:'+(s.w/opts.cols*100)+'%;height:'+(s.h/opts.rows*100)+'%');
   var rar=itemRarity(p.id);
+  /* 一括売却の複数選択（selectedKeys） */
+  var multi=!!(opts.selectedKeys&&opts.selectedKeys[p.key]);
   /* 検索中の物はレア度も伏せる */
-  var cls="tile k-"+(it?it.kind:"misc")+(hidden?"":(" r"+rar.tier))+(opts.selectedKey===p.key?" sel":"")+(hidden?" hidden-item":"");
+  var cls="tile k-"+(it?it.kind:"misc")+(hidden?"":(" r"+rar.tier))+(opts.selectedKey===p.key||multi?" sel":"")+(multi?" multi-sel":"")+(hidden?" hidden-item":"");
   if(hidden)return '<div class="'+cls+'" data-key="'+p.key+'" style="'+style+'">'+
     '<span class="ic">🔍</span><span class="tn">検索中…</span></div>';
   var durNow=isGear(p.id)?gearDurClamp(p.id,p.dur):null;
   var magNow=WEAPONS[p.id]?weaponMag(p.id,p.mag):null;
   return '<div class="'+cls+'" data-key="'+p.key+'" style="'+style+'" title="'+
-    esc(it.name+"（"+rar.name+"・"+fmtMoney(it.price)+
+    esc(it.name+"（"+rar.name+"・"+fmtMoney(itemPrice(p.id))+
       (magNow!=null?"・"+magText(p.id,magNow):"")+
       (durNow!=null?"・"+durText(p.id,durNow):"")+
       (p.ins?"・🛡️保険加入中":"")+"）")+'">'+
     (p.ins?'<span class="ins-badge">🛡️</span>':"")+
+    (multi?'<span class="multi-check">✓</span>':"")+
     '<span class="ic">'+spec.icon+'</span><span class="tn">'+esc(itemShort(p.id))+'</span>'+
     (p.n>1?'<span class="cnt">×'+p.n+'</span>':"")+
     (magNow!=null?'<span class="mag-num'+(magNow<=0?" empty":"")+'">'+
@@ -2962,7 +3380,7 @@ function renderGridBoard(el,opts){
   if(opts.overflow&&opts.overflow.length){
     trayHTML='<div class="overflow-label">未配置（入らない分・消えていません）</div>'+
       '<div class="overflow-tray" style="--tray:'+trayTilePx(opts.overflow.length)+'px">'+opts.overflow.map(function(p){
-        return tileHTML(p,{inTray:true,selectedKey:opts.selectedKey});
+        return tileHTML(p,{inTray:true,selectedKey:opts.selectedKey,selectedKeys:opts.selectedKeys});
       }).join("")+'</div>';
   }
   el.innerHTML=boardHTML+trayHTML;
@@ -3424,7 +3842,7 @@ function showItemDetail(p,btnMode){
   function row(label,value){rows.push('<div class="id-row"><span>'+label+
     '</span><b>'+value+'</b></div>');}
   row("売値",fmtMoney(sell)+(n>1?"（1個 "+fmtMoney(sellPrice(p.id))+"）":""));
-  row("購入価格",fmtMoney(it.price)+(n>1?" /個":""));
+  row("購入価格",fmtMoney(itemPrice(p.id))+(n>1?" /個":""));
   row("レア度",'<span style="color:'+rar.color+'">'+rar.name+"</span>");
   row("サイズ",s.w+"×"+s.h+"マス");
   if(isGear(p.id))row(ARMORS[p.id]?"アーマー値":"耐久",
@@ -3438,7 +3856,8 @@ function showItemDetail(p,btnMode){
     row("リロード",(w.reload/1000)+"秒");
   }
   if(it.kind==="med"){
-    row("回復量","HP+"+it.heal);
+    if(p.id==="adrenaline")row("効果","出血抑制＋10秒毎HP+10");
+    else row("回復量","HP+"+it.heal);
     row("使用時間",Math.round((it.useMs||4000)/1000)+"秒");
   }
   if(BACKPACKS[p.id])
@@ -3469,16 +3888,26 @@ function hideItemDetail(){
 }
 
 
-/* ================= ミッション（22個・段階解放） ================= */
-/* 毎週固定: fixed:true の情報網I・II（情報センター強化。次帯の解放と同時進行数を担う）は
-   週替わりでミッションを差し替える時も毎週同じ内容・同じ位置（8番目・15番目）・同じidで残す。
-   type: killBot/killPlayer/lootBox/lootCorpse/extract/reach/deliver/grenadeKill/weaponKill/extractValue/heal/craft/sellValue/raidGear
+/* ================= ミッション ================= */
+/* ワイプ前（2026-12-28 9:00 JSTまで）は MISSIONS_BASE の22個。
+   ワイプ後からはレベル制（β26.12.104）: レベル1〜7の候補プール
+   （MISSION_POOLS）から週ごとに抽選し、全23個になる。
+     情報センターLv1範囲: レベル1から2つ → レベル2から5つ → 情報網I
+     情報センターLv2範囲: レベル3から3つ → レベル4から4つ → 情報網II
+     情報センターLv3範囲: レベル5から3つ → レベル6から3つ → レベル7から1つ
+   抽選はワイプ（週）の開始時刻だけを種にするので、同じワイプの
+   間は全員共通で同じ内容・同じ順番（β26.12.106で確認・明記。
+   アカウントや端末は種に含めない。進行状態だけ各自）。
+   情報網I・II（fixed）は毎週同じ位置（8番目・16番目）。
+   type: killBot/killElite/killPlayer/lootBox/lootCorpse/extract/
+     extractStreak/flawlessExtract/lowHpExtract/reach/deliver/
+     grenadeKill/weaponKill/extractValue/heal/craft/sellValue/
+     raidGear/raidKills/allKeys/hideoutAll/upgrade
    reach の zone は建物idに加えて鍵部屋id（vault=銀行2階の金庫室）も使える。
    raidGear はレイド開始時の装備判定（startRaid参照）。
-   MISSIONS_BASE は今週（2026-12-21の週）までの内容。来週
-   （2026-12-28 9:00 JSTのワイプ）からは MISSION_VARIANTS の
-   差し替え候補が週ごとに少しずつ入れ替わる（missionsForWeek参照）。
-   対人ミッション（killPlayer）も来週から候補に入る。 */
+   raidKills は1レイド内の合計キル数、allKeys は1レイドで
+   全鍵部屋（保管庫・武器庫・医療保管室・金庫室）を巡る、
+   hideoutAll は全施設最大レベル。 */
 var MISSIONS_BASE=[
  {id:"m01",t:"初レイド",d:"レイドから1回脱出する",type:"extract",target:1,reward:6000},
  {id:"m02",t:"漁りの基本",d:"コンテナを5個漁る",type:"lootBox",target:5,reward:6000},
@@ -3503,70 +3932,160 @@ var MISSIONS_BASE=[
  {id:"m25",t:"重課金おじさん",d:"レベル4装備2種（特級アーマー・特級ヘルメット）とリュック、スナイパーライフルを装備してレイドに行く",type:"raidGear",target:1,reward:50000},
  {id:"m26",t:"金庫室侵入",d:"銀行2階の金庫室に入る",type:"reach",zone:"vault",target:1,reward:30000}
 ];
-/* 週替わりの差し替え候補（β26.12.63）。idごとに候補2つと offset を持つ。
-   各枠は「通常→候補A→候補B」を3週ずつ持ち回り、offset をずらすことで
-   毎週4〜6枠だけが入れ替わる（全員同じ週は同じ内容）。
-   情報網I・II（fixed）と初レイド・発電機・作業台・重課金・金庫室は
-   候補を持たず毎週同じ。対人ミッションは m18 の候補A（来週から）と
-   m15 の候補B に入る。 */
-var MISSION_VARIANTS={
- m02:{offset:3,variants:[
-  {t:"漁りの達人I",d:"コンテナを8個漁る",type:"lootBox",target:8,reward:7000},
-  {t:"死体漁り",d:"死体を3体漁る",type:"lootCorpse",target:3,reward:7000}]},
- m03:{offset:1,variants:[
-  {t:"スカブ狩りII",d:"ボットを8体倒す",type:"killBot",target:8,reward:10000},
-  {t:"ピストルの腕",d:"ピストルで3体倒す",type:"weaponKill",weapon:"pistol",target:3,reward:9000}]},
- m04:{offset:2,variants:[
-  {t:"木材回収",d:"木材を8個納品する",type:"deliver",item:"wood",target:8,reward:6000},
-  {t:"布回収",d:"布を6個納品する",type:"deliver",item:"cloth",target:6,reward:6000}]},
- m05:{offset:4,variants:[
-  {t:"工場調査",d:"工場に入る",type:"reach",zone:"factory",target:1,reward:9000},
-  {t:"商店調査",d:"商店に入る",type:"reach",zone:"shop",target:1,reward:9000}]},
- m06:{offset:0,variants:[
-  {t:"生還者II",d:"レイドから5回脱出する",type:"extract",target:5,reward:14000},
-  {t:"応急処置",d:"レイド中に回復アイテムを3回使う",type:"heal",target:3,reward:8000}]},
- m09:{offset:5,variants:[
-  {t:"風呂設置",d:"シャワーをLv2（風呂）にする（ハイドアウト）",type:"upgrade",fac:"bath",target:2,reward:14000},
-  {t:"分解台強化",d:"分解台をLv2にする（ハイドアウト）",type:"upgrade",fac:"dismantle",target:2,reward:14000}]},
- m10:{offset:1,variants:[
-  {t:"事務所調査",d:"事務所に入る",type:"reach",zone:"office",target:1,reward:12000},
-  {t:"商店調査II",d:"商店に入る",type:"reach",zone:"shop",target:1,reward:12000}]},
- m11:{offset:2,variants:[
-  {t:"火薬回収",d:"火薬を3個納品する",type:"deliver",item:"powder",target:3,reward:12000},
-  {t:"医薬品回収",d:"高級医薬品を2個納品する",type:"deliver",item:"meds_rare",target:2,reward:12000}]},
- m12:{offset:3,variants:[
-  {t:"職人II",d:"クラフトを6回行う",type:"craft",target:6,reward:14000},
-  {t:"商人の卵",d:"累計5万₽分を売却する",type:"sellValue",target:50000,reward:12000}]},
- m15:{offset:0,variants:[
-  {t:"大物持ち帰りII",d:"売却額4万₽以上の戦利品を持って脱出する",type:"extractValue",target:40000,reward:20000},
-  {t:"対人戦I",d:"プレイヤーを1人倒す",type:"killPlayer",target:1,reward:20000}]},
- m17:{offset:1,variants:[
-  {t:"保管庫侵入",d:"南倉庫の保管庫に入る",type:"reach",zone:"storage",target:1,reward:20000},
-  {t:"工場制圧",d:"工場に入る",type:"reach",zone:"factory",target:1,reward:18000}]},
- m18:{offset:4,variants:[
-  {t:"対人戦II",d:"プレイヤーを2人倒す",type:"killPlayer",target:2,reward:30000},
-  {t:"爆発物取扱II",d:"グレネードで5体倒す",type:"grenadeKill",target:5,reward:24000}]},
- m19:{offset:2,variants:[
-  {t:"商人II",d:"累計15万₽分を売却する",type:"sellValue",target:150000,reward:22000},
-  {t:"職人III",d:"クラフトを10回行う",type:"craft",target:10,reward:20000}]},
- m24:{offset:7,variants:[
-  {t:"伝説のレイダーII",d:"売却額8万₽以上の戦利品を持って脱出する",type:"extractValue",target:80000,reward:50000},
-  {t:"大商人",d:"累計20万₽分を売却する",type:"sellValue",target:200000,reward:30000}]}
-};
-/* 週替わり開始: 2026-12-28 9:00 JST（月曜ワイプ）= 2026-12-28 0:00 UTC */
-var MISSION_ROTATION_START=Date.UTC(2026,11,28,0,0,0);
-function missionsForWeek(weekStart){
-  if(weekStart<MISSION_ROTATION_START)return MISSIONS_BASE.slice();
-  var weekIndex=Math.round((weekStart-MISSION_ROTATION_START)/(7*24*3600*1000));
-  return MISSIONS_BASE.map(function(base){
-    var pool=MISSION_VARIANTS[base.id];
-    if(!pool)return base; /* 情報網I・IIなど毎週固定 */
-    var idx=Math.floor((weekIndex+pool.offset)/3)%3;
-    if(idx===0)return base;
-    var v=Object.assign({},pool.variants[idx-1]);
-    v.id=base.id; /* 進行状態はワイプで消えるので枠のidを引き継ぐ */
-    return v;
+/* レベル別ミッション候補（β26.12.104）。レベル1は脱出1回程度、
+   レベル7は重課金おじさん・家完成・全鍵部屋巡り級。
+   id はプール内で一意（進行状態のキー。ワイプで消える） */
+var MISSION_POOLS={
+1:[
+ {id:"L1-extract",t:"初レイド",d:"レイドから1回脱出する",type:"extract",target:1,reward:6000},
+ {id:"L1-loot",t:"漁りの基本",d:"コンテナを3個漁る",type:"lootBox",target:3,reward:5000},
+ {id:"L1-kill",t:"スカブ狩り入門",d:"ボットを2体倒す",type:"killBot",target:2,reward:6000},
+ {id:"L1-metal",t:"金属片回収",d:"金属片を3個納品する",type:"deliver",item:"metal",target:3,reward:5000},
+ {id:"L1-cloth",t:"布回収",d:"布を4個納品する",type:"deliver",item:"cloth",target:4,reward:5000},
+ {id:"L1-warehouse",t:"南倉庫調査",d:"南倉庫に入る",type:"reach",zone:"warehouse",target:1,reward:5000},
+ {id:"L1-house",t:"民家調査",d:"北西の民家に入る",type:"reach",zone:"house1",target:1,reward:5000},
+ {id:"L1-shop",t:"商店調査",d:"商店に入る",type:"reach",zone:"shop",target:1,reward:6000},
+ {id:"L1-craft",t:"初クラフト",d:"クラフトを1回行う",type:"craft",target:1,reward:5000},
+ {id:"L1-heal",t:"応急処置",d:"レイド中に回復アイテムを1回使う",type:"heal",target:1,reward:5000},
+ {id:"L1-sell",t:"初売却",d:"累計5,000₽分を売却する",type:"sellValue",target:5000,reward:5000},
+ {id:"L1-corpse",t:"死体漁り入門",d:"死体を1体漁る",type:"lootCorpse",target:1,reward:6000}
+],
+2:[
+ {id:"L2-extract",t:"生還者I",d:"レイドから3回脱出する",type:"extract",target:3,reward:10000},
+ {id:"L2-kill",t:"スカブ狩りI",d:"ボットを5体倒す",type:"killBot",target:5,reward:9000},
+ {id:"L2-loot",t:"漁りの達人I",d:"コンテナを8個漁る",type:"lootBox",target:8,reward:8000},
+ {id:"L2-gen",t:"発電機設置",d:"発電機をLv1にする（ハイドアウト）",type:"upgrade",fac:"generator",target:1,reward:10000},
+ {id:"L2-hospital",t:"病院調査",d:"病院に入る",type:"reach",zone:"hospital",target:1,reward:9000},
+ {id:"L2-factory",t:"工場調査",d:"工場に入る",type:"reach",zone:"factory",target:1,reward:9000},
+ {id:"L2-office",t:"事務所調査",d:"事務所に入る",type:"reach",zone:"office",target:1,reward:9000},
+ {id:"L2-circuit",t:"電子部品回収",d:"電子部品を2個納品する",type:"deliver",item:"circuit",target:2,reward:10000},
+ {id:"L2-wood",t:"木材回収",d:"木材を5個納品する",type:"deliver",item:"wood",target:5,reward:7000},
+ {id:"L2-craft",t:"職人I",d:"クラフトを3回行う",type:"craft",target:3,reward:8000},
+ {id:"L2-sell",t:"商人の卵",d:"累計3万₽分を売却する",type:"sellValue",target:30000,reward:9000},
+ {id:"L2-pistol",t:"ピストルの腕",d:"ピストルで3体倒す",type:"weaponKill",weapon:"pistol",target:3,reward:9000},
+ {id:"L2-value",t:"大物持ち帰り入門",d:"売却額1.5万₽以上の戦利品を持って脱出する",type:"extractValue",target:15000,reward:10000},
+ {id:"L2-heal",t:"応急処置II",d:"レイド中に回復アイテムを3回使う",type:"heal",target:3,reward:8000},
+ {id:"L2-corpse",t:"死体漁り",d:"死体を3体漁る",type:"lootCorpse",target:3,reward:8000}
+],
+3:[
+ {id:"L3-extract",t:"生還者II",d:"レイドから5回脱出する",type:"extract",target:5,reward:14000},
+ {id:"L3-kill",t:"スカブ狩りII",d:"ボットを8体倒す",type:"killBot",target:8,reward:13000},
+ {id:"L3-elite",t:"精鋭狩り入門",d:"精鋭スカブを1体倒す",type:"killElite",target:1,reward:16000},
+ {id:"L3-loot",t:"漁りの達人II",d:"コンテナを12個漁る",type:"lootBox",target:12,reward:11000},
+ {id:"L3-bank",t:"銀行調査",d:"銀行に入る",type:"reach",zone:"bank",target:1,reward:14000},
+ {id:"L3-storage",t:"保管庫侵入",d:"南倉庫の保管庫（鍵部屋）に入る",type:"reach",zone:"storage",target:1,reward:16000},
+ {id:"L3-powder",t:"火薬回収",d:"火薬を3個納品する",type:"deliver",item:"powder",target:3,reward:12000},
+ {id:"L3-meds",t:"医薬品回収",d:"高級医薬品を2個納品する",type:"deliver",item:"meds_rare",target:2,reward:12000},
+ {id:"L3-nade",t:"爆発物取扱",d:"グレネードで2体倒す",type:"grenadeKill",target:2,reward:14000},
+ {id:"L3-craft",t:"職人II",d:"クラフトを6回行う",type:"craft",target:6,reward:12000},
+ {id:"L3-sell",t:"商人I",d:"累計6万₽分を売却する",type:"sellValue",target:60000,reward:13000},
+ {id:"L3-workbench",t:"作業台強化I",d:"作業台をLv2にする（SMG・ショットガン解放）",type:"upgrade",fac:"workbench",target:2,reward:16000},
+ {id:"L3-pharmacy",t:"調薬台強化",d:"調薬台をLv2にする（救急キット解放）",type:"upgrade",fac:"pharmacy",target:2,reward:14000},
+ {id:"L3-bath",t:"風呂設置",d:"シャワーをLv2（風呂）にする（ハイドアウト）",type:"upgrade",fac:"bath",target:2,reward:14000},
+ {id:"L3-smg",t:"SMGの腕",d:"サブマシンガンで5体倒す",type:"weaponKill",weapon:"smg",target:5,reward:13000},
+ {id:"L3-value",t:"大物持ち帰り",d:"売却額3万₽以上の戦利品を持って脱出する",type:"extractValue",target:30000,reward:16000}
+],
+4:[
+ {id:"L4-extract",t:"生還者III",d:"レイドから8回脱出する",type:"extract",target:8,reward:20000},
+ {id:"L4-kill",t:"スカブ狩りIII",d:"ボットを12体倒す",type:"killBot",target:12,reward:18000},
+ {id:"L4-elite",t:"精鋭狩りI",d:"精鋭スカブを2体倒す",type:"killElite",target:2,reward:24000},
+ {id:"L4-pvp",t:"対人戦I",d:"プレイヤーを1人倒す",type:"killPlayer",target:1,reward:22000},
+ {id:"L4-loot",t:"漁りの達人III",d:"コンテナを18個漁る",type:"lootBox",target:18,reward:16000},
+ {id:"L4-armory",t:"武器庫侵入",d:"工場の武器庫（鍵部屋）に入る",type:"reach",zone:"armory",target:1,reward:22000},
+ {id:"L4-medstore",t:"医療保管室侵入",d:"病院2階の医療保管室（鍵部屋）に入る",type:"reach",zone:"medstore",target:1,reward:22000},
+ {id:"L4-precious",t:"貴金属回収",d:"貴金属を2個納品する",type:"deliver",item:"precious_metal",target:2,reward:20000},
+ {id:"L4-circuit",t:"電子部品回収II",d:"電子部品を6個納品する",type:"deliver",item:"circuit",target:6,reward:20000},
+ {id:"L4-nade",t:"爆発物取扱II",d:"グレネードで4体倒す",type:"grenadeKill",target:4,reward:20000},
+ {id:"L4-craft",t:"職人III",d:"クラフトを10回行う",type:"craft",target:10,reward:18000},
+ {id:"L4-sell",t:"商人II",d:"累計10万₽分を売却する",type:"sellValue",target:100000,reward:20000},
+ {id:"L4-workbench",t:"作業台強化II",d:"作業台をLv3にする（AR・スナイパー解放）",type:"upgrade",fac:"workbench",target:3,reward:26000},
+ {id:"L4-pharmacy",t:"調薬台強化II",d:"調薬台をLv3にする（軍用救急キット解放）",type:"upgrade",fac:"pharmacy",target:3,reward:24000},
+ {id:"L4-gen",t:"発電機強化",d:"発電機をLv2にする（他施設Lv3の前提）",type:"upgrade",fac:"generator",target:2,reward:22000},
+ {id:"L4-knife",t:"ナイフの腕",d:"ナイフで2体倒す",type:"weaponKill",weapon:"knife",target:2,reward:22000},
+ {id:"L4-sniper",t:"狙撃手入門",d:"スナイパーライフルで3体倒す",type:"weaponKill",weapon:"sniper",target:3,reward:22000},
+ {id:"L4-value",t:"大物持ち帰りII",d:"売却額4.5万₽以上の戦利品を持って脱出する",type:"extractValue",target:45000,reward:24000},
+ {id:"L4-raidkills",t:"1レイド5キル",d:"1度のレイドで合計5体倒す（スカブ＋プレイヤー）",type:"raidKills",target:5,reward:24000},
+ {id:"L4-corpse",t:"死体漁りII",d:"死体を8体漁る",type:"lootCorpse",target:8,reward:16000}
+],
+5:[
+ {id:"L5-extract",t:"生還者IV",d:"レイドから12回脱出する",type:"extract",target:12,reward:30000},
+ {id:"L5-kill",t:"スカブ狩りIV",d:"ボットを18体倒す",type:"killBot",target:18,reward:26000},
+ {id:"L5-elite",t:"精鋭狩りII",d:"精鋭スカブを4体倒す",type:"killElite",target:4,reward:36000},
+ {id:"L5-pvp",t:"対人戦II",d:"プレイヤーを2人倒す",type:"killPlayer",target:2,reward:34000},
+ {id:"L5-loot",t:"漁りの達人IV",d:"コンテナを25個漁る",type:"lootBox",target:25,reward:24000},
+ {id:"L5-vault",t:"金庫室侵入",d:"銀行2階の金庫室（鍵部屋）に入る",type:"reach",zone:"vault",target:1,reward:32000},
+ {id:"L5-gpu",t:"GPU納品",d:"GPUを1個納品する",type:"deliver",item:"gpu",target:1,reward:40000},
+ {id:"L5-gem",t:"宝石納品",d:"宝石を2個納品する",type:"deliver",item:"gem",target:2,reward:36000},
+ {id:"L5-nade",t:"爆発物取扱III",d:"グレネードで6体倒す",type:"grenadeKill",target:6,reward:30000},
+ {id:"L5-craft",t:"職人IV",d:"クラフトを15回行う",type:"craft",target:15,reward:26000},
+ {id:"L5-sell",t:"商人III",d:"累計18万₽分を売却する",type:"sellValue",target:180000,reward:30000},
+ {id:"L5-gen",t:"発電所建設",d:"発電機をLv3（発電所）にする（作業台・調薬台Lv4の前提）",type:"upgrade",fac:"generator",target:3,reward:40000},
+ {id:"L5-workbench",t:"作業台強化III",d:"作業台をLv4にする（レベル4装備解放）",type:"upgrade",fac:"workbench",target:4,reward:45000},
+ {id:"L5-pharmacy",t:"調薬台強化III",d:"調薬台をLv4にする（アドレナリン解放）",type:"upgrade",fac:"pharmacy",target:4,reward:42000},
+ {id:"L5-bath",t:"ジャグジー設置",d:"風呂をLv3（ジャグジー）にする（ハイドアウト）",type:"upgrade",fac:"bath",target:3,reward:32000},
+ {id:"L5-flawless",t:"無傷の生還",d:"ダメージを受けずに脱出する",type:"flawlessExtract",target:1,reward:34000},
+ {id:"L5-streak",t:"連続生還I",d:"3回連続で脱出する（死亡でリセット）",type:"extractStreak",target:3,reward:32000},
+ {id:"L5-value",t:"大物持ち帰りIII",d:"売却額6万₽以上の戦利品を持って脱出する",type:"extractValue",target:60000,reward:38000},
+ {id:"L5-raidkills",t:"1レイド7キル",d:"1度のレイドで合計7体倒す（スカブ＋プレイヤー）",type:"raidKills",target:7,reward:38000}
+],
+6:[
+ {id:"L6-extract",t:"生還者V",d:"レイドから18回脱出する",type:"extract",target:18,reward:45000},
+ {id:"L6-kill",t:"スカブ狩りV",d:"ボットを25体倒す",type:"killBot",target:25,reward:40000},
+ {id:"L6-elite",t:"精鋭狩りIII",d:"精鋭スカブを6体倒す",type:"killElite",target:6,reward:55000},
+ {id:"L6-loot",t:"漁りの達人V",d:"コンテナを35個漁る",type:"lootBox",target:35,reward:36000},
+ {id:"L6-gpu",t:"GPU納品II",d:"GPUを2個納品する",type:"deliver",item:"gpu",target:2,reward:70000},
+ {id:"L6-painting",t:"絵画納品",d:"絵画を1個納品する",type:"deliver",item:"painting",target:1,reward:42000},
+ {id:"L6-battery",t:"大型バッテリー納品",d:"大型バッテリーを2個納品する",type:"deliver",item:"battery",target:2,reward:44000},
+ {id:"L6-nade",t:"爆発物取扱IV",d:"グレネードで9体倒す",type:"grenadeKill",target:9,reward:45000},
+ {id:"L6-craft",t:"職人V",d:"クラフトを22回行う",type:"craft",target:22,reward:40000},
+ {id:"L6-sell",t:"大商人",d:"累計30万₽分を売却する",type:"sellValue",target:300000,reward:45000},
+ {id:"L6-repair",t:"修理台完成",d:"修理台をLv3にする（アーマー修理無料）",type:"upgrade",fac:"repair",target:3,reward:50000},
+ {id:"L6-dismantle",t:"分解台完成",d:"分解台をLv3にする（回収率100%・耐久無関係＋貴金属ボーナス大）",type:"upgrade",fac:"dismantle",target:3,reward:48000},
+ {id:"L6-training",t:"訓練場完成",d:"訓練場をLv3にする（出血確率-45%）",type:"upgrade",fac:"training",target:3,reward:48000},
+ {id:"L6-value",t:"伝説のレイダー",d:"売却額9万₽以上の戦利品を持って脱出する",type:"extractValue",target:90000,reward:60000},
+ {id:"L6-raidkills",t:"1レイド9キル",d:"1度のレイドで合計9体倒す（スカブ＋プレイヤー）",type:"raidKills",target:9,reward:58000},
+ {id:"L6-flawless",t:"無傷の生還II",d:"ダメージを受けずに2回脱出する",type:"flawlessExtract",target:2,reward:52000},
+ {id:"L6-streak",t:"連続生還II",d:"5回連続で脱出する（死亡でリセット）",type:"extractStreak",target:5,reward:55000},
+ {id:"L6-lowhp",t:"瀕死の生還",d:"HP20以下で脱出する",type:"lowHpExtract",target:1,reward:50000},
+ {id:"L6-corpse",t:"死体漁りIII",d:"死体を15体漁る",type:"lootCorpse",target:15,reward:36000},
+ {id:"L6-heal",t:"医療の達人",d:"レイド中に回復アイテムを20回使う",type:"heal",target:20,reward:36000}
+],
+7:[
+ {id:"L7-gear",t:"重課金おじさん",d:"レベル4装備2種（特級アーマー・特級ヘルメット）とリュック、スナイパーライフルを装備してレイドに行く",type:"raidGear",target:1,reward:100000},
+ {id:"L7-house",t:"家完成",d:"全施設を最大レベルにする（発電機Lv3・作業台／調薬台／風呂Lv4・他はLv3）",type:"hideoutAll",target:1,reward:120000},
+ {id:"L7-keys",t:"鍵部屋制覇",d:"1度のレイドで全ての鍵付き扉（保管庫・武器庫・医療保管室・金庫室）を巡る",type:"allKeys",target:1,reward:100000},
+ {id:"L7-value",t:"伝説のレイダーII",d:"売却額15万₽以上の戦利品を持って脱出する",type:"extractValue",target:150000,reward:90000},
+ {id:"L7-elite",t:"精鋭狩りIV",d:"精鋭スカブを10体倒す",type:"killElite",target:10,reward:90000},
+ {id:"L7-streak",t:"連続生還III",d:"8回連続で脱出する（死亡でリセット）",type:"extractStreak",target:8,reward:100000},
+ {id:"L7-raidkills",t:"1レイド12キル",d:"1度のレイドで合計12体倒す（スカブ＋プレイヤー）",type:"raidKills",target:12,reward:100000}
+]};
+/* 週ごとの抽選数: 情報センターLv1範囲=レベル1×2＋レベル2×5、
+   Lv2範囲=レベル3×3＋レベル4×4、Lv3範囲=レベル5×3＋レベル6×3＋レベル7×1 */
+var MISSION_DRAW={1:2,2:5,3:3,4:4,5:3,6:3,7:1};
+function drawMissions(rng,level,infoReq){
+  var pool=MISSION_POOLS[level].slice();
+  for(var i=pool.length-1;i>0;i--){
+    var k=Math.floor(rng()*(i+1)),tmp=pool[i];pool[i]=pool[k];pool[k]=tmp;
+  }
+  return pool.slice(0,MISSION_DRAW[level]).map(function(m){
+    var o=Object.assign({},m);o.level=level;o.infoReq=infoReq;return o;
   });
+}
+function missionsForWeek(weekStart){
+  if(weekStart<UPDATE_APPLY_AT)return MISSIONS_BASE.slice();
+  var rng=seedRng(hashStr("missions:"+weekStart));
+  var out=[];
+  out=out.concat(drawMissions(rng,1,1),drawMissions(rng,2,1));
+  out.push({id:"m08",fixed:true,t:"情報網I",
+    d:"情報センターをLv2にする（レベル3〜4ミッション解放・同時進行2つ）",
+    type:"upgrade",fac:"info",target:2,reward:12000,infoReq:1});
+  out=out.concat(drawMissions(rng,3,2),drawMissions(rng,4,2));
+  out.push({id:"m16",fixed:true,t:"情報網II",
+    d:"情報センターをLv3にする（レベル5〜7ミッション解放・同時進行3つ）",
+    type:"upgrade",fac:"info",target:3,reward:20000,infoReq:2});
+  out=out.concat(drawMissions(rng,5,3),drawMissions(rng,6,3),
+    drawMissions(rng,7,3));
+  return out;
 }
 var MISSION_WEEK_START=wipeStartAt(Date.now());
 var MISSIONS=missionsForWeek(MISSION_WEEK_START);
@@ -4635,7 +5154,7 @@ async function setPresenceAccount(name,pass){
   }catch(e){}
 }
 function publishPresence(){
-  var rec={ts:Date.now(),acct:myPresenceAcct||""};
+  var rec={ts:Date.now(),acct:myPresenceAcct||"",ver:BUILD};
   if(Net.connected){
     Net.publish(TOPIC+"presence/"+presenceId,rec,true);
   }else if(Net.httpOk){
@@ -4669,6 +5188,10 @@ function startPresence(){
   sessionIdReady.then(function(){
     Net.subscribe(TOPIC+"presence/+",function(topic,m){
       var id=topic.split("/").pop();
+      /* アプデ検知: 生きている（60秒以内に更新された）在席記録に
+         自分より新しいビルドがあれば検知する。古い retained 記録
+         だけでは止めない（落ちたタブの記録で全員止まるのを防ぐ） */
+      if(m&&m.ver&&m.ts&&Date.now()-m.ts<60000)noteSeenBuild(m.ver);
       if(m&&m.ts)presenceRecords[id]={ts:m.ts,acct:m.acct||""};
       else delete presenceRecords[id];
       renderOnline();
@@ -4967,7 +5490,7 @@ function applyEquipResetIfNeeded(){
 function freshAccount(name,pass){
   return{
     name:name,pass:pass,money:INITIAL_MONEY,
-    stash:{pistol:1,ammo_pistol:120,bandage:3},stashLayout:[],stashExpand:0,hideout:{},hp:100,hpAt:Date.now(),showerReadyAt:0,crafting:null,raidMark:"",char:null,
+    stash:{pistol:1,ammo_pistol:120,bandage:3},stashLayout:[],stashExpand:0,hideout:{},hp:100,hpAt:Date.now(),showerReadyAt:0,crafting:null,raidMark:"",lastRaidAt:0,char:null,
     missions:{},clears:0,wipeId:wipeStartAt(Date.now()),equipResetId:EQUIP_RESET_ID,loAmmo:{},
     clearCountedWipe:0,vol:{v:AudioSys.volume,m:AudioSys.muted},
     createdAt:Date.now(),updatedAt:Date.now()
@@ -5019,11 +5542,11 @@ async function saveAccountNow(acct,hash,forceHttp,preserveUpdatedAt){
     acct.updatedAt=Math.max(Date.now(),acct.updatedAt||0);
   /* 配置を整合させてから保存（旧データはここで自動配置される） */
   var saveRec=reconcileLayout(acct.stash,acct.stashLayout||[],
-    STASH_COLS,STASH_BASE_ROWS+clamp(acct.stashExpand||0,0,STASH_EXPAND_COSTS.length)*2);
+    STASH_COLS,stashBaseRows()+clamp(acct.stashExpand||0,0,STASH_EXPAND_COSTS.length)*2);
   acct.stashLayout=layoutAll(saveRec); /* 未配置分の耐久も保存する */
   /* 暗号化待ちの間に手持ちが変わっても混ざらないよう複製してから保存 */
   var data=JSON.parse(JSON.stringify({name:acct.name,money:acct.money,stash:acct.stash,
-    stashLayout:acct.stashLayout,stashExpand:acct.stashExpand||0,hideout:acct.hideout||{},hp:acct.hp!=null?acct.hp:100,hpAt:acct.hpAt||Date.now(),showerReadyAt:acct.showerReadyAt||0,crafting:acct.crafting||null,raidMark:acct.raidMark||"",char:acct.char||null,missions:acct.missions,
+    stashLayout:acct.stashLayout,stashExpand:acct.stashExpand||0,hideout:acct.hideout||{},hp:acct.hp!=null?acct.hp:100,hpAt:acct.hpAt||Date.now(),showerReadyAt:acct.showerReadyAt||0,crafting:acct.crafting||null,raidMark:acct.raidMark||"",lastRaidAt:acct.lastRaidAt||0,char:acct.char||null,missions:acct.missions,
     clears:acct.clears,wipeId:acct.wipeId,clearCountedWipe:acct.clearCountedWipe,equipResetId:acct.equipResetId||"",loAmmo:acct.loAmmo||{},vol:acct.vol||null,createdAt:acct.createdAt||0,updatedAt:acct.updatedAt}));
   try{
     var enc=await encryptJSON(data,acct.pass);
@@ -5181,7 +5704,7 @@ async function adoptRemoteAccount(enc,hash){
     Account.crafting=data.crafting||null;
     Account.missions=data.missions||{};
     Account.clears=data.clears||0;Account.wipeId=data.wipeId||0;
-    Account.raidMark=data.raidMark||"";Account.char=data.char||null;
+    Account.raidMark=data.raidMark||"";Account.lastRaidAt=data.lastRaidAt||0;Account.char=data.char||null;
     Account.clearCountedWipe=data.clearCountedWipe||0;
     Account.equipResetId=data.equipResetId||"";
     Account.loAmmo=data.loAmmo||{};Account.vol=data.vol||null;
@@ -5239,7 +5762,7 @@ function stashAdd(id,n){
 function stashCount(id){return Account.stash[id]||0;}
 function stashRowsTotal(){
   var ex=Account?clamp(Account.stashExpand||0,0,STASH_EXPAND_COSTS.length):0;
-  return STASH_BASE_ROWS+ex*2;
+  return stashBaseRows()+ex*2;
 }
 
 /* ================= キャラクター（装備＋インベントリ） =================
@@ -5311,7 +5834,7 @@ function charInvValue(){
 function autoEquipFromStash(){
   var c=Account.char;
   var weapons=Object.keys(WEAPONS).filter(function(id){return stashCount(id)>0;})
-    .sort(function(a,b){return ITEMS[b].price-ITEMS[a].price;});
+    .sort(function(a,b){return itemPrice(b)-itemPrice(a);});
   if(weapons.length){
     c.weapon=weapons[0];
     var wtile=takeStashGearTile(c.weapon);
@@ -5414,7 +5937,11 @@ function missionState(id){
   if(!Account.missions[id])Account.missions[id]={prog:0,done:false};
   return Account.missions[id];
 }
-function missionInfoReq(idx){return idx<8?1:(idx<15?2:3);} /* 1〜8:Lv1／9〜15:Lv2／16〜22:Lv3（対人戦I・II削除で22個、β26.12.58） */
+function missionInfoReq(idx){
+  var m=MISSIONS[idx];
+  if(m&&m.infoReq)return m.infoReq; /* レベル制（ワイプ後） */
+  return idx<8?1:(idx<15?2:3); /* 旧: 1〜8:Lv1／9〜15:Lv2／16〜22:Lv3 */
+}
 /* 同時進行できるミッション数 = 情報センターLv（Lv1で1つ、Lv2で2つ、Lv3で3つ）。
    解放済み（情報センターLvが足りる）未完了ミッションのうち、先頭から
    その数だけが同時進行中になる。 */
@@ -5431,6 +5958,27 @@ function missionUnlocked(idx){
   }
   return false;
 }
+/* β26.12.107: ミッション進行通知。キルログ（#killfeed）の場所に
+   小さく3秒だけ出す。同じミッションは1行にまとめて更新する。
+   レイド中だけ（拠点での売却・納品・強化では出さない） */
+function missionFeed(m,st,done){
+  if(typeof Raid==="undefined"||!Raid.active||Raid.range)return;
+  var el=$("killfeed");if(!el)return;
+  var d=el.querySelector('[data-mission-feed="'+m.id+'"]');
+  if(!d){
+    d=document.createElement("div");
+    d.className="mission-feed";d.dataset.missionFeed=m.id;
+    el.appendChild(d);
+    while(el.children.length>5)el.removeChild(el.firstChild);
+  }
+  d.textContent=done?("🎯 "+m.t+" 完了！"):
+    ("🎯 "+m.t+" "+Math.min(st.prog,m.target).toLocaleString()+
+     "/"+m.target.toLocaleString());
+  if(d._feedTimer)clearTimeout(d._feedTimer);
+  d._feedTimer=setTimeout(function(){
+    if(d.parentNode)d.parentNode.removeChild(d);
+  },3000);
+}
 function missionEvent(type,amount,extra){
   if(!Account)return;
   ensureMissionWeek();
@@ -5443,29 +5991,40 @@ function missionEvent(type,amount,extra){
     if(m.item&&(!extra||extra.item!==m.item))return;
     var st=missionState(m.id);
     if(st.done||!missionUnlocked(idx))return;
+    var progBefore=st.prog;
     if(type==="extractValue"){
       if(amount>=m.target){st.prog=m.target;}
       else return;
+    }else if(type==="raidKills"){
+      if(amount<=st.prog)return;
+      st.prog=amount; /* 1レイド内の合計キル数の最大値 */
     }else if(type==="upgrade"){
       st.prog=amount; /* 現在レベル（旧ミッションの進行値で誤完了しない） */
     }else{
       st.prog+=amount;
     }
     changed=true;
+    var completedNow=false;
     if(st.prog>=m.target&&!st.done){
-      st.done=true;st.prog=m.target;
+      st.done=true;st.prog=m.target;completedNow=true;
       Account.money+=m.reward;
       toast("ミッション完了「"+m.t+"」 報酬 "+fmtMoney(m.reward));
-      AudioSys.init();AudioSys.tone(1046,0.25,0.25,0); 
+      AudioSys.init();AudioSys.tone(1046,0.25,0.25,0);
       setTimeout(function(){AudioSys.tone(1568,0.35,0.25,0);},140);
       checkAllClear();
     }
+    if(st.prog>progBefore)missionFeed(m,st,completedNow);
   });
   if(changed)saveAccountSoon();
 }
 /* 強化ミッションを現在レベルと同期（先に強化していた場合も完了扱い） */
 function syncUpgradeMissions(){
   if(!Account)return;
+  /* 家完成: 全施設が最大レベルなら完了扱い */
+  var houseDone=Object.keys(HIDEOUT).every(function(k){
+    return hideoutLv(k)>=facilityMax(k);
+  });
+  if(houseDone)missionEvent("hideoutAll",1);
   MISSIONS.forEach(function(m,idx){
     if(m.type!=="upgrade")return;
     var st=missionState(m.id);
@@ -5473,6 +6032,17 @@ function syncUpgradeMissions(){
     if(st.prog===hideoutLv(m.fac)&&hideoutLv(m.fac)<m.target)return;
     missionEvent("upgrade",hideoutLv(m.fac),{fac:m.fac});
   });
+}
+/* 連続脱出ミッションは死亡・マップリセットで進行が0に戻る */
+function missionDeathReset(){
+  if(!Account)return;
+  var changed=false;
+  MISSIONS.forEach(function(m){
+    if(m.type!=="extractStreak")return;
+    var st=missionState(m.id);
+    if(!st.done&&st.prog>0){st.prog=0;changed=true;}
+  });
+  if(changed)saveAccountSoon();
 }
 function checkAllClear(){
   ensureMissionWeek();
@@ -5794,7 +6364,7 @@ async function doLogin(auto){
       setPresenceAccount(name,pass);
       Account={name:name,pass:pass,money:data.money||0,stash:data.stash||{},
         stashLayout:data.stashLayout||[],stashExpand:data.stashExpand||0,hideout:data.hideout||{},hp:data.hp!=null?clamp(data.hp,1,100):100,hpAt:data.hpAt||data.updatedAt||0,showerReadyAt:data.showerReadyAt||0,crafting:data.crafting||null,
-        missions:data.missions||{},clears:data.clears||0,wipeId:data.wipeId||0,raidMark:data.raidMark||"",char:data.char||null,
+        missions:data.missions||{},clears:data.clears||0,wipeId:data.wipeId||0,raidMark:data.raidMark||"",lastRaidAt:data.lastRaidAt||0,char:data.char||null,
         clearCountedWipe:data.clearCountedWipe||0,equipResetId:data.equipResetId||"",loAmmo:data.loAmmo||{},vol:data.vol||null,createdAt:data.createdAt||0,updatedAt:data.updatedAt||0};
       msg.textContent="";
       acctLoginBaseAt=data.updatedAt||0;acctLoginAt=Date.now();
@@ -5949,14 +6519,25 @@ function renderRanking(){
 "use strict";
 /* ================= 放置HP回復 =================
    ハイドアウトにいる間（ログイン中・オフライン中とも）時間経過で回復。
-   シャワー(Lv1) 10/分、風呂(Lv2)・ジャグジー(Lv3=最大) 20/分。
-   ボタン回復は Lv1 HP+25/30秒、Lv2 HP+50/20秒、
-   ジャグジー(Lv3) は10秒に1回全回復。
+   自然回復はシャワー(Lv1) 10/分、風呂(Lv2)以降 20/分（β26.12.104でも現状維持）。
+   ボタン回復はワイプ前: Lv1 HP+25/30秒、Lv2 HP+50/20秒、Lv3全回復/10秒。
+   ワイプ後（β26.12.104）: シャワーHP+20/30秒、風呂HP+40/40秒、
+   ジャグジーHP+60/45秒、エステ(Lv4)HP+100/60秒。クールタイム中も
+   タップ/クリック毎に少し回復する（シャワー+1・風呂+2・ジャグジー+3・エステ+5）。
+   死亡時のHPもワイプ後は1（ワイプ前は30）。
    Account.hpAt が最後にHPを確定した時刻。レイド中は回復しない
    （帰還時に Account.hp と hpAt を確定し直す）。 */
-function hpRegenPerMin(){return [0,10,20,20][hideoutLv("bath")]||10;}
-function bathName(lv){return lv>=3?"🫧 ジャグジー":lv>=2?"🛁 風呂":"🚿 シャワー";}
-function bathUseLabel(lv){return lv>=3?"ジャグジーに入る":lv>=2?"風呂に入る":"シャワーを浴びる";}
+function hpRegenPerMin(){return [0,10,20,20,20][hideoutLv("bath")]||10;}
+function bathName(lv){return lv>=4?"💆 エステ":lv>=3?"🫧 ジャグジー":lv>=2?"🛁 風呂":"🚿 シャワー";}
+function bathUseLabel(lv){return lv>=4?"エステを受ける":lv>=3?"ジャグジーに入る":lv>=2?"風呂に入る":"シャワーを浴びる";}
+function bathSpec(lv){
+  var post=[null,{heal:20,cd:30000,click:1},{heal:40,cd:40000,click:2},
+    {heal:60,cd:45000,click:3},{heal:100,cd:60000,click:5}];
+  var pre=[null,{heal:25,cd:30000,click:0},{heal:50,cd:20000,click:0},
+    {heal:100,cd:10000,click:0}];
+  return (updateApplied()?post:pre)[lv]||post[1];
+}
+function deathHp(){return updateApplied()?1:30;}
 function applyIdleHpRegen(){
   if(!Account)return 0;
   var now=Date.now();
@@ -5981,7 +6562,18 @@ function renderMenu(){
   var hpEl=$("lo-hp-info");if(hpEl)hpEl.textContent="❤️ 現在HP "+Math.ceil(Account.hp!=null?Account.hp:100)+" / 100"+((Account.hp!=null?Account.hp:100)<100?"（放置回復 "+hpRegenPerMin()+"/分）":"");
   $("menu-wipe").textContent=wipeCountdownText(Date.now());
   updateMapResetInfo();
-  renderRaidSummary();renderStash();renderTrader();renderCraft();renderMissions();renderHideout();
+  /* β26.12.103: 表示中のタブだけ描き直す。以前はボタン操作のたびに
+     全タブ（スタッシュのマス目含む）を描き直していて、買う・作る・
+     強化・タブ切替の反応が重かった。隠れているタブは切り替えた時に
+     その場で描き直すので、表示内容は今まで通り最新になる */
+  var activeTab=document.querySelector(".tab.on");
+  var tabName=activeTab?activeTab.dataset.tab:"raid";
+  if(tabName==="stash")renderStash();
+  else if(tabName==="trader")renderTrader();
+  else if(tabName==="craft")renderCraft();
+  else if(tabName==="mission")renderMissions();
+  else if(tabName==="hideout")renderHideout();
+  else renderRaidSummary();
 }
 function bestStashGearDur(id){
   var rec=reconcileLayout(Account.stash,Account.stashLayout||[],STASH_COLS,stashRowsTotal());
@@ -6088,21 +6680,23 @@ function renderRaidSummary(){
     Math.round(HELMETS[c.helmet].red*100)+"%・耐久"+Math.ceil(c.helmetDur)+"/"+gearMaxDur(c.helmet)+"）":"なし"));
   var keyCount=0;KEY_IDS.forEach(function(id){keyCount+=charCount(id);});
   lines.push("🩹 包帯×"+charCount("bandage")+"　🧰 救急×"+charCount("medkit")+
-    "　⛑️ 軍用×"+charCount("surgkit")+"　💣 グレ×"+charCount("grenade")+
+    "　⛑️ 軍用×"+charCount("surgkit")+
+    (charCount("adrenaline")?"　💉 アドレ×"+charCount("adrenaline"):"")+
+    "　💣 グレ×"+charCount("grenade")+
     (keyCount?"　🔑 鍵×"+keyCount:""));
   var rec=charRec();
   var insBag=rec.placed.concat(rec.overflow).filter(function(t){return t.ins;}).length;
   if(insBag)lines.push("🛡️ インベントリの保険加入中の物 ×"+insBag+"（死んでもスタッシュへ戻る）");
   lines.push("インベントリ "+layoutUsedCells(rec.placed)+"/"+(d.cols*d.rows)+
     "マス・売却額目安 "+fmtMoney(charInvValue())+
-    (charCount("bandage")+charCount("medkit")+charCount("surgkit")===0?
+    (charCount("bandage")+charCount("medkit")+charCount("surgkit")+charCount("adrenaline")===0?
       '　<span class="warn">⚠ 回復アイテムなし</span>':""));
   el.innerHTML=lines.join("<br>");
 }
 function itemCardHTML(id,count,buttons){
   var it=ITEMS[id];
   var rar=itemRarity(id);
-  return '<div class="item k-'+it.kind+' r'+rar.tier+'" title="'+esc(it.name+"（"+rar.name+"・"+fmtMoney(it.price)+"）")+
+  return '<div class="item k-'+it.kind+' r'+rar.tier+'" title="'+esc(it.name+"（"+rar.name+"・"+fmtMoney(itemPrice(id))+"）")+
     '"><div class="row"><span class="nm">'+it.name+'</span>'+
     (count!=null?'<span class="count-badge">×'+count+'</span>':"")+'</div>'+
     '<div class="ds desc">'+rar.name+'・'+it.desc+'（'+gridSpec(id).w+'×'+gridSpec(id).h+'マス）</div>'+buttons+'</div>';
@@ -6326,7 +6920,176 @@ function moveCharTileToStash(key,dropPos,qty){
   saveAccountSoon();renderMenu();
   return true;
 }
+/* β26.12.107: 手持ち（インベントリ）から武器・弾薬・装備
+   （リュック／アーマー／ヘルメット）以外を一括でスタッシュへ移す。
+   装備中の物は対象外。回復・グレ・鍵・素材・貴重品などが移る。
+   スタッシュに入り切らない分は未配置になり、レイド出発時に売却される */
+function keepInHandKind(id){
+  var k=ITEMS[id]?ITEMS[id].kind:"";
+  return k==="weapon"||k==="ammo"||k==="backpack"||k==="armor"||k==="helmet";
+}
+function bulkMoveCharToStash(){
+  if(!Account)return;
+  var rec=charRec();
+  var tiles=rec.placed.concat(rec.overflow).filter(function(t){
+    return !keepInHandKind(t.id);
+  });
+  if(!tiles.length){
+    toast("移せる物がありません（武器・弾薬・装備は手持ちに残ります）");
+    return;
+  }
+  var total=0;
+  tiles.forEach(function(t){
+    stashAddTile(t,null);
+    removeCharTile(t);
+    total+=t.n;
+  });
+  charSelKey=null;stashSelKey=null;charEqSel=null;
+  var srec=reconcileLayout(Account.stash,Account.stashLayout||[],
+    STASH_COLS,stashRowsTotal());
+  Account.stashLayout=layoutAll(srec);
+  toast(total+"個をスタッシュへ移しました"+
+    (srec.overflow.length?
+      "（容量オーバー"+srec.overflow.length+"種はレイド出発時に売却されます）":""));
+  saveAccountSoon();renderMenu();
+}
+/* β26.12.107: スタッシュ容量オーバー（未配置）の物をレイド出発時に
+   自動売却する。売値は通常の売却と同じ（耐久品は耐久に応じる）。
+   銃の装弾はスタッシュへ戻り、それもオーバーするなら続けて売る。
+   保険加入中も売れて保険は消える。売却額は商人ミッションにも数える */
+function sellStashOverflowOnRaidStart(){
+  if(!Account)return null;
+  var gain=0,count=0,guard=0;
+  while(guard++<10){
+    var rec=reconcileLayout(Account.stash,Account.stashLayout||[],
+      STASH_COLS,stashRowsTotal());
+    Account.stashLayout=layoutAll(rec);
+    if(!rec.overflow.length)break;
+    var returned={};
+    rec.overflow.forEach(function(t){
+      gain+=isGear(t.id)?durSellPrice(t.id,t.dur):sellPrice(t.id)*t.n;
+      count+=t.n;
+      stashAdd(t.id,-t.n);
+      var mag=weaponMag(t.id,t.mag);
+      if(WEAPONS[t.id]&&mag>0)
+        returned[WEAPONS[t.id].ammo]=(returned[WEAPONS[t.id].ammo]||0)+mag;
+    });
+    Object.keys(returned).forEach(function(id){stashAdd(id,returned[id]);});
+  }
+  if(!count)return null;
+  Account.money+=gain;
+  missionEvent("sellValue",gain);
+  return{gain:gain,count:count};
+}
+/* β26.12.107: 一括売却。ボタンから選択ダイアログを開き、
+   スタッシュの物をタップで選ぶ／カテゴリボタンでまとめて選んで売る */
+var bulkSellKeys={};
+function bulkSellTiles(){
+  var rec=reconcileLayout(Account.stash,Account.stashLayout||[],
+    STASH_COLS,stashRowsTotal());
+  Account.stashLayout=layoutAll(rec);
+  return rec;
+}
+function tileSellGain(t){
+  return isGear(t.id)?durSellPrice(t.id,t.dur):sellPrice(t.id)*t.n;
+}
+function openBulkSell(){
+  if(!Account)return;
+  var rec=bulkSellTiles();
+  if(!rec.placed.length&&!rec.overflow.length){
+    toast("スタッシュに売れる物がありません");return;
+  }
+  bulkSellKeys={};
+  renderBulkSellDialog();
+  $("ov-bulksell").classList.add("on");
+}
+function closeBulkSell(){
+  bulkSellKeys={};
+  $("ov-bulksell").classList.remove("on");
+}
+function renderBulkSellDialog(){
+  var rec=bulkSellTiles();
+  var rows=stashRowsTotal();
+  /* スマホ横画面でもダイアログ内に収まるマス目サイズ */
+  var cell=Math.min(46,(gameH()-150-trayReserveH(rec.overflow.length,320))/rows,
+    (gameW()-280)/STASH_COLS);
+  cell=Math.max(16,cell);
+  renderGridBoard($("bs-board"),{
+    cols:STASH_COLS,rows:rows,placed:rec.placed,overflow:rec.overflow,
+    editable:false,selectedKeys:bulkSellKeys,
+    maxWidth:Math.max(96,Math.floor(cell*STASH_COLS)),
+    onTileTap:function(tile){
+      if(bulkSellKeys[tile.key])delete bulkSellKeys[tile.key];
+      else bulkSellKeys[tile.key]=true;
+      renderBulkSellDialog();
+    }
+  });
+  var sel=rec.placed.concat(rec.overflow).filter(function(t){
+    return bulkSellKeys[t.key];
+  });
+  var gain=0,count=0,ins=0;
+  sel.forEach(function(t){
+    gain+=tileSellGain(t);count+=t.n;if(t.ins)ins++;
+  });
+  $("bs-total").textContent="選択中 "+sel.length+"種 "+count+"個 ＝ "+fmtMoney(gain);
+  $("bs-warn").textContent=ins?
+    "🛡️ 保険加入中×"+ins+"も売れて、保険は消えます":"";
+  var confirmBtn=$("bs-confirm");
+  confirmBtn.disabled=!sel.length;
+  confirmBtn.textContent=sel.length?
+    "選択した物を売る（"+fmtMoney(gain)+"）":"選択した物を売る";
+}
+function bulkSellPick(kind){
+  var rec=bulkSellTiles();
+  bulkSellKeys={};
+  if(kind==="none"){renderBulkSellDialog();return;}
+  rec.placed.concat(rec.overflow).forEach(function(t){
+    var k=ITEMS[t.id]?ITEMS[t.id].kind:"";
+    var hit=kind==="all"||
+      (kind==="valuable"&&k==="valuable")||
+      (kind==="material"&&k==="material")||
+      (kind==="consumable"&&(k==="med"||k==="grenade"||k==="key"||k==="plate"))||
+      (kind==="nongear"&&k!=="weapon"&&k!=="backpack"&&k!=="armor"&&k!=="helmet");
+    if(hit)bulkSellKeys[t.key]=true;
+  });
+  renderBulkSellDialog();
+}
+function confirmBulkSell(){
+  if(!Account)return;
+  var rec=bulkSellTiles();
+  var sel=rec.placed.concat(rec.overflow).filter(function(t){
+    return bulkSellKeys[t.key];
+  });
+  if(!sel.length)return;
+  var gain=0,count=0,returned={};
+  sel.forEach(function(t){
+    gain+=tileSellGain(t);count+=t.n;
+    removeStashTile(t);
+    var mag=weaponMag(t.id,t.mag);
+    if(WEAPONS[t.id]&&mag>0)
+      returned[WEAPONS[t.id].ammo]=(returned[WEAPONS[t.id].ammo]||0)+mag;
+  });
+  var returnedTotal=0;
+  Object.keys(returned).forEach(function(id){
+    stashAdd(id,returned[id]);returnedTotal+=returned[id];
+  });
+  Account.money+=gain;
+  missionEvent("sellValue",gain);
+  stashSelKey=null;
+  closeBulkSell();
+  var after=bulkSellTiles();
+  toast(count+"個を "+fmtMoney(gain)+" で売却しました"+
+    (returnedTotal?"（装弾"+returnedTotal+"発はスタッシュへ）":"")+
+    (after.overflow.length?"（容量オーバー分はレイド出発時に売却されます）":""));
+  saveAccountSoon();renderMenu();
+}
 function repairWithStashMaterials(id,durNow){
+  var fee=repairFee(id,durNow);
+  if(fee>0&&Account.money<fee){
+    toast("修理費用が足りません（"+itemName(id)+"の修理費用 "+
+      fmtMoney(fee)+"／所持金 "+fmtMoney(Account.money)+"）");
+    return false;
+  }
   var cost=repairCost(id,durNow);
   var lack=Object.keys(cost).filter(function(mid){
     return stashCount(mid)<cost[mid];
@@ -6338,6 +7101,7 @@ function repairWithStashMaterials(id,durNow){
     return false;
   }
   Object.keys(cost).forEach(function(mid){stashAdd(mid,-cost[mid]);});
+  if(fee>0)Account.money-=fee;
   return true;
 }
 function repairCharTile(key){
@@ -6427,7 +7191,19 @@ function renderStash(){
   var crec=charRec();
   var used=layoutUsedCells(rec.placed),total=STASH_COLS*rows;
   $("stash-cap").textContent="スタッシュ "+used+" / "+total+"マス"+
-    (rec.overflow.length?"（未配置 "+rec.overflow.length+"）":"");
+    (rec.overflow.length?"（オーバー"+rec.overflow.length+"種・出発時売却）":"");
+  /* 一括移動／一括売却ボタン（対象が無い時は押せない） */
+  var bulkMoveBtn=$("btn-bulk-stash"),bulkSellBtn=$("btn-bulk-sell");
+  if(bulkMoveBtn){
+    var movable=0;
+    crec.placed.concat(crec.overflow).forEach(function(p){
+      if(!keepInHandKind(p.id))movable+=p.n;
+    });
+    bulkMoveBtn.disabled=!movable;
+    bulkMoveBtn.textContent="🎒 手持ち→スタッシュ一括"+(movable?"（"+movable+"個）":"");
+  }
+  if(bulkSellBtn)
+    bulkSellBtn.disabled=!(rec.placed.length||rec.overflow.length);
   $("char-hp-info").textContent="❤️ HP "+
     Math.ceil(Account.hp!=null?Account.hp:100)+" / 100";
   /* 装備欄は装備名＋耐久・装弾数だけ。説明は出さない */
@@ -6462,8 +7238,10 @@ function renderStash(){
     if(!isGear(id))return "";
     var durNow=dur!=null?dur:gearMaxDur(id);
     if(durNow>=gearMaxDur(id))return "";
+    var rfee=repairFee(id,durNow);
     return '<button class="btn small wide" '+attr+'>修理（'+
-      esc(costText(repairCost(id,durNow)))+'）</button>';
+      esc(costText(repairCost(id,durNow)))+
+      (rfee>0?"＋"+fmtMoney(rfee):"")+'）</button>';
   }
   if(charEqSel){
     var eqId=c[charEqSel];
@@ -6501,10 +7279,12 @@ function renderStash(){
       "タップで選択、ダブルタップ／ドラッグでスタッシュ⇔インベントリを移動。"+
       "装備枠からドラッグするとインベントリ／スタッシュへ戻せて、外へ出すと捨てられます。"+
       "重なる物は個数を指定してからドラッグするとその個数だけ動きます。"+
-      "売却はスタッシュの物を選択して「売る」。":
+      "「手持ち→スタッシュ一括」で武器・弾薬・装備以外をまとめて移せて、「一括売却」で売る物を選んでまとめて売れます。"+
+      "容量オーバー（未配置）の物はレイド出発時に自動で売却されます。":
       "ダブルタップ／スワイプでスタッシュ⇔インベントリを移動、装備品は装備枠へスワイプかボタンで装備。"+
       "重なるアイテムは選択すると下に個数パラメータが出て、その個数だけ移動します。"+
-      "売却はスタッシュの物を選択して「売る」。銃・装備を選択すると保険（値段の10%。死んでもその物がスタッシュへ戻る）をかけられる。"+
+      "売却はスタッシュの物を選択して「売る」。「手持ち→スタッシュ一括」で武器・弾薬・装備以外をまとめて移せて、「一括売却」で売る物を選んで（タップ／カテゴリ）まとめて売れる。"+
+      "スタッシュ容量オーバー（未配置）の物はレイド出発時に自動で売却される。銃・装備を選択すると保険（基本は値段の10%。死んでもその物がスタッシュへ戻る）をかけられる。"+
       "PC：Ctrl＋左クリックでスタック全部、Ctrl＋右クリックで半分を即移動。"+
       "右クリックでスタックの半分持ち（そのままドラッグで半分だけ移動、クリックだけなら個数が半分になる）、"+
       "Shift＋左クリックでそのスタックを全部即売却。装備枠は枠内のどこを押しても選択でき、装備枠からドラッグするとインベントリ／スタッシュへ戻せて、外へドラッグすると捨てられる。")+
@@ -6736,7 +7516,7 @@ function renderTrader(){
   $("trader-buy-panel").classList.toggle("compact",gameH()<360);
   $("trader-buy").innerHTML=TRADER_STOCK.map(function(id){
     var pack=AMMO_PACK[id]||1;
-    var price=ITEMS[id].price*pack;
+    var price=itemPrice(id)*pack;
     var can=Account.money>=price;
     return itemCardHTML(id,null,
       '<div class="pr">'+fmtMoney(price)+(pack>1?"（"+pack+"発）":"")+'</div>'+
@@ -6965,13 +7745,33 @@ function craftFitsInStash(c){
   var rows=stashRowsTotal();
   var before=reconcileLayout(Account.stash,Account.stashLayout||[],STASH_COLS,rows);
   var counts={};for(var k in Account.stash)counts[k]=Account.stash[k];
-  Object.keys(c.need).forEach(function(id){
-    counts[id]=(counts[id]||0)-c.need[id];
+  var need0=craftNeed(c);
+  Object.keys(need0).forEach(function(id){
+    counts[id]=(counts[id]||0)-need0[id];
     if(counts[id]<=0)delete counts[id];
   });
   counts[c.out]=(counts[c.out]||0)+c.n;
   var after=reconcileLayout(counts,Account.stashLayout||[],STASH_COLS,rows);
   return after.overflow.length<=before.overflow.length;
+}
+/* 製作の進捗表示だけを更新する（1秒ごとの定期更新用。
+   クラフト一覧全体を描き直さない。β26.12.103） */
+function updateCraftProgress(){
+  var prog=$("craft-progress");
+  if(!prog||!Account)return;
+  var cur=Account.crafting;
+  if(!cur){
+    if(prog.innerHTML){prog.innerHTML="";prog._html="";}
+    return;
+  }
+  var remain=Math.max(0,cur.readyAt-Date.now());
+  var pct=clamp((1-remain/Math.max(1,cur.dur))*100,0,100);
+  var html='<div class="mission"><div class="info"><div class="t">🔨 '+
+    esc(itemName(cur.out))+' ×'+cur.n+' 製作中… あと '+Math.ceil(remain/1000)+'秒</div>'+
+    '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="d">キャンセルすると素材'+(cur.fee>0?"と製作費":"")+'が全部戻ります</div></div>'+
+    '<button class="btn small" data-craft-cancel="1">キャンセル</button></div>';
+  if(prog._html!==html){prog._html=html;prog.innerHTML=html;}
 }
 function renderCraft(){
   checkCraftCompletion();
@@ -6979,20 +7779,9 @@ function renderCraft(){
     b.classList.toggle("on",b.dataset.craftCat===craftCat);
   });
   var cur=Account.crafting;
-  var prog=$("craft-progress");
-  if(prog){
-    if(cur){
-      var remain=Math.max(0,cur.readyAt-Date.now());
-      var pct=clamp((1-remain/Math.max(1,cur.dur))*100,0,100);
-      prog.innerHTML='<div class="mission"><div class="info"><div class="t">🔨 '+
-        esc(itemName(cur.out))+' ×'+cur.n+' 製作中… あと '+Math.ceil(remain/1000)+'秒</div>'+
-        '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
-        '<div class="d">キャンセルすると素材が全部戻ります</div></div>'+
-        '<button class="btn small" data-craft-cancel="1">キャンセル</button></div>';
-    }else prog.innerHTML="";
-  }
+  updateCraftProgress();
   var list=CRAFTS.map(function(c,i){return{c:c,i:i};}).filter(function(x){
-    return craftCategory(x.c)===craftCat;
+    return craftCategory(x.c)===craftCat&&craftVisible(x.c);
   });
   var gridEl=$("craft-grid");
   var cCols=list.length>=20?5:list.length>8?4:list.length>4?3:Math.max(1,Math.min(2,list.length));
@@ -7001,23 +7790,27 @@ function renderCraft(){
   gridEl.style.gridTemplateRows="repeat("+cRows+",1fr)";
   gridEl.innerHTML=list.map(function(x){
     var c=x.c,i=x.i;
-    var needTxt=Object.keys(c.need).map(function(id){
+    var need=craftNeed(c);
+    var needTxt=Object.keys(need).map(function(id){
       var have=stashCount(id);
-      return itemName(id)+have+"/"+c.need[id];
+      return itemName(id)+have+"/"+need[id];
     }).join(" ");
     var unlocked=craftUnlocked(c);
-    var hasMat=Object.keys(c.need).every(function(id){return stashCount(id)>=c.need[id];});
+    var hasMat=Object.keys(need).every(function(id){return stashCount(id)>=need[id];});
+    var fee=craftFee(c);
+    var hasFee=Account.money>=fee;
     /* 素材が揃っていても完成品分の空きがなければ作れない（β26.12.82） */
-    var fits=unlocked&&!cur&&hasMat&&craftFitsInStash(c);
+    var fits=unlocked&&!cur&&hasMat&&hasFee&&craftFitsInStash(c);
     var can=fits;
     /* 施設名はカテゴリで分かるので表示はLvだけにし、材料を読みやすくする */
-    var facTxt=c.fac?"Lv"+c.lv+"・":"";
-    var facFull=c.fac?HIDEOUT[c.fac].name+"Lv"+c.lv+" ":"";
+    var facTxt=c.fac?"Lv"+craftLv(c)+"・":"";
+    var facFull=c.fac?HIDEOUT[c.fac].name+"Lv"+craftLv(c)+" ":"";
     var secs=Math.round(craftDurationMs(c)/1000);
+    var feeTxt=fee>0?" 費"+fmtMoney(fee):"";
     return itemCardHTML(c.out,c.n>1?c.n:null,
-      '<div class="ds mat" title="'+esc(facFull+"所要"+secs+"秒 素材: "+needTxt)+'">'+(unlocked?"":"🔒 ")+facTxt+secs+"秒 "+needTxt+'</div>'+
+      '<div class="ds mat" title="'+esc(facFull+"所要"+secs+"秒 素材: "+needTxt+(fee>0?" 製作費"+fmtMoney(fee):""))+'">'+(unlocked?"":"🔒 ")+facTxt+secs+"秒 "+needTxt+feeTxt+'</div>'+
       '<button class="btn small" data-craft="'+i+'" '+(can?"":"disabled")+'>'+
-      (unlocked?(cur?"製作中":(hasMat&&!fits?"空きなし":"作る")):"🔒")+'</button>');
+      (unlocked?(cur?"製作中":(!hasFee?"お金不足":(hasMat&&!fits?"空きなし":"作る"))):"🔒")+'</button>');
   }).join("");
 }
 function checkCraftCompletion(){
@@ -7047,7 +7840,8 @@ function cancelCraft(){
     need=rec?rec.need:{};
   }
   Object.keys(need).forEach(function(id){stashAdd(id,need[id]);});
-  toast(itemName(cur.out)+"×"+cur.n+" の製作をキャンセル（素材を返却）");
+  if(cur.fee>0)Account.money+=cur.fee;
+  toast(itemName(cur.out)+"×"+cur.n+" の製作をキャンセル（素材"+(cur.fee>0?"と製作費":"")+"を返却）");
   saveAccountSoon();
   if($("scr-menu").classList.contains("on"))renderMenu();
 }
@@ -7061,7 +7855,7 @@ function renderHideout(){
   if(sumEl){
     var chips='<span class="hideout-chip">スタッシュ <b>Lv'+ex+'</b></span>';
     Object.keys(HIDEOUT).forEach(function(key){
-      chips+='<span class="hideout-chip">'+(HIDEOUT[key].short||HIDEOUT[key].name)+
+      chips+='<span class="hideout-chip">'+(HIDEOUT[key].short||facilityName(key,hideoutLv(key)))+
         ' <b>Lv'+hideoutLv(key)+'</b></span>';
     });
     sumEl.innerHTML=chips;
@@ -7072,7 +7866,7 @@ function renderHideout(){
   var showerEl=$("hideout-shower");
   if(showerEl)showerEl.innerHTML='<div class="mission"><div class="info"><div class="t">'+
     bathName(bathLv)+'（HP '+hpNow+' / 100）</div>'+
-    '<div class="d">'+HIDEOUT.bath.effect[bathLv-1]+'</div></div>'+
+    '<div class="d">'+facilityEffect("bath",bathLv)+'</div></div>'+
     '<button class="btn small" id="btn-shower-use" data-shower="1"></button></div>';
   /* 強化項目一覧（ダイアログ）: スタッシュ増量＋全施設 */
   var html="";
@@ -7085,8 +7879,8 @@ function renderHideout(){
       '<button class="btn small" data-hideout-stash="1">'+
       (hideoutArmKey==="stash"?"本当に強化？":"強化")+'</button>':"")+'</div>';
   Object.keys(HIDEOUT).forEach(function(key){
-    var f=HIDEOUT[key],lv=hideoutLv(key);
-    var next=lv<f.max?f.costs[lv]:null;
+    var f=HIDEOUT[key],lv=hideoutLv(key),fmax=facilityMax(key);
+    var next=lv<fmax?f.costs[lv]:null;
     var genReq=next?hideoutGenReq(key,lv):0;
     var genOk=hideoutLv("generator")>=genReq;
     var facBtns="";
@@ -7095,10 +7889,10 @@ function renderHideout(){
     if(next)
       facBtns+='<button class="btn small" data-hideout="'+key+'" '+(genOk?"":"disabled")+'>'+
         (genOk?(hideoutArmKey===key?"本当に強化？":"強化"):"発電機Lv"+genReq+"が必要")+'</button>';
-    html+='<div class="mission"><div class="info"><div class="t">'+f.name+' Lv'+lv+
-      ' / '+f.max+'</div><div class="d">'+f.desc+
-      (lv>0?"（現在: "+f.effect[lv-1]+"）":"")+
-      (next?"<br>次: "+f.effect[lv]+"（"+fmtMoney(next.money)+"＋"+
+    html+='<div class="mission"><div class="info"><div class="t">'+facilityName(key,lv)+' Lv'+lv+
+      ' / '+fmax+'</div><div class="d">'+f.desc+
+      (lv>0?"（現在: "+facilityEffect(key,lv)+"）":"")+
+      (next?"<br>次: "+facilityEffect(key,lv+1)+"（"+fmtMoney(next.money)+"＋"+
         costText(next.need)+(genReq?"・前提: 発電機Lv"+genReq:"")+"）":"（最大）")+'</div></div>'+
       (facBtns?'<div style="display:flex;flex-direction:column;gap:4px;flex:none">'+facBtns+'</div>':"")+'</div>';
   });
@@ -7111,21 +7905,45 @@ function updateShowerButton(){
   if(!btn||!Account)return;
   var hp=Account.hp!=null?Account.hp:100;
   var remain=(Account.showerReadyAt||0)-Date.now();
+  var lv=hideoutLv("bath"),spec=bathSpec(lv);
   if(hp>=100){btn.disabled=true;btn.textContent="HP満タン";}
-  else if(remain>0){btn.disabled=true;btn.textContent="あと "+Math.ceil(remain/1000)+"秒";}
-  else{btn.disabled=false;btn.textContent=bathUseLabel(hideoutLv("bath"));}
+  else if(remain>0){
+    if(spec.click>0){ /* ワイプ後: クールタイム中もタップで少し回復 */
+      btn.disabled=false;
+      btn.textContent="あと "+Math.ceil(remain/1000)+"秒・タップでHP+"+spec.click;
+    }else{btn.disabled=true;btn.textContent="あと "+Math.ceil(remain/1000)+"秒";}
+  }
+  else{btn.disabled=false;btn.textContent=bathUseLabel(lv)+
+    (updateApplied()?" HP+"+spec.heal:"");}
+}
+/* タップ回復で連打されても重くならないよう、HP表示だけ更新する */
+function updateHpDisplays(){
+  var hpInt=Math.ceil(Account.hp!=null?Account.hp:100);
+  var mh=$("menu-hp");if(mh)mh.textContent="❤️ HP "+hpInt+" / 100";
+  var hpEl=$("lo-hp-info");
+  if(hpEl)hpEl.textContent="❤️ 現在HP "+hpInt+" / 100"+
+    (Account.hp<100?"（放置回復 "+hpRegenPerMin()+"/分）":"");
+  var st=document.querySelector("#hideout-shower .t");
+  if(st)st.textContent=bathName(hideoutLv("bath"))+"（HP "+hpInt+" / 100）";
+  updateShowerButton();
 }
 function useShower(){
   if(!Account)return;
+  applyIdleHpRegen();
   var hp=Account.hp!=null?Account.hp:100;
   if(hp>=100){toast("HPは満タンです");return;}
+  var lv=hideoutLv("bath"),spec=bathSpec(lv);
   var remain=(Account.showerReadyAt||0)-Date.now();
-  if(remain>0){toast("あと "+Math.ceil(remain/1000)+"秒で使えます");return;}
-  var lv=hideoutLv("bath");
-  /* ジャグジー(Lv3=最大)は10秒に1回全回復 */
-  var heal=[0,25,50,100][lv],cd=[0,30000,20000,10000][lv];
-  Account.hp=lv>=3?100:Math.min(100,hp+heal);Account.hpAt=Date.now();
-  Account.showerReadyAt=Date.now()+cd;
+  if(remain>0){
+    if(spec.click>0){ /* クールタイム中: 1タップ/クリックで少し回復（待ち時間はそのまま） */
+      Account.hp=Math.min(100,hp+spec.click);Account.hpAt=Date.now();
+      AudioSys.init();playHeal();
+      updateHpDisplays();saveAccountSoon();
+    }else toast("あと "+Math.ceil(remain/1000)+"秒で使えます");
+    return;
+  }
+  Account.hp=Math.min(100,hp+spec.heal);Account.hpAt=Date.now();
+  Account.showerReadyAt=Date.now()+spec.cd;
   AudioSys.init();playHeal();
   toast(bathName(lv)+"でHPが "+Math.ceil(Account.hp)+" / 100 に回復");
   saveAccountSoon();renderMenu();
@@ -7145,15 +7963,19 @@ function closeDismantle(){
 }
 function renderDismantleList(){
   var lv=hideoutLv("dismantle");
-  var rate=[0,50,70,90][lv]||50;
-  $("dismantle-sub").textContent="分解台 Lv"+lv+"（素材回収率"+rate+
-    "%、耐久が低いほど少なくなる）。分解は元に戻せません。素材はスタッシュへ入ります。";
+  var rate=Math.round(dismantleRate()*100);
+  $("dismantle-sub").textContent="分解台 Lv"+lv+"（素材回収率"+rate+"%"+
+    (updateApplied()
+      ?(lv>=3?"・耐久無関係で破損品も満額・貴金属ボーナス大":
+        lv>=2?"・端数切り上げ・貴金属ボーナス":"・端数切り上げ")
+      :"、耐久が低いほど少なくなる")+
+    "）。分解は元に戻せません。素材はスタッシュへ入ります。";
   var rec=reconcileLayout(Account.stash,Account.stashLayout||[],
     STASH_COLS,stashRowsTotal());
   var rows=[];
   Object.keys(Account.stash).filter(function(id){
     return canDismantle(id)&&Account.stash[id]>0;
-  }).sort(function(a,b){return ITEMS[b].price-ITEMS[a].price;}).forEach(function(id){
+  }).sort(function(a,b){return itemPrice(b)-itemPrice(a);}).forEach(function(id){
     if(isGear(id)||WEAPONS[id]){
       /* 耐久品・銃は個体ごとに表示（低い順＝先に分解候補） */
       rec.placed.concat(rec.overflow).filter(function(p){return p.id===id;})
@@ -7318,7 +8140,7 @@ function upgradeStashHideout(){
 function upgradeHideout(key){
   var f=HIDEOUT[key];if(!f)return;
   var lv=hideoutLv(key);
-  if(lv>=f.max)return;
+  if(lv>=facilityMax(key))return;
   if(hideoutArmKey!==key){
     hideoutArmKey=key;renderHideout();
     setTimeout(function(){if(hideoutArmKey===key){hideoutArmKey="";renderHideout();}},4000);
@@ -7343,7 +8165,7 @@ function upgradeHideout(key){
   Object.keys(cost.need).forEach(function(id){stashAdd(id,-cost.need[id]);});
   if(!Account.hideout)Account.hideout={};
   Account.hideout[key]=lv+1;
-  toast(f.name+"を Lv"+(lv+1)+" に強化しました");
+  toast(facilityName(key,lv+1)+"を Lv"+(lv+1)+" に強化しました");
   syncUpgradeMissions();
   saveAccount(true);renderMenu(); /* 強化は全バージョンへすぐ保存 */
 }
@@ -7355,16 +8177,8 @@ function repairStashTile(key){
   })[0];
   if(!tile||!isGear(tile.id))return;
   var durNow=tile.dur!=null?tile.dur:gearMaxDur(tile.id);
-  var cost=repairCost(tile.id,durNow);
-  var lack=Object.keys(cost).filter(function(id){
-    return stashCount(id)<cost[id];
-  });
-  if(lack.length){
-    toast("修理素材が足りません: "+lack.map(function(id){
-      return itemName(id)+" "+stashCount(id)+"/"+cost[id];
-    }).join("、"));return;
-  }
-  Object.keys(cost).forEach(function(id){stashAdd(id,-cost[id]);});
+  /* 素材＋修理費用（β26.12.111）の支払いは共通処理で */
+  if(!repairWithStashMaterials(tile.id,durNow))return;
   tile.dur=gearMaxDur(tile.id);
   Account.stashLayout=layoutAll(rec);
   toast(itemName(tile.id)+"を修理しました（"+durText(tile.id,tile.dur)+"）");
@@ -7386,7 +8200,9 @@ function renderMissions(){
       btn='<button class="btn small" data-deliver="'+m.id+'" '+(have>0?"":"disabled")+'>納品（所持'+have+'）</button>';
     }
     return '<div class="mission'+(st.done?" done":(!unlocked?" locked":""))+'">'+
-      '<div class="info"><div class="t">'+(st.done?"✅ ":(!unlocked?"🔒 ":""))+esc(m.t)+(m.fixed?'<span class="fixed-tag">毎週固定</span>':"")+'</div>'+
+      '<div class="info"><div class="t">'+(st.done?"✅ ":(!unlocked?"🔒 ":""))+esc(m.t)+
+      (m.level?'<span class="fixed-tag">レベル'+m.level+'</span>':"")+
+      (m.fixed?'<span class="fixed-tag">毎週固定</span>':"")+'</div>'+
       '<div class="d">'+esc(m.d)+(unlocked&&!st.done?"（"+Math.min(st.prog,m.target).toLocaleString()+"/"+m.target.toLocaleString()+"）":"")+
       (!unlocked&&hideoutLv("info")<missionInfoReq(idx)?
         "（情報センターLv"+missionInfoReq(idx)+"で解放）":
@@ -7470,7 +8286,7 @@ document.addEventListener("click",function(e){
   }else if(t.dataset.sell){
     openSellDialog(t.dataset.sell);
   }else if(t.dataset.buy){
-    var id=t.dataset.buy,pack=AMMO_PACK[id]||1,price=ITEMS[id].price*pack;
+    var id=t.dataset.buy,pack=AMMO_PACK[id]||1,price=itemPrice(id)*pack;
     if(Account.money<price)return;
     var rowsB=stashRowsTotal();
     var beforeB=reconcileLayout(Account.stash,Account.stashLayout||[],STASH_COLS,rowsB);
@@ -7491,20 +8307,26 @@ document.addEventListener("click",function(e){
   }else if(t.dataset.craft!=null&&t.dataset.craft!==""){
     var c=CRAFTS[+t.dataset.craft];
     if(!craftUnlocked(c)){
-      toast(HIDEOUT[c.fac].name+"Lv"+c.lv+"で作れるようになります");return;
+      toast(HIDEOUT[c.fac].name+"Lv"+craftLv(c)+"で作れるようになります");return;
     }
     if(Account.crafting){toast("製作中です。完成を待ってください");return;}
-    var can=Object.keys(c.need).every(function(id2){return stashCount(id2)>=c.need[id2];});
+    var cneed=craftNeed(c);
+    var can=Object.keys(cneed).every(function(id2){return stashCount(id2)>=cneed[id2];});
     if(!can)return;
+    var cfee=craftFee(c);
+    if(Account.money<cfee){
+      toast("製作費 "+fmtMoney(cfee)+" が足りません");return;
+    }
     /* 完成品分の空き確認（β26.12.82）。素材消費後に完成品が
        スタッシュへ入らないなら、素材を使わずに止める */
     if(!craftFitsInStash(c)){
       toast("スタッシュに空きがありません。整理・売却・拡張してください");return;
     }
-    Object.keys(c.need).forEach(function(id2){stashAdd(id2,-c.need[id2]);});
+    Object.keys(cneed).forEach(function(id2){stashAdd(id2,-cneed[id2]);});
+    Account.money-=cfee;
     var durMs=craftDurationMs(c);
-    Account.crafting={out:c.out,n:c.n,fac:c.fac,need:Object.assign({},c.need),dur:durMs,readyAt:Date.now()+durMs};
-    toast(itemName(c.out)+"×"+c.n+" を製作開始（"+Math.round(durMs/1000)+"秒）");
+    Account.crafting={out:c.out,n:c.n,fac:c.fac,need:Object.assign({},cneed),fee:cfee,dur:durMs,readyAt:Date.now()+durMs};
+    toast(itemName(c.out)+"×"+c.n+" を製作開始（"+Math.round(durMs/1000)+"秒"+(cfee>0?"・製作費"+fmtMoney(cfee):"")+"）");
     saveAccountSoon();renderMenu();
   }else if(t.dataset.deliver){
     var m=MISSIONS.filter(function(x){return x.id===t.dataset.deliver;})[0];
@@ -7526,7 +8348,7 @@ var Raid={
   active:false,me:null,players:{},bots:[],corpses:{},bullets:[],grenades:[],
   tracers:[],particles:[],containersLooted:{},sessionId:"",hostId:"",isHost:false,
   deadline:0,extractIds:[],extractProgress:0,extractSinceAt:0,stats:null,lastStateAt:0,lastBotBcAt:0,
-  healDone:null,reloadDone:null,deadEndAt:0,deadKillerName:"",
+  healDone:null,reloadDone:null,deadEndAt:0,deadKillerName:"",deadCause:"",
   seenEv:{},footTimer:0,healUntil:0,healKind:null,healTimer:null,reloadUntil:0,lastShotAt:0,aimAngle:0,
   lootTarget:null,lootingUntil:0,lootingFrom:0,hitFlash:0,killMsg:"",ended:false,
   doorsOpen:{},invOpen:false,mapOpen:false,lastMapDrawAt:0,vault:null,vaultCooldownUntil:0,
@@ -7582,20 +8404,36 @@ function assignBagGearDur(id,dur){
    出現確率は場所テーマの重みに金額の重み付け（priceWeight）を掛ける:
    高い物ほど出にくく、CPU・GPUのような高額品はレア。
    鍵の入手: 保管庫=トレーダー＋漁り / 医療保管室・武器庫=漁り / 金庫室=精鋭スカブ */
+/* [品, 重み, ワイプ前の重み（β26.12.109〜111で変わる物だけ）]。
+   β26.12.111: 銀行（valuable）と鍵部屋（vault/armory/storage/
+   medstore）の高額品・弾薬の重みを下げ、布・金属片・缶詰等の
+   安い物の重みを上げた（第3要素がワイプ前の重みで、ワイプ前は
+   β26.12.109/110時点のまま）。GPUの重みはβ26.12.110のまま。
+   経済見直しで缶詰は高額エリアで減らし、納品ミッション対象の
+   絵画・大型バッテリー・工具箱・宝石と、不足しがちな木材を
+   少し増やした。GPUは逆にβ26.12.110で出現率を今の約半分に
+   下げた（金額の重み付け込みで事務所・銀行・金庫室とも約半分）。
+   金額の重み付け（priceWeight）も価格変更で変わる */
 var LOOT_TABLES={
-  life:[["can",5],["cloth",4],["wood",3],["bandage",2],["vodka",2],["ammo_pistol",2],["watch",1],["powder",1.2]],
-  material:[["wood",5],["metal",4],["cloth",3],["can",3],["powder",2.8],["ammo_pistol",2]],
-  medical:[["bandage",6],["medkit",2.4],["meds_rare",3],["cloth",2],["vodka",1],["ammo_pistol",1],["can",2]],
-  tech:[["circuit",3],["cpu",1],["gpu",1],["battery",0.7],["metal",3],["watch",2],["ammo_rifle",2],["ammo_smg",2],["powder",2],["can",2],["cloth",2]],
-  industrial:[["metal",5],["powder",4.4],["circuit",2],["precious_metal",0.7],["ammo_shell",3],["ammo_rifle",2],["ammo_smg",2],["battery",0.7],["toolbox",0.7],["grenade",1],["wood",2]],
+  life:[["can",5],["cloth",4],["wood",4,3],["bandage",2],["vodka",2],["ammo_pistol",2],["watch",1],["powder",1.2]],
+  material:[["wood",6,5],["metal",4],["cloth",3],["can",3],["powder",2.8],["ammo_pistol",2]],
+  medical:[["bandage",6],["medkit",2.4],["meds_rare",3],["cloth",2],["vodka",1],["ammo_pistol",1],["can",1.5,2]],
+  tech:[["circuit",3],["cpu",1],["gpu",0.5,1],["battery",0.9,0.7],["metal",3],["watch",2],["ammo_rifle",2],["ammo_smg",2],["powder",2],["can",1,2],["cloth",2]],
+  industrial:[["metal",5],["powder",4.4],["circuit",2],["precious_metal",0.7],["ammo_shell",3],["ammo_rifle",2],["ammo_smg",2],["battery",0.9,0.7],["toolbox",1.1,0.7],["grenade",1],["wood",3,2]],
   goods:[["can",5],["vodka",4],["bandage",2],["cloth",3],["watch",1],["medkit",1],["ammo_pistol",2],["powder",1.6]],
-  valuable:[["watch",2],["gem",1],["precious_metal",1.2],["cpu",1],["gpu",0.5],["painting",0.6],["circuit",1],["meds_rare",1],["vodka",2],["ammo_sniper",1],["grenade",1],["can",3],["cloth",2],["metal",2]],
-  supply:[["ammo_pistol",3],["ammo_smg",2],["ammo_rifle",2],["battery",0.5],["bandage",2],["can",3],["grenade",1],["metal",2],["medkit",1],["powder",2.8]],
-  storage:[["metal",4],["wood",3],["cloth",2],["circuit",2.5],["powder",3.2],["toolbox",0.7],["battery",0.5],["precious_metal",0.6],["vodka",2],["watch",2],["can",1]],
-  armory:[["ammo_rifle",4],["ammo_smg",3],["ammo_shell",3],["ammo_sniper",2],["grenade",2.5],["powder",3.6],["metal",1],["precious_metal",1],["armor_plate",0.7],["battery",0.5]],
-  medstore:[["medkit",4],["surgkit",1.2],["bandage",4],["meds_rare",3.5],["cloth",1],["vodka",1]],
-  vault:[["gem",2.5],["cpu",2.5],["precious_metal",1.5],["gpu",1.2],["painting",1],["battery",0.8],["watch",2],["circuit",2],["meds_rare",2],["ammo_sniper",1],["grenade",1]]
+  valuable:[["watch",1.5,2],["gem",0.7,1],["precious_metal",0.8,1.2],["cpu",0.6,1],["gpu",0.2,0.5],["painting",0.5,0.6],["circuit",1],["meds_rare",1],["vodka",2],["ammo_sniper",0.7,1],["grenade",0.7,1],["can",1.5,3],["cloth",3,2],["metal",3,2]],
+  supply:[["ammo_pistol",3],["ammo_smg",2],["ammo_rifle",2],["battery",0.7,0.5],["bandage",2],["can",2,3],["grenade",1],["metal",2],["medkit",1],["powder",2.8]],
+  storage:[["metal",4],["wood",4,3],["cloth",3,2],["circuit",1.5,2.5],["powder",3.2],["toolbox",0.5,0.7],["battery",0.5,0.5],["precious_metal",0.4,0.6],["vodka",1.5,2],["watch",1.5,2],["can",3,1]],
+  armory:[["ammo_rifle",3,4],["ammo_smg",2.5,3],["ammo_shell",3],["ammo_sniper",1.5,2],["grenade",2,2.5],["powder",3.6],["metal",2,1],["precious_metal",0.7,1],["armor_plate",0.7],["battery",0.7,0.5]],
+  medstore:[["medkit",4],["surgkit",0.9,1.2],["bandage",4],["meds_rare",3.5],["cloth",1],["vodka",1]],
+  vault:[["gem",1.5,2.5],["cpu",1.5,2.5],["precious_metal",1.5],["gpu",0.6,1.2],["painting",0.7,1],["battery",0.7,0.8],["watch",2],["circuit",2],["meds_rare",2],["ammo_sniper",0.7,1],["grenade",0.7,1]]
 };
+/* ワイプ前は第3要素（旧重み）を使う */
+function lootTableNow(theme){
+  var table=LOOT_TABLES[theme]||LOOT_TABLES.supply;
+  if(updateApplied())return table;
+  return table.map(function(p){return[p[0],p[2]!=null?p[2]:p[1]];});
+}
 /* 武器が出る確率と内訳 [確率, [[武器,重み]...]] */
 var LOOT_WEAPON={
   industrial:[0.08,[["smg",0.6],["shotgun",0.4]]],
@@ -7605,6 +8443,16 @@ var LOOT_WEAPON={
   armory:[0.4,[["smg",0.45],["shotgun",0.35],["ar",0.2]]],
   vault:[0.18,[["ar",0.6],["sniper",0.4]]]
 };
+/* β26.12.111: ワイプ後の武器・装備率（銀行・鍵部屋だけ下げる。
+   ワイプ前は LOOT_WEAPON / LOOT_GEAR のまま） */
+var LOOT_WEAPON_POST={
+  valuable:[0.03,[["ar",0.65],["sniper",0.35]]],
+  armory:[0.2,[["smg",0.45],["shotgun",0.35],["ar",0.2]]],
+  vault:[0.1,[["ar",0.6],["sniper",0.4]]]
+};
+function lootWeaponNow(theme){
+  return (updateApplied()&&LOOT_WEAPON_POST[theme])||LOOT_WEAPON[theme];
+}
 var LOOT_GEAR={
   supply:[["backpack_s",0.03],["helmet_s",0.02]],
   goods:[["backpack_s",0.02]],
@@ -7617,16 +8465,27 @@ var LOOT_GEAR={
   tech:[["helmet_s",0.02]],
   medstore:[["backpack_s",0.04],["backpack_m",0.02]]
 };
-/* 鍵部屋の「当たり枠」: コンテナ1個ごとに必ず1つ入る [品,重み,個数]
+var LOOT_GEAR_POST={
+  storage:[["backpack_s",0.035],["backpack_m",0.012],["armor_s",0.02],["helmet_s",0.013]],
+  armory:[["backpack_m",0.02],["armor_m",0.02],["helmet_m",0.02],["armor_l",0.01],["helmet_l",0.007],["backpack_l",0.005]],
+  vault:[["backpack_m",0.02],["backpack_l",0.025],["backpack_xl",0.01],["armor_l",0.02],["helmet_l",0.02],
+    ["armor_xl",0.006],["helmet_xl",0.006]],
+  valuable:[["backpack_m",0.01],["armor_m",0.01]]
+};
+function lootGearNow(theme){
+  return (updateApplied()&&LOOT_GEAR_POST[theme])||LOOT_GEAR[theme];
+}
+/* 鍵部屋の「当たり枠」: コンテナ1個ごとに必ず1つ入る
+   [品,重み,個数,ワイプ前の重み（β26.12.110/111で変わる物だけ）]
    （弾の個数0は通常の出現数）。鍵を使ったのに安物だけ、をなくすため */
 var LOOT_BONUS={
-  storage:[["circuit",3,1],["powder",3,2],["watch",2,1],["vodka",2,1],
-    ["precious_metal",0.7,1],["toolbox",0.2,1]],
-  armory:[["grenade",3,2],["precious_metal",2,1],["armor_plate",1.5,1],
-    ["ammo_rifle",2,0],["ammo_sniper",1.5,0],["battery",1,1]],
-  medstore:[["surgkit",2.5,1],["medkit",3,2],["meds_rare",3,2]],
-  vault:[["gem",2,1],["cpu",2,1],["precious_metal",3,1],["painting",0.6,1],
-    ["gpu",0.6,1],["battery",0.8,1]]
+  storage:[["circuit",3,1],["powder",3,2],["watch",1.5,1,2],["vodka",1.5,1,2],
+    ["precious_metal",0.7,1],["toolbox",0.15,1,0.2]],
+  armory:[["grenade",2,2,3],["precious_metal",1.2,1,2],["armor_plate",1,1,1.5],
+    ["ammo_rifle",2,0],["ammo_sniper",1,0,1.5],["battery",0.5,1,1]],
+  medstore:[["surgkit",2,1,2.5],["medkit",3,2],["meds_rare",3,2]],
+  vault:[["gem",1.2,1,2],["cpu",1.2,1,2],["precious_metal",4,1,3],["painting",0.4,1,0.6],
+    ["gpu",0.3,1,0.6],["battery",0.8,1]]
 };
 /* 漁りで鍵が出る確率（テーマ別。鍵部屋の中では出ない） */
 var LOOT_KEY={
@@ -7645,14 +8504,22 @@ function weightedPick(rng,table){
   return table[table.length-1][0];
 }
 /* 金額による出現の重み付け。1000円以下は等倍（安い物を増やしすぎない）、
-   高額ほど出にくい（CPU20000円で約0.19倍、GPU47000円で約0.12倍）。
+   高額ほど出にくい（CPU24000円で約0.17倍、GPU55000円で約0.11倍）。
    弾はまとめて出るので、1回ぶんの金額（平均出現数）で見る。 */
 var LOOT_AMMO_AVG={ammo_pistol:22,ammo_smg:70,ammo_shell:12,ammo_rifle:70,ammo_sniper:10};
 function lootValueOf(id){
   var it=ITEMS[id];if(!it)return 1000;
-  return it.kind==="ammo"?it.price*(LOOT_AMMO_AVG[id]||22):it.price;
+  return it.kind==="ammo"?itemPrice(id)*(LOOT_AMMO_AVG[id]||22):itemPrice(id);
 }
 function lootAmmoCount(id,rng){
+  /* β26.12.111: ワイプ後は弾の出現数を約3割減らす（弾の売値が
+     1マスあたり高く、武器庫・スカブ狩りの収入源になっていた） */
+  if(updateApplied()){
+    if(id==="ammo_smg"||id==="ammo_rifle")return 25+Math.floor(rng()*36);
+    if(id==="ammo_shell")return 5+Math.floor(rng()*8);
+    if(id==="ammo_sniper")return 4+Math.floor(rng()*7);
+    return 8+Math.floor(rng()*17);
+  }
   if(id==="ammo_smg"||id==="ammo_rifle")return 40+Math.floor(rng()*61);
   if(id==="ammo_shell")return 6+Math.floor(rng()*13);
   if(id==="ammo_sniper")return 5+Math.floor(rng()*11);
@@ -7672,8 +8539,12 @@ function genContainerLoot(c){
   var items={};
   function add(id,n){items[id]=(items[id]||0)+n;}
   var theme=c.theme||"supply";
-  var table=LOOT_TABLES[theme]||LOOT_TABLES.supply;
+  var table=lootTableNow(theme);
   var rolls=(c.rolls!=null)?c.rolls:(c.tier+(rng()<0.5?1:0));
+  /* β26.12.111: ワイプ後は銀行（valuable、tier3で3〜4回）と
+     金庫室（vault、3回）のロールを1回減らす */
+  if(updateApplied()&&(theme==="valuable"||theme==="vault"))
+    rolls=Math.max(1,rolls-1);
   /* 鍵部屋は金額の重み付けを緩めて高額品が出やすくする（β26.12.87） */
   var pwExp=c.room?0.5:null;
   for(var i=0;i<rolls;i++){
@@ -7682,10 +8553,10 @@ function genContainerLoot(c){
     else if(chosen==="powder")add(chosen,2); /* 火薬は重要素材なので2個単位で出る */
     else add(chosen,1);
   }
-  var wp=LOOT_WEAPON[theme];
+  var wp=lootWeaponNow(theme);
   if(wp&&rng()<wp[0])add(priceWeightedPick(rng,wp[1],pwExp),1);
   /* リュック/防具（上位ほど出にくい。大型以上は鍵部屋・工場など） */
-  var gearTable=LOOT_GEAR[theme];
+  var gearTable=lootGearNow(theme);
   if(gearTable){
     var gr=rng(),acc=0;
     for(var gi=0;gi<gearTable.length;gi++){
@@ -7694,7 +8565,9 @@ function genContainerLoot(c){
     }
   }
   if(c.room&&LOOT_BONUS[theme]){
-    var bonus=weightedPick(rng,LOOT_BONUS[theme].map(function(p){return[p,p[1]];}));
+    var bonus=weightedPick(rng,LOOT_BONUS[theme].map(function(p){
+      return[p,(!updateApplied()&&p[3]!=null)?p[3]:p[1]];
+    }));
     add(bonus[0],bonus[2]||lootAmmoCount(bonus[0],rng));
   }
   if(!c.room){
@@ -7734,7 +8607,8 @@ function genBotLoot(bot){
   else if(Math.random()<0.25)items.powder=1;
   if(bot.tier>=3){
     /* 精鋭スカブ: 金庫室の鍵を持っていることがある */
-    if(Math.random()<0.22)items.key_vault=1;
+    /* β26.12.111: ワイプ後は金庫室の鍵ドロップ 22%→15% */
+    if(Math.random()<(updateApplied()?0.15:0.22))items.key_vault=1;
     if(Math.random()<0.5)items.circuit=1;
     if(Math.random()<0.3)items.medkit=1;
   }else if(bot.tier>=2&&Math.random()<0.04){
@@ -7758,9 +8632,27 @@ function genBotLoot(bot){
 /* ---- レイド開始/終了 ---- */
 function startRaid(){
   Raid.range=false;
+  if(wipeRelogBlocking()){
+    noteWipeRelogIfNeeded();
+    toast("ワイプされました。ページを再読み込み（リログ）しないとレイドに参加できません");
+    updateMapResetInfo();
+    return;
+  }
+  if(updateBlocking()){
+    toast("アップデートを検知しました。ページを再読み込み（リログ）しないとレイドに参加できません");
+    return;
+  }
   if(raidEntryLocked(Date.now())){
     toast("マップリセット1分前は出撃できません。リセット後に出撃してください");return;
   }
+  /* ゾンビ戦法防止: レイド入室後1分は再参加できない */
+  var rejoinRemain=raidRejoinRemainMs(Date.now());
+  if(rejoinRemain>0){
+    toast("レイド入室後1分は再参加できません（あと"+
+      Math.ceil(rejoinRemain/1000)+"秒）");return;
+  }
+  /* スタッシュ容量オーバー（未配置）の物は出発時に自動売却 */
+  var overflowSold=sellStashOverflowOnRaidStart();
   /* 本家方式: スタッシュ画面で整えた装備とインベントリをそのまま持ち出す。
      出撃と同時にキャラ側は空にして即保存する（タブ閉じ死亡でも戻らない） */
   var c=ensureChar();
@@ -7783,6 +8675,7 @@ function startRaid(){
   if(helmetId)brought[helmetId]=1;
   for(var bk in invCounts)brought[bk]=(brought[bk]||0)+invCounts[bk];
   Account.raidMark=Raid.sessionId;
+  Account.lastRaidAt=Date.now(); /* 入室後1分の再参加禁止の起点 */
   Account.char=emptyChar();
   stashSelKey=null;charSelKey=null;charEqSel=null;
   var spawn=safeSpawnPoint(pick(SPAWNS),0);
@@ -7792,7 +8685,9 @@ function startRaid(){
     backpack:invCounts,bagLayout:invLayout,bag:bagId,bagInsured:bagInsured,
     armor:armorId,armorInsured:armorInsured,helmet:helmetId,helmetInsured:helmetInsured,
     armorDur:armorDur,helmetDur:helmetDur,bleeding:false,bleedAcc:0,
+    adrenaline:false,lastDamageAt:0,tookDamage:false,
     alive:true,speedTier:0,looting:false,floor:0,vx:0,vy:0,curSpeed:0,slowUntil:0,slowMul:1};
+  Raid.roomsVisited={}; /* 鍵部屋制覇ミッション用（1レイドで全4部屋） */
   bagRec();
   /* タブ閉じ死亡判定用: 持ち込み控除を即保存し、死体になる中身を端末に記録 */
   raidSnapBrought=brought;
@@ -7822,6 +8717,7 @@ function startRaid(){
   var remainMs=Raid.deadline-startNow;
   Raid.warned={m3:remainMs<=3*60*1000,m1:remainMs<=60*1000,m30:remainMs<=30*1000};
   Raid.extractProgress=0;Raid.extractSinceAt=0;Raid.lootTarget=null;Raid.hitFlash=0;
+  Raid.deadCause="";Raid.deadKillerName="";
   Raid.healDone=null;Raid.reloadDone=null;Raid.deadEndAt=0;Raid.deadKillerName="";
   Raid.stats={killBot:0,killPlayer:0,lootBox:0,startedAt:Date.now()};
   /* 脱出地点: スポーンから遠い2つ */
@@ -7849,7 +8745,9 @@ function startRaid(){
   showScreen("scr-raid");
   resizeCanvas();
   centerMsg("レイド開始 ― "+mapName(Raid.mapId)+"／"+fmtClockJST(Raid.deadline)+
-    "リセット（あと"+fmtRemain(remainMs)+"）脱出地点は緑の円",4200);
+    "リセット（あと"+fmtRemain(remainMs)+"）脱出地点は緑の円"+
+    (overflowSold?"／スタッシュ容量オーバー"+overflowSold.count+"個を "+
+      fmtMoney(overflowSold.gain)+" で売却":""),4200);
   $("ov-inv").classList.remove("on");$("ov-map").classList.remove("on");
   $("btn-loot").style.display="none";$("btn-window").style.display="none";$("btn-heal-cancel").style.display="none";
   $("scr-raid").classList.remove("loot-on");$("scr-raid").classList.remove("window-on");
@@ -7875,7 +8773,7 @@ function endRaid(result,killerName){
   if(typeof updateScopeButton==="function")updateScopeButton();
   var me=Raid.me;
   var lines=[];
-  Account.hp=result==="extract"?clamp(Math.ceil(me.hp),1,100):30;Account.hpAt=Date.now();
+  Account.hp=result==="extract"?clamp(Math.ceil(me.hp),1,100):deathHp();Account.hpAt=Date.now();
   if(result==="extract"){
     /* 脱出後も装備と持ち物はキャラにそのまま残る（本家方式）。
        整理・売却・納品はスタッシュ画面でスタッシュへ移して行う。
@@ -7902,6 +8800,9 @@ function endRaid(result,killerName){
     for(var id in me.backpack)lines.push(itemName(id)+" ×"+me.backpack[id]);
     missionEvent("extract",1);
     missionEvent("extractValue",lootVal);
+    missionEvent("extractStreak",1);
+    if(!me.tookDamage)missionEvent("flawlessExtract",1);
+    if(me.hp<=20)missionEvent("lowHpExtract",1);
     playExtract();
     /* 脱出してもマップはリセットされない（リセット時刻で切替） */
     $("result-title").textContent="脱出成功";
@@ -7912,12 +8813,16 @@ function endRaid(result,killerName){
       (lines.length?lines.join("<br>"):"戦利品なし")+
       "<br>装備と持ち物はそのまま保持しています。整理・売却はスタッシュ画面で。";
   }else{
+    missionDeathReset();
     playDeath();
     /* 保険加入中の銃・装備はスタッシュへ戻る（保険は消費。死体にも残らない） */
     var returned=returnInsuredItems(me);
     $("result-title").textContent=result==="reset"?"マップリセット":"死亡";
+    /* 死亡原因表示: 誰に何で倒されたか／出血／離脱／リセット */
+    var cause=result==="reset"?"マップリセット（脱出できなかった）":
+      (Raid.deadCause||killerName||"不明");
     $("result-list").innerHTML=
-      (killerName?"倒した相手: <b>"+esc(killerName)+"</b><br>":"")+
+      "死亡原因: <b>"+esc(cause)+"</b><br>"+
       "ボット討伐 "+Raid.stats.killBot+" / プレイヤー討伐 "+Raid.stats.killPlayer+"<br>"+
       (result==="reset"
         ?"リセットまでに脱出できなかったため、持ち込み装備と拾った物は失われました。"
@@ -7930,7 +8835,7 @@ function endRaid(result,killerName){
           return esc(itemName(g.id))+(parts.length?"（"+parts.join("・")+"）":"");
         }).join("、")+
         "</b>（保険は消費されました。次はかけ直しが必要です）":"")+
-      "<br>HPは "+Account.hp+" / 100。シャワー／風呂／ジャグジーで回復できます。";
+      "<br>HPは "+Account.hp+" / 100。"+(updateApplied()?"シャワー／風呂／ジャグジー／エステ":"シャワー／風呂／ジャグジー")+"で回復できます。";
   }
   saveAccount(true); /* レイド結果（スタッシュ・お金）をすぐ全接続先へ */
   publishState(true);
@@ -7981,7 +8886,7 @@ function enterRange(){
   Raid.sessionId="range-"+uid();Raid.hostId=Raid.sessionId;Raid.isHost=true;
   Raid.me={x:RANGE_CENTER.x,y:RANGE_CENTER.y,angle:0,hp:100,weapon:wid,
     weaponDur:null,weaponInsured:false,melee:Range.weapon==="knife",mag:w.mag,reserve:999,bandage:0,medkit:0,surgkit:0,
-    backpack:{bandage:3,medkit:2,surgkit:1,grenade:3},bagLayout:[],bag:null,bagInsured:false,
+    backpack:Object.assign({bandage:3,medkit:2,surgkit:1,grenade:3},updateApplied()?{adrenaline:1}:{}) /* アドレナリンはワイプ後から */,bagLayout:[],bag:null,bagInsured:false,
     armor:null,armorInsured:false,helmet:null,helmetInsured:false,
     armorDur:0,helmetDur:0,bleeding:false,bleedAcc:0,
     alive:true,speedTier:0,looting:false,floor:0,vx:0,vy:0,curSpeed:0,
@@ -8182,11 +9087,22 @@ function buildMyCorpse(){
     name:Account.name,items:items,gearDur:gearDur,gearMag:gearMag,floor:me.floor||0,cycle:mapCycleAt(Date.now()),
     expire:Math.min(Date.now()+8*60*1000,nextMapResetAt(Date.now()))};
 }
-function dieInRaid(killerId,killerName,weaponId){
+/* β26.12.107: 死亡原因の文言（誰に・何で倒されたか／出血／離脱） */
+function deathCauseText(killerName,weaponId){
+  if(killerName==="出血")return "🩸 出血";
+  var wname=weaponId?(WEAPONS[weaponId]?WEAPONS[weaponId].name:
+    (ITEMS[weaponId]?ITEMS[weaponId].name:
+    (weaponId==="knife"?"ナイフ":weaponId))):"";
+  if(killerName&&wname)return killerName+" の "+wname;
+  if(killerName)return killerName;
+  return "離脱";
+}
+function dieInRaid(killerId,killerName,weaponId,causeText){
   if(Raid.range){rangeRespawnMe();return;}
   var me=Raid.me;
   if(!me.alive)return;
   me.alive=false;me.hp=0;Raid.aimHold=false;Raid.vault=null;closeInv();
+  Raid.deadCause=causeText||deathCauseText(killerName,weaponId);
   /* 死体を残す（漁れる） */
   var corpse=buildMyCorpse();
   Raid.corpses[corpse.id]=corpse;
@@ -8201,7 +9117,7 @@ function dieInRaid(killerId,killerName,weaponId){
    装備とインベントリは出撃時にキャラから空にして即保存するので、閉じた時点で
    装備も拾った物も戻らない。pagehideで死体（持ち込み＋戦利品）を発行し、
    届かなかった場合に備えて端末に記録を残し、次回ログイン時に死亡を確定
-   させる（HP30・未保存なら持ち込み分を控除・死体を再発行）。 */
+   させる（HPは死亡時HP・未保存なら持ち込み分を控除・死体を再発行）。 */
 var raidSnapBrought=null;
 var raidSnapLastSig="",raidSnapLastX=0,raidSnapLastY=0,raidSnapLastFloor=-1;
 function raidSnapKey(){return "2dtk-raid-"+myNameHash;}
@@ -8257,6 +9173,7 @@ function onTabCloseInRaid(){
   if(!Raid.active||!Raid.me||!Raid.me.alive||Raid.ended||!Account)return;
   if(Raid.tabClosedDeath)return;
   Raid.tabClosedDeath=true;
+  missionDeathReset(); /* 連続脱出ミッションも死亡扱いでリセット */
   writeRaidSnapshot(true); /* 次回ログインで死亡確定（死体は発行済み扱い） */
   var me=Raid.me;
   me.alive=false;me.hp=0;
@@ -8267,7 +9184,7 @@ function onTabCloseInRaid(){
     killerId:"",killerName:"離脱（タブを閉じた）",weapon:"",cycle:mapCycleAt(Date.now())});
   Raid.active=false;
   publishState(true);
-  Account.hp=30;Account.hpAt=Date.now();
+  Account.hp=deathHp();Account.hpAt=Date.now();
   saveAccount(); /* 届かなくても次回ログイン時に確定する */
 }
 function recoverRaidDeathIfNeeded(){
@@ -8277,6 +9194,7 @@ function recoverRaidDeathIfNeeded(){
   if(!snap||snap.name!==Account.name)return false;
   clearRaidSnapshot();
   if(snap.wipeId!=null&&snap.wipeId!==Account.wipeId)return false;
+  missionDeathReset(); /* タブ閉じ死亡が確定したので連続脱出もリセット */
   /* 出撃時のキャラ空化が保存されていなければ、持ち込み分をここで引く
      （二重控除防止。装備・インベントリ・スタッシュの順） */
   if(Account.raidMark!==snap.sessionId&&snap.brought){
@@ -8302,7 +9220,7 @@ function recoverRaidDeathIfNeeded(){
     }
   }
   Account.raidMark="";
-  Account.hp=30;Account.hpAt=Date.now();
+  Account.hp=deathHp();Account.hpAt=Date.now();
   /* 保険加入中の銃・装備はスタッシュへ戻る（保険は消費） */
   var insReturned=[];
   if(Array.isArray(snap.insured))snap.insured.forEach(function(g){
@@ -8507,7 +9425,7 @@ function onEventMsg(m){
       if(m.from!==Raid.sessionId)playReload(false,m.x,m.y,m.f||0,m.w);
       break;
     case "nade":
-      if(m.from!==Raid.sessionId)spawnGrenade(m.x,m.y,m.a,m.power,m.from,m.name,m.f||0);
+      if(m.from!==Raid.sessionId)spawnGrenade(m.x,m.y,m.a,m.power,m.from,m.name,m.f||0,clamp(m.fuse||1500,50,1500));
       break;
     case "phit":
       /* 2階と地上は交戦できない（階が違う命中は無効） */
@@ -8535,7 +9453,8 @@ function onEventMsg(m){
       killfeed((m.killerName||"?")+" ☠ "+m.name);
       if(m.killerId===Raid.sessionId){
         Raid.stats.killPlayer++;
-        missionEvent("killPlayer",1); /* 対人ミッション（来週から） */
+        missionEvent("killPlayer",1);
+        missionEvent("raidKills",Raid.stats.killBot+Raid.stats.killPlayer);
         if(m.weapon)missionEvent("weaponKill",1,{weapon:m.weapon});
         if(m.weapon==="grenade")missionEvent("grenadeKill",1);
         centerMsg("プレイヤーを倒した！",2200);
@@ -8548,6 +9467,8 @@ function onEventMsg(m){
       if(m.killerId===Raid.sessionId){
         Raid.stats.killBot++;
         missionEvent("killBot",1);
+        if(m.elite)missionEvent("killElite",1);
+        missionEvent("raidKills",Raid.stats.killBot+Raid.stats.killPlayer);
         if(m.weapon)missionEvent("weaponKill",1,{weapon:m.weapon});
         if(m.weapon==="grenade")missionEvent("grenadeKill",1);
         centerMsg((m.botName||"スカブ")+"を倒した",1600);
@@ -8752,9 +9673,14 @@ function rollBotLoadout(tier,rng){
   function wornDur(id){
     return id?Math.max(1,Math.round(gearMaxDur(id)*(0.45+rng()*0.5))):0;
   }
-  var reserveAmmo=(weapon==="smg"||weapon==="ar")?30+Math.floor(rng()*61):
-    weapon==="shotgun"?8+Math.floor(rng()*13):
-    weapon==="sniper"?5+Math.floor(rng()*11):15+Math.floor(rng()*36);
+  /* β26.12.111: ワイプ後はスカブの予備弾も少し減らす */
+  var reserveAmmo=updateApplied()?
+    ((weapon==="smg"||weapon==="ar")?20+Math.floor(rng()*41):
+     weapon==="shotgun"?6+Math.floor(rng()*9):
+     weapon==="sniper"?4+Math.floor(rng()*7):10+Math.floor(rng()*26)):
+    ((weapon==="smg"||weapon==="ar")?30+Math.floor(rng()*61):
+     weapon==="shotgun"?8+Math.floor(rng()*13):
+     weapon==="sniper"?5+Math.floor(rng()*11):15+Math.floor(rng()*36));
   return{weapon:weapon,
     weaponDur:isGear(weapon)?Math.max(1,Math.round(gearMaxDur(weapon)*(0.55+rng()*0.45))):null,
     mag:WEAPONS[weapon].mag,reserveAmmo:reserveAmmo,
@@ -9673,10 +10599,12 @@ function killBot(bot,fromId,fromName,weaponId){
     expire:Math.min(Date.now()+8*60*1000,nextMapResetAt(Date.now()))};
   Raid.corpses[corpse.id]=corpse;
   Net.publish(TOPIC+"corpse/"+corpse.id,corpse,true);
-  sendEv({t:"botdeath",killerId:fromId,killerName:fromName||"?",weapon:weaponId||"",botName:bot.name});
+  sendEv({t:"botdeath",killerId:fromId,killerName:fromName||"?",weapon:weaponId||"",botName:bot.name,elite:bot.tier>=3?1:0});
   if(fromId===Raid.sessionId){
     Raid.stats.killBot++;
     missionEvent("killBot",1);
+    if(bot.tier>=3)missionEvent("killElite",1);
+    missionEvent("raidKills",Raid.stats.killBot+Raid.stats.killPlayer);
     if(weaponId)missionEvent("weaponKill",1,{weapon:weaponId});
     if(weaponId==="grenade")missionEvent("grenadeKill",1);
     centerMsg(bot.name+"を倒した",1600);
@@ -9731,6 +10659,9 @@ function damageMe(dmg,fromId,fromName,weaponId){
   var me=Raid.me;
   if(!me.alive||Raid.ended)return;
   var rawDmg=dmg;
+  /* アドレナリンの自動回復タイマーと無傷脱出ミッション用。
+     アーマーで受け切った分も「ダメージを受けた」として数える */
+  if(rawDmg>0){me.lastDamageAt=performance.now();me.tookDamage=true;}
   /* ヘルメットは割合軽減（爆風は効きが半分）。防いだ分だけ耐久が減る */
   var red=helmetReduction();
   if(weaponId==="grenade")red*=0.5;
@@ -9763,7 +10694,7 @@ function damageMe(dmg,fromId,fromName,weaponId){
      アーマーを割り切ってHPに通った一撃でも、その時点でアーマー値が
      あれば出血せず、出血するのはアーマー値0でHPダメージを受けた時だけ。
      ヘルメットの軽減・出血耐性と訓練場で確率が下がる。包帯/救急キットで止血 */
-  if(me.hp>0&&!me.bleeding&&dmg>0&&!hadArmor){
+  if(me.hp>0&&!me.bleeding&&dmg>0&&!hadArmor&&!me.adrenaline){
     var bleedChance=Math.min(0.5,0.10+dmg*0.008)*(1-helmetReduction()*0.7)*
       bleedResistMul()*(1-0.15*hideoutLv("training"));
     if(weaponId==="grenade")bleedChance*=1.4;
@@ -9790,7 +10721,7 @@ function spawnParticles(x,y,color,n){
 /* ================= 入力 ================= */
 var Input={
   stickX:0,stickY:0,stickId:null,aimId:null,firing:false,
-  keys:{},mouseX:0,mouseY:0,mouseDown:false,isPC:false
+  keys:{},mouseX:0,mouseY:0,mouseDown:false,mouseSeen:false,isPC:false
 };
 /* タブ切り替え・フォーカス喪失で入力を切る。裏でもレイドは進むが、
    押しっぱなしのキーやスティックでキャラが勝手に走り続けたり
@@ -9869,7 +10800,7 @@ function setupInput(){
       }
     }
     if(Input.isPC){
-      Input.mouseDown=true;Input.mouseX=p.x;Input.mouseY=p.y;
+      Input.mouseDown=true;Input.mouseX=p.x;Input.mouseY=p.y;Input.mouseSeen=true;
       if(Raid.active&&Raid.me&&!Raid.me.melee&&
          (Raid.me.weapon==="sniper"||Raid.me.weapon==="shotgun")){
         updateAimFromScreen(p.x,p.y);startAimHold();
@@ -9897,7 +10828,7 @@ function setupInput(){
   });
   canvas.addEventListener("pointermove",function(e){
     var p=toGameXY(e.clientX,e.clientY);
-    if(Input.isPC){Input.mouseX=p.x;Input.mouseY=p.y;}
+    if(Input.isPC){Input.mouseX=p.x;Input.mouseY=p.y;Input.mouseSeen=true;}
     else if(e.pointerId===Input.stickId)stickMoveTo(p);
     else if(e.pointerId===Input.aimId)updateAimFromScreen(p.x,p.y);
   });
@@ -10040,7 +10971,12 @@ function setupInput(){
     var tag=e.target&&e.target.tagName;
     var typing=tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT";
     if(e.key.toLowerCase()==="r")startReload();
-    if(e.key.toLowerCase()==="c")throwGrenade(Raid.aimAngle,520);
+    /* Cグレ（β26.12.106）: 押している間は爆発までの残り時間が
+       減っていき、離した時に投げる（keyup側）。マウスが中心から
+       離れているほど遠くへ（pcGrenadePower、離した時点の位置で判定）。
+       押しっぱなしの連投と入力欄での誤爆は防ぐ */
+    if(e.key.toLowerCase()==="c"&&!e.repeat&&!typing&&!e.isComposing)
+      startNadeCook("pc");
     /* Fは漁る・扉だけ（窓は含めない）。押しっぱなしの連打でも暴発しない */
     if(e.key.toLowerCase()==="f"&&!e.repeat&&!typing&&!e.isComposing)tryLoot();
     /* 窓の乗り越えはSpace専用（β26.12.41でFから分離） */
@@ -10068,6 +11004,15 @@ function setupInput(){
   });
   document.addEventListener("keyup",function(e){
     Input.keys[e.key.toLowerCase()]=false;
+    /* Cグレ: 離したら投げる。手の中で爆発済み／キャンセル済みの
+       時は投げない（nadeHoldSpent）。入力欄で押した場合も cook は
+       始まっていないので何も起きない */
+    if(e.key.toLowerCase()==="c"&&Raid.active){
+      if(nadeCook&&nadeCook.source==="pc"){
+        var fuse=finishNadeCook();
+        throwGrenade(Raid.aimAngle,pcGrenadePower(),fuse);
+      }else nadeHoldSpent=false;
+    }
     /* Spaceを離した時のボタン起動（フォーカス中のボタン）も止める */
     var tag=e.target&&e.target.tagName;
     if(Raid.active&&(e.code==="Space"||e.key===" ")&&
@@ -10082,6 +11027,22 @@ function updateAimFromScreen(sx,sy){
   }
   var dx=sx-cx,dy=sy-cy;
   if(Math.hypot(dx,dy)>24)Raid.aimAngle=Math.atan2(dy,dx);
+}
+/* PC版グレ（β26.12.105）: マウスがキャラ（画面中央）から
+   離れているほど遠くへ飛ぶ。画面上の距離をワールド距離に直し、
+   マウス位置あたりに着弾する強さにする（グレは初速×約0.46進んで
+   爆発し、投げ始めに前方20ずれる）。強さは60〜720で、最大は
+   スマホのフリック最大と同じ。マウスをまだ動かしていない時は
+   従来通りの520。スコープ中もマウス位置基準なので同じ感覚 */
+function pcGrenadePower(){
+  if(!Input.mouseSeen)return 520;
+  var sc=Raid.viewScale||1;
+  var cx=gameW()/2,cy=gameH()/2;
+  if(Raid.me&&Raid.camX!=null){
+    cx=(Raid.me.x-Raid.camX)*sc;cy=(Raid.me.y-Raid.camY)*sc;
+  }
+  var worldDist=Math.hypot(Input.mouseX-cx,Input.mouseY-cy)/sc;
+  return clamp((worldDist-20)/0.46,60,720);
 }
 
 /* ================= プレイヤー行動 ================= */
@@ -10442,6 +11403,53 @@ function useArmorPlate(){
   updateHud();
   if(Raid.invOpen)renderInv();
 }
+/* アドレナリン（β26.12.104、ワイプ後・調薬台Lv4でクラフト）:
+   持ち物でタップして使う。10秒かけて使用し、完了すると
+   脱出するまで出血しなくなり（出血中なら止まる）、最後に
+   ダメージを受けてから10秒ごとにHPが10回復する。
+   HP満タンでも使える（先打ち可）。使用中は回復と同じく
+   射撃不可・移動が遅くなり、キャンセルすると戻る */
+function useAdrenaline(){
+  var me=Raid.me;
+  if(!me||!me.alive||isVaulting())return;
+  if(me.adrenaline){centerMsg("💉 アドレナリンは効いている",1400);return;}
+  var now=performance.now();
+  if(now<Raid.healUntil)return;
+  if(now<Raid.reloadUntil){centerMsg("リロード中は使えない",1400);return;}
+  if(!Raid.range&&medCount("adrenaline")<=0){
+    centerMsg("アドレナリンがない",1400);return;
+  }
+  if(!Raid.range){
+    me.backpack.adrenaline--;
+    if(me.backpack.adrenaline<=0)delete me.backpack.adrenaline;
+    bagRec();
+  }
+  var useMs=ITEMS.adrenaline.useMs||10000;
+  Raid.healUntil=now+useMs;
+  Raid.healKind="adrenaline";
+  centerMsg("💉 アドレナリンを使用中…（"+Math.round(useMs/1000)+
+    "秒・出血抑制＋自動回復）"+
+    (Input.isPC?"　Xキーでキャンセル":""),useMs);
+  playHeal();
+  if(Raid.healTimer)clearTimeout(Raid.healTimer);
+  Raid.healDone=function(){
+    Raid.healTimer=null;Raid.healKind=null;
+    $("btn-heal-cancel").style.display="none";
+    if(!Raid.active||!me.alive)return;
+    me.adrenaline=true;
+    me.lastDamageAt=performance.now();
+    if(me.bleeding)me.bleeding=false;
+    centerMsg("💉 アドレナリンが効いた（出血抑制・10秒毎HP+10）",2200);
+    if(!Raid.range)missionEvent("heal",1);
+    updateHud();
+    if(Raid.invOpen)renderInv();
+  };
+  Raid.healTimer=setTimeout(function(){
+    if(Raid.healDone){var hf=Raid.healDone;Raid.healDone=null;hf();}
+  },useMs);
+  updateHud();
+  if(Raid.invOpen)renderInv();
+}
 /* 回復キャンセル（β26.12.44）: スマホは左下ボタン（窓ボタンと同じ位置）、
    PCはXキー。HPは回復しない代わりにアイテムが手持ちに戻り、移動速度の
    低下（healSlow）もすぐ終わる。射撃場では消費していないので戻さない */
@@ -10463,8 +11471,76 @@ function cancelHeal(){
   updateHud();
   if(Raid.invOpen)renderInv();
 }
+/* グレ長押し（クッキング、β26.12.106、両版共通）:
+   押している間、爆発までの残り時間が減っていき、離すとその
+   残り時間のまま投げる。押し始めの250msは猶予で、短いタップ／
+   フリック／Cキー短押しは今まで通り1.5秒。残りが0になると
+   手の中で爆発する（その後の「離す」で二重に投げないよう
+   nadeHoldSpent を立てる）。死亡・持ち物を開く・レイド終了・
+   フォーカス喪失ではピンを戻してキャンセル（グレは減らない） */
+var NADE_FUSE_MS=1500,NADE_COOK_GRACE_MS=250;
+var nadeCook=null,nadeHoldSpent=false,nadeCookTimer=null;
+function nadeCookRemaining(now){
+  if(!nadeCook)return NADE_FUSE_MS;
+  var held=(now||performance.now())-nadeCook.startAt-NADE_COOK_GRACE_MS;
+  return NADE_FUSE_MS-Math.max(0,held);
+}
+function startNadeCook(source){
+  var me=Raid.me;
+  if(nadeCook)return false; /* すでに保持中 */
+  if(!Raid.active||!me||!me.alive||Raid.ended||Raid.invOpen)return false;
+  if(nadeCount()<=0&&!Raid.range){centerMsg("グレネードがない",1200);return false;}
+  nadeHoldSpent=false;
+  nadeCook={source:source,startAt:performance.now()};
+  updateNadeCookHud();
+  if(nadeCookTimer)clearInterval(nadeCookTimer);
+  nadeCookTimer=setInterval(tickNadeCook,40);
+  return true;
+}
+function tickNadeCook(){
+  if(!nadeCook)return;
+  var me=Raid.me;
+  if(!Raid.active||!me||!me.alive||Raid.ended||Raid.invOpen){
+    cancelNadeCook();return;
+  }
+  if(nadeCookRemaining()<=0){
+    /* 持ちすぎ＝手の中で爆発。グレは消費され、離しても投げない */
+    nadeCook=null;nadeHoldSpent=true;
+    stopNadeCookHud();
+    throwGrenade(null,0,60);
+    centerMsg("💥 手の中で爆発した！",1600);
+    return;
+  }
+  updateNadeCookHud();
+}
+function updateNadeCookHud(){
+  var el=$("nade-cook");if(!el||!nadeCook)return;
+  var rem=Math.max(0,nadeCookRemaining());
+  el.style.display="block";
+  el.classList.toggle("danger",rem<=500);
+  el.querySelector(".lbl").textContent="💣 爆発まで "+(rem/1000).toFixed(2)+"秒";
+  el.querySelector(".bar i").style.width=(rem/NADE_FUSE_MS*100)+"%";
+}
+function stopNadeCookHud(){
+  if(nadeCookTimer){clearInterval(nadeCookTimer);nadeCookTimer=null;}
+  var el=$("nade-cook");if(el)el.style.display="none";
+}
+/* 離した時: 残り時間を返して保持を終える（最低50msは残す） */
+function finishNadeCook(){
+  var fuse=clamp(nadeCookRemaining(),50,NADE_FUSE_MS);
+  nadeCook=null;stopNadeCookHud();
+  return fuse;
+}
+function cancelNadeCook(){
+  if(!nadeCook)return;
+  nadeCook=null;nadeHoldSpent=true;stopNadeCookHud();
+}
+window.addEventListener("blur",function(){cancelNadeCook();});
+
 /* グレはボタンからフリックした方向に投げる。フリック距離が長いほど遠くへ。
    フリックがない（タップ）ときは真下グレ＝自分の居場所に落とす。
+   長押ししている間は爆発までの残り時間が減り（startNadeCook）、
+   離した時点の残り時間で投げる。長押し→フリックで短縮投げになる。
    飛ばない／方向が逆になる対策:
    - 離した位置ではなく、ジェスチャ中で最も離れた位置のベクトルを使う
      （速いフリックで指が戻ってから離れても方向が反転しない）
@@ -10491,7 +11567,7 @@ function setupGrenadeFlick(){
     flick={id:e.pointerId,sx:p.x,sy:p.y,bestD:0,bestDx:0,bestDy:0};
     btn.classList.add("held");
     try{btn.setPointerCapture(e.pointerId);}catch(err){}
-    if(Raid.me&&nadeCount()<=0&&!Raid.range)centerMsg("グレネードがない",1200);
+    startNadeCook("touch"); /* グレが無い時はここで知らせる */
   });
   btn.addEventListener("pointermove",function(e){
     if(!flick||e.pointerId!==flick.id)return;
@@ -10510,21 +11586,25 @@ function setupGrenadeFlick(){
     track(e); /* 離した位置も候補に入れる（戻っていたら最遠点が勝つ） */
     var dx=flick.bestDx,dy=flick.bestDy,d=flick.bestD;
     flick=null;btn.classList.remove("held");hideArrow();
-    if(d<14){throwGrenade(null,0);return;} /* フリックなし＝真下グレ */
+    /* 手の中で爆発済み／キャンセル済みなら離しても投げない */
+    if(nadeHoldSpent){nadeHoldSpent=false;return;}
+    var fuse=(nadeCook&&nadeCook.source==="touch")?finishNadeCook():NADE_FUSE_MS;
+    if(d<14){throwGrenade(null,0,fuse);return;} /* フリックなし＝真下グレ */
     var angle=Math.atan2(dy,dx);
     var power=clamp(160+d*4,200,720); /* 約90pxフリックで従来の520 */
-    throwGrenade(angle,power);
+    throwGrenade(angle,power,fuse);
   }
   btn.addEventListener("pointerup",end);
   btn.addEventListener("pointercancel",end);
   window.addEventListener("pointerup",end);
   window.addEventListener("pointercancel",end);
 }
-function throwGrenade(angle,power){
+function throwGrenade(angle,power,fuseMs){
   var me=Raid.me;
   if(!me||!me.alive||Raid.invOpen)return;
   if(nadeCount()<=0&&!Raid.range){centerMsg("グレネードがない",1200);return;}
   if(power==null)power=520;
+  fuseMs=clamp(fuseMs==null?NADE_FUSE_MS:fuseMs,50,NADE_FUSE_MS);
   if(angle==null)angle=me.angle;
   if(!Raid.range){ /* マスから1個消費 */
     me.backpack.grenade--;
@@ -10538,14 +11618,15 @@ function throwGrenade(angle,power){
     var ox=me.x+Math.cos(angle)*20,oy=me.y+Math.sin(angle)*20;
     if(!pointInWall(ox,oy,4,me.floor||0)){sx=ox;sy=oy;}
   }
-  spawnGrenade(sx,sy,angle,power,Raid.sessionId,Account.name,me.floor||0);
-  sendEv({t:"nade",x:Math.round(sx),y:Math.round(sy),a:+angle.toFixed(3),power:Math.round(power),f:me.floor||0});
+  spawnGrenade(sx,sy,angle,power,Raid.sessionId,Account.name,me.floor||0,fuseMs);
+  sendEv({t:"nade",x:Math.round(sx),y:Math.round(sy),a:+angle.toFixed(3),power:Math.round(power),f:me.floor||0,fuse:Math.round(fuseMs)});
   if(power<=0)centerMsg("真下グレ！離れろ",1100);
   updateHud();
 }
-function spawnGrenade(x,y,angle,power,fromId,fromName,floor){
+function spawnGrenade(x,y,angle,power,fromId,fromName,floor,fuseMs){
   Raid.grenades.push({x:x,y:y,vx:Math.cos(angle)*power,vy:Math.sin(angle)*power,
-    explodeAt:performance.now()+1500,fromId:fromId,fromName:fromName,floor:floor||0});
+    explodeAt:performance.now()+(fuseMs==null?NADE_FUSE_MS:fuseMs),
+    fromId:fromId,fromName:fromName,floor:floor||0});
 }
 function explodeGrenade(g){
   playExplosion(g.x,g.y,g.floor||0);
@@ -10585,18 +11666,24 @@ function containerHasLoot(c){
 }
 function nearestLootable(){
   var me=Raid.me,best=null,bestD=86;
+  /* β26.12.103: 毎フレーム呼ばれるので、遠い物は距離の粗判定で
+     先に除き、中身の確認は近くの物だけにする（判定結果は同じ） */
   CONTAINERS.forEach(function(c){
     if((c.floor||0)!==(me.floor||0))return;
-    if(!containerHasLoot(c))return; /* 空箱は漁り対象にしない */
+    if(Math.abs(c.x-me.x)>86||Math.abs(c.y-me.y)>86)return;
     var d=dist(me.x,me.y,c.x,c.y);
-    if(d<bestD){bestD=d;best={kind:"container",obj:c,d:d};}
+    if(d>=bestD)return;
+    if(!containerHasLoot(c))return; /* 空箱は漁り対象にしない */
+    bestD=d;best={kind:"container",obj:c,d:d};
   });
   for(var id in Raid.corpses){
     var cp=Raid.corpses[id];
     if((cp.floor||0)!==(me.floor||0))continue;
-    if(!cp.items||Object.keys(cp.items).length===0)continue;
+    if(Math.abs(cp.x-me.x)>86||Math.abs(cp.y-me.y)>86)continue;
     var d2=dist(me.x,me.y,cp.x,cp.y);
-    if(d2<bestD){bestD=d2;best={kind:"corpse",obj:cp,d:d2};}
+    if(d2>=bestD)continue;
+    if(!cp.items||Object.keys(cp.items).length===0)continue;
+    bestD=d2;best={kind:"corpse",obj:cp,d:d2};
   }
   return best;
 }
@@ -11343,6 +12430,10 @@ function renderInv(){
     onLongPress:function(key,tile){showItemDetail(tile);},
     onLongPressEnd:hideItemDetail,
     onSelect:function(key,tile){
+      /* アドレナリンはHP満タンでも先打ちできる */
+      if(tile&&tile.id==="adrenaline"&&performance.now()>=Raid.healUntil){
+        useAdrenaline();return;
+      }
       /* リュック内の回復マスもタップで使用 */
       if(tile&&ITEMS[tile.id]&&ITEMS[tile.id].kind==="med"&&
          (me.hp<100||me.bleeding)&&performance.now()>=Raid.healUntil){
@@ -11787,14 +12878,17 @@ function adaptResolution(now,workMs,intervalMs){
   if(intervalMs>0&&intervalMs<250)
     frameIntervalEma+=(intervalMs-frameIntervalEma)*0.06;
   if(now<dprEvalAt)return;
-  dprEvalAt=now+2000;
+  /* β26.12.103: 反応を速くした（評価は約0.9秒ごと、下げ幅も大きく）。
+     重くなってから数秒間ラグいまま、という状態を短くする。
+     上げるのは両方に十分余裕がある時だけなので往復はしにくい */
+  dprEvalAt=now+900;
   /* 処理時間かフレーム間隔（描画側の重さ）のどちらかが
      長い状態が続いたら下げる。上げるのは両方に余裕がある時だけ */
-  if((frameWorkEma>14||frameIntervalEma>21)&&dprScale>0.55){
-    dprScale=Math.max(0.55,dprScale-0.15);
+  if((frameWorkEma>12.5||frameIntervalEma>19.5)&&dprScale>0.45){
+    dprScale=Math.max(0.45,dprScale-0.18);
     resizeCanvas();
-  }else if(frameWorkEma<6.5&&frameIntervalEma<18&&dprScale<1){
-    dprScale=Math.min(1,dprScale+0.15);
+  }else if(frameWorkEma<6&&frameIntervalEma<17.5&&dprScale<1){
+    dprScale=Math.min(1,dprScale+0.1);
     resizeCanvas();
   }
 }
@@ -11993,6 +13087,14 @@ function raidStep(now,dt,isLast){
   }else Raid.fireHeld=false;
   /* --- 漁り検索（1つずつ判明） --- */
   updateLootReveal(now);
+  /* --- アドレナリン自動回復: 最後にダメージを受けてから
+     10秒ごとにHP+10（受け直すとタイマーが戻る） --- */
+  if(me.alive&&me.adrenaline&&me.hp<100&&
+     performance.now()-(me.lastDamageAt||0)>=10000){
+    me.lastDamageAt=performance.now();
+    me.hp=Math.min(100,me.hp+10);
+    updateHud();
+  }
   /* --- 出血（HPが徐々に減る） --- */
   if(me.alive&&me.bleeding){
     me.bleedAcc=(me.bleedAcc||0)+dt;
@@ -12017,7 +13119,12 @@ function raidStep(now,dt,isLast){
     var winNear=canAct&&!healing&&performance.now()>=(Raid.vaultCooldownUntil||0)?
       nearestWindow():null;
     setDisplayIfChanged($("btn-window"),winNear?"block":"none");
-    $("scr-raid").classList.toggle("window-on",!!winNear||healing);
+    var winOn=!!winNear||healing;
+    if(Raid._winOn!==winOn||
+       $("scr-raid").classList.contains("window-on")!==winOn){
+      Raid._winOn=winOn;
+      $("scr-raid").classList.toggle("window-on",winOn);
+    }
     var near=null;
     if(canAct){
       near=nearestLootable();
@@ -12026,7 +13133,12 @@ function raidStep(now,dt,isLast){
     }
     var btn=$("btn-loot");
     setDisplayIfChanged(btn,near?"block":"none");
-    $("scr-raid").classList.toggle("loot-on",!!near);
+    var lootOn=!!near;
+    if(Raid._lootOn!==lootOn||
+       $("scr-raid").classList.contains("loot-on")!==lootOn){
+      Raid._lootOn=lootOn;
+      $("scr-raid").classList.toggle("loot-on",lootOn);
+    }
     if(near){
       if(near.kind==="door"){
         var room=near.room;
@@ -12138,7 +13250,17 @@ function raidStep(now,dt,isLast){
       missionEvent("reach",1,{zone:bld.id});
       /* 鍵部屋（金庫室など）の中も到達ミッションの対象。階が合う時だけ */
       var lroom=inLockedRoom(me.x,me.y,me.floor||0);
-      if(lroom)missionEvent("reach",1,{zone:lroom.id});
+      if(lroom){
+        missionEvent("reach",1,{zone:lroom.id});
+        /* 鍵部屋制覇: 1レイドで全4部屋に入る */
+        if(!Raid.roomsVisited)Raid.roomsVisited={};
+        if(!Raid.roomsVisited[lroom.id]){
+          Raid.roomsVisited[lroom.id]=1;
+          var roomN=Object.keys(Raid.roomsVisited).length;
+          if(roomN>=LOCKED_ROOMS.length)missionEvent("allKeys",1);
+          else centerMsg("🔑 鍵部屋 "+roomN+" / "+LOCKED_ROOMS.length,1800);
+        }
+      }
     }
     /* 死体期限切れ掃除 */
     for(var cid in Raid.corpses){
@@ -12235,6 +13357,7 @@ function updateHud(remain){
   if(hpFill.style.width!==hpW)hpFill.style.width=hpW;
   var red=helmetReduction();
   setTextIfChanged($("hp-num"),"HP "+Math.max(0,Math.ceil(me.hp))+
+    (me.adrenaline?"　💉":"")+
     (me.armor&&ARMORS[me.armor]?"　🦺"+Math.ceil(Math.max(0,me.armorDur))+"/"+gearMaxDur(me.armor)+(me.armorInsured?"🛡️":""):"")+
     (red>0?"　🪖-"+Math.round(red*100)+"%"+(me.helmetInsured?"🛡️":""):"")+
     (performance.now()<Raid.healUntil?
@@ -12247,7 +13370,8 @@ function updateHud(remain){
   }
   var knifeBtn=$("btn-knife");
   if(knifeBtn){
-    knifeBtn.classList.toggle("on",!!me.melee);
+    if(knifeBtn.classList.contains("on")!==!!me.melee)
+      knifeBtn.classList.toggle("on",!!me.melee);
     setTextIfChanged(knifeBtn,me.melee?"🔫 銃":"🔪 ナイフ");
   }
   if(me.melee||!me.weapon){
@@ -12267,9 +13391,10 @@ function updateHud(remain){
   KEY_IDS.forEach(function(id){keyCount+=me.backpack[id]||0;});
   var bld=Raid.range?null:buildingAt(me.x,me.y);
   var loc=Raid.range?"射撃場":(bld?bld.name+(bld.floors>1?" "+((me.floor||0)+1)+"階":""):"屋外");
-  setTextIfChanged($("hud-sub"),(Raid.range?"包帯∞ 救急∞ 軍用∞ グレ∞":
+  setTextIfChanged($("hud-sub"),(Raid.range?"包帯∞ 救急∞ 軍用∞ アドレ∞ グレ∞":
     "包帯"+bandageCount()+" 救急"+medCount("medkit")+
-    (medCount("surgkit")?" 軍用"+medCount("surgkit"):"")+" グレ"+nadeCount())+
+    (medCount("surgkit")?" 軍用"+medCount("surgkit"):"")+
+    (medCount("adrenaline")?" アドレ"+medCount("adrenaline"):"")+" グレ"+nadeCount())+
     (keyCount?" 鍵×"+keyCount:"")+
     " 🎒"+(Raid.hudBagUsed||0)+"/"+bagTotalCells()+"マス ・ "+loc);
 }
@@ -12282,12 +13407,22 @@ function resizeCanvas(){
   canvas=$("game");ctx=canvas.getContext("2d");
   /* dprScaleは処理が重い端末で自動的に下がる（adaptResolution） */
   var scale=(typeof dprScale!=="undefined")?dprScale:1;
-  DPR=Math.min(2,window.devicePixelRatio||1)*scale;
+  /* β26.12.103: スマホでは解像度の上限を少し下げて描画を軽くする
+     （重い時は adaptResolution がさらに下げる。PCは今まで通り） */
+  var dprCap=(typeof Input!=="undefined"&&!Input.isPC)?1.75:2;
+  DPR=Math.min(dprCap,window.devicePixelRatio||1)*scale;
   viewW=gameW();viewH=gameH();
-  canvas.width=Math.max(1,Math.round(viewW*DPR));
-  canvas.height=Math.max(1,Math.round(viewH*DPR));
+  var targetW=Math.max(1,Math.round(viewW*DPR));
+  var targetH=Math.max(1,Math.round(viewH*DPR));
   if(!darkCanvas){darkCanvas=document.createElement("canvas");darkCtx=darkCanvas.getContext("2d");}
-  darkCanvas.width=canvas.width;darkCanvas.height=canvas.height;
+  /* サイズが変わっていない時はキャンバスを作り直さない
+     （作り直し自体が引っかかりになるため） */
+  if(canvas.width!==targetW||canvas.height!==targetH){
+    canvas.width=targetW;canvas.height=targetH;
+  }
+  if(darkCanvas.width!==targetW||darkCanvas.height!==targetH){
+    darkCanvas.width=targetW;darkCanvas.height=targetH;
+  }
 }
 var FOV=Math.PI*2; /* 通常視野は円形（全方向が見える。壁で遮られる） */
 var VIEW_RANGE=450,NEAR_R=86; /* プレイヤーの円形視野の半径（β26.12.40で600から縮小）。
@@ -12465,7 +13600,9 @@ function densifyFan(x,y,angs,dists){
    ポリゴンの弦に切り取られて漏れることがない。端点は2.5px手前に引く。 */
 function fanPoints(x,y,angle,fov,range,floor,mode,uniform){
   var angles=[],i,fi;
-  uniform=uniform||720;
+  /* β26.12.103: 均一レイは視野角に比例させる（全周360本・スコープ90本）。
+     影の縁は壁の角へのレイで決まるので、見える範囲は今まで通り */
+  uniform=uniform||Math.max(90,Math.round(360*fov/(Math.PI*2)));
   var cands=rayCandidates(x,y,range+24,floor,mode);
   for(fi=0;fi<=uniform;fi++)angles.push(angle-fov/2+fov*fi/uniform);
   for(i=0;i<cands.length;i++){
@@ -12498,7 +13635,7 @@ function fanPoints(x,y,angle,fov,range,floor,mode,uniform){
 }
 function circlePoints(x,y,r,floor){
   var angles=[],i,ri;
-  var uniform=360;
+  var uniform=180; /* β26.12.103: 近距離円の均一レイ（角レイは従来通り） */
   var cands=rayCandidates(x,y,r+24,floor);
   for(ri=0;ri<uniform;ri++)angles.push(ri/uniform*Math.PI*2);
   for(i=0;i<cands.length;i++){
@@ -12647,6 +13784,7 @@ function render(now){
   });
   /* コンテナ（枠と印の色＝金額レア度の目安。開封後は残り物の最高レア度） */
   CONTAINERS.forEach(function(c){
+    if(c.x<camX-60||c.x>camX+vw+60||c.y<camY-60||c.y>camY+vh+60)return;
     if(!isVisible(c.x,c.y,c.floor||0))return;
     if(!containerHasLoot(c))return; /* 空箱はスポーンさせない（描かない） */
     var looted=Raid.containersLooted[c.id]&&Raid.containersLooted[c.id]>Date.now();
@@ -12669,6 +13807,7 @@ function render(now){
   /* 死体（輪の色＝中身の最高金額レア度） */
   for(var cid in Raid.corpses){
     var cp=Raid.corpses[cid];
+    if(cp.x<camX-60||cp.x>camX+vw+60||cp.y<camY-60||cp.y>camY+vh+60)continue;
     if(!isVisible(cp.x,cp.y,cp.floor||0))continue;
     var cpRar=maxRarityOfItems(cp.items||{});
     if(cpRar){
@@ -12891,7 +14030,7 @@ function render(now){
   /* 2階からは視野内の地上も見える（自分の建物の外壁は見下ろして素通し。
      他建物の内部や真下の1階は見えない） */
   if((me.floor||0)===1){
-    var gPts=fanPoints(me.x,me.y,me.angle,curFov,curRange,0,"ground",480);
+    var gPts=fanPoints(me.x,me.y,me.angle,curFov,curRange,0,"ground");
     var gPath=new Path2D();
     gPath.moveTo(sx,sy);
     for(var gi=0;gi<gPts.count;gi++){
@@ -13541,6 +14680,51 @@ function setupAdmin(){
 <script>
 "use strict";
 /* ================= UI配線 / 初期化 ================= */
+/* β26.12.107: レイドメニューに現在のミッション（同時進行中）を出す。
+   拠点のミッション画面と同じ判定（missionUnlocked）で、進捗は
+   レイド中に進んだ分もそのまま反映される。射撃場では出さない */
+function raidMenuMissionsHtml(){
+  if(!Account)return "";
+  ensureMissionWeek();
+  var doneCount=MISSIONS.filter(function(m){
+    return missionState(m.id).done;
+  }).length;
+  var html='<div class="rm-head">🎯 現在のミッション（'+doneCount+" / "+
+    MISSIONS.length+" 完了・同時進行"+missionParallelLimit()+"つ）</div>";
+  var active=MISSIONS.filter(function(m,idx){
+    return !missionState(m.id).done&&missionUnlocked(idx);
+  });
+  if(active.length){
+    html+=active.map(function(m){
+      var st=missionState(m.id);
+      var pct=clamp(st.prog/m.target*100,0,100);
+      return '<div class="mission"><div class="info"><div class="t">'+esc(m.t)+
+        (m.level?'<span class="fixed-tag">レベル'+m.level+"</span>":"")+
+        (m.fixed?'<span class="fixed-tag">毎週固定</span>':"")+"</div>"+
+        '<div class="d">'+esc(m.d)+
+        (m.type==="deliver"?"（納品は拠点のミッション画面で）":"")+"</div>"+
+        '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+        '<div class="d">'+Math.min(st.prog,m.target).toLocaleString()+" / "+
+        m.target.toLocaleString()+"</div></div>"+
+        '<div class="rw">'+fmtMoney(m.reward)+"</div></div>";
+    }).join("");
+  }else if(doneCount>=MISSIONS.length){
+    html+='<div class="rm-note">🎉 全ミッション完了（全クリ）</div>';
+  }else{
+    html+='<div class="rm-note">進行中のミッションはありません</div>';
+  }
+  /* 次に解放されるミッションが情報センター待ちなら、その旨を出す */
+  var nextLocked=MISSIONS.filter(function(m,idx){
+    return !missionState(m.id).done&&
+      hideoutLv("info")<missionInfoReq(idx);
+  })[0];
+  if(nextLocked){
+    var nextIdx=MISSIONS.indexOf(nextLocked);
+    html+='<div class="rm-note">🔒 次のミッションは情報センターLv'+
+      missionInfoReq(nextIdx)+"で解放</div>";
+  }
+  return html;
+}
 /* レイドメニュー／射撃場メニュー */
 function openRaidMenu(){
   var me=Raid.me;
@@ -13557,6 +14741,7 @@ function openRaidMenu(){
       "討伐 的"+Range.targetKills+" / ボット"+Range.botKills+
       "・命中 "+Range.hits+"/"+Range.shots+"発<br>"+
       "場内のボット "+aliveBots+" 体";
+    $("raidmenu-missions").style.display="none";
     $("btn-raidmenu-close").textContent="射撃場に戻る";
     var quitBtn=$("btn-raid-quit");
     quitBtn.textContent="拠点に戻る（装備は減らない）";
@@ -13570,7 +14755,9 @@ function openRaidMenu(){
       "ボット討伐 "+Raid.stats.killBot+" / プレイヤー討伐 "+Raid.stats.killPlayer+"<br>"+
       "戦利品の売却額目安 "+fmtMoney(backpackValue())+"<br>"+
       "脱出地点はマップ端の緑の円（緑の三角が方向）"+
-      (Input.isPC?"<br>操作: WASD＋マウス / Rリロード / Cグレ / F漁る / Space窓 / X回復キャンセル / I持ち物 / Mマップ / Vスコープ / Qナイフ / Esc閉じる":"");
+      (Input.isPC?"<br>操作: WASD＋マウス / Rリロード / Cグレ（長押しで爆発時間短縮・離して投げる。マウスが遠いほど遠くへ） / F漁る / Space窓 / X回復キャンセル / I持ち物 / Mマップ / Vスコープ / Qナイフ / Esc閉じる":"");
+    $("raidmenu-missions").style.display="";
+    $("raidmenu-missions").innerHTML=raidMenuMissionsHtml();
     $("btn-raidmenu-close").textContent="レイドに戻る";
     var quitBtn2=$("btn-raid-quit");
     quitBtn2.textContent="離脱する（装備を失う）";
@@ -13578,15 +14765,62 @@ function openRaidMenu(){
   }
   $("ov-raidmenu").classList.add("on");
 }
+/* β26.12.103: ボタンの反応を速くする。
+   スマホでは click（指を離した時）まで待たず、触れた瞬間
+   （pointerdown）にボタンを反応させる。離した時に来る本来の
+   click は同じ場所のものだけ握りつぶして二重発動を防ぐ。
+   対象外: タブとレイド中の操作ボタン（専用のpointerdown処理あり）、
+   装備枠（ドラッグ移動できる）、スクロールする一覧の中のボタン
+   （スクロールのつもりで触れて誤発動しないように）、離脱ボタン
+   （誤操作で装備を失わないように）。PCのマウス操作は今まで通り */
+function setupFastButtons(){
+  var suppress=[];
+  var ownPointer={"btn-scope":1,"btn-reload":1,"btn-knife":1,
+    "btn-nade":1,"btn-loot":1,"btn-window":1,"btn-heal-cancel":1};
+  document.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="mouse"||e.isPrimary===false||e.button>0)return;
+    if(typeof Input!=="undefined"&&Input.isPC)return;
+    var t=e.target;
+    var btn=t&&t.closest?t.closest("button"):null;
+    if(!btn||btn.disabled)return;
+    if(btn.classList.contains("tab")||btn.classList.contains("eq-chip"))return;
+    if(ownPointer[btn.id]||btn.id==="btn-raid-quit")return;
+    if(btn.closest("#mission-list,#hideout-list,#dismantle-list,"+
+      ".saved-accounts,#ov-admin"))return;
+    e.preventDefault();
+    btn.classList.add("fast-pressed");
+    setTimeout(function(){btn.classList.remove("fast-pressed");},180);
+    suppress.push({x:e.clientX,y:e.clientY,at:Date.now()});
+    if(suppress.length>4)suppress.shift();
+    btn.click();
+  },true);
+  document.addEventListener("click",function(e){
+    if(!e.isTrusted||!suppress.length)return;
+    var now=Date.now();
+    suppress=suppress.filter(function(s){return now-s.at<900;});
+    for(var i=0;i<suppress.length;i++){
+      if(Math.hypot(e.clientX-suppress[i].x,
+                    e.clientY-suppress[i].y)<70){
+        suppress.splice(i,1);
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        return;
+      }
+    }
+  },true);
+}
 function init(){
   updateRotation();
   detectPC();
+  setupFastButtons();
   setupInput();
   resizeCanvas();
   function onViewportChange(){
-    updateRotation();resizeCanvas();detectPC();
+    updateRotation();detectPC();resizeCanvas();
     if(Raid.lootTarget)renderLootItems();
-    if(Account&&$("scr-menu").classList.contains("on"))renderStash();
+    if(Account&&$("scr-menu").classList.contains("on")&&
+       $("tab-stash").style.display!=="none")renderStash();
   }
   window.addEventListener("resize",onViewportChange);
   if(window.visualViewport)window.visualViewport.addEventListener("resize",onViewportChange);
@@ -13635,6 +14869,13 @@ function init(){
   });
   $("btn-stash-rotate").addEventListener("click",stashRotateSelected);
   $("btn-stash-sort").addEventListener("click",stashAutoSort);
+  $("btn-bulk-stash").addEventListener("click",bulkMoveCharToStash);
+  $("btn-bulk-sell").addEventListener("click",openBulkSell);
+  $("bs-confirm").addEventListener("click",confirmBulkSell);
+  $("bs-cancel").addEventListener("click",closeBulkSell);
+  document.querySelectorAll("[data-bulk-sell-pick]").forEach(function(b){
+    b.addEventListener("click",function(){bulkSellPick(b.dataset.bulkSellPick);});
+  });
   startPresence();
   $("btn-raid").addEventListener("click",function(){
     AudioSys.init();
@@ -13694,7 +14935,7 @@ function init(){
   $("btn-raid-quit").addEventListener("click",function(){
     $("ov-raidmenu").classList.remove("on");
     if(Raid.range){exitRange();return;}
-    if(Raid.me&&Raid.me.alive)dieInRaid("","","");
+    if(Raid.me&&Raid.me.alive)dieInRaid("","","","離脱（メニューから離脱）");
   });
   /* マップリセット残り時間の定期更新（出撃画面） */
   updateMapResetInfo();
