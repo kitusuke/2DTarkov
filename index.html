@@ -1085,6 +1085,21 @@ function isPhoneLayout(){
         <li>ワイプ：月曜9:00（跨いで開いたままの場合は、再読み込みしないとレイドに参加できません）</li>
       </ul>
     </div>
+    <div class="patch-note"><b>β26.12.113</b>
+      <ul>
+        <li>マップ端にいても視点が止まらず、自分が画面中央に来るようになった（スコープ中は狙う方向へ視点が寄るのは今まで通り）</li>
+        <li>マップの周囲を壁で囲った。外周の壁は移動・弾・視線を遮り、グレネードも跳ね返る。壁の向こうは暗く表示される</li>
+        <li>持ち物のマップにも外周の壁が表示されるようになった</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.112</b>
+      <ul>
+        <li>マップ上の障害物（木・岩・車）と壁を黒で縁取りし、影も付けて地面と見分けやすくした。持ち物のマップにも障害物が表示されるようになった</li>
+        <li>障害物の特徴：木は葉の下を通れて弾も葉を通り、幹だけが移動と弾を止める（視線は遮らない）。岩と車は移動・弾・視線を遮るので、陰に隠れられる</li>
+        <li>レイド中の視野描画を軽くし、重い端末では解像度の自動調整が今までより早く効くようにした。視点が止まって見える引っかかりが減る</li>
+        <li>左下の窓ボタン／回復キャンセルボタンからドラッグしても移動スティックになるようにした（今まではその場所からだと動かなかった）。その場で離すタップは今まで通りボタンとして働く</li>
+      </ul>
+    </div>
     <div class="patch-note"><b>β26.12.111</b>
       <ul>
         <li>12/28（月）9:00のワイプ後から、経済をもう一度見直す。ワイプ前は今まで通り（価格・出現率・修理費とも変わらない）</li>
@@ -1933,7 +1948,7 @@ function isPhoneLayout(){
 <div class="overlay" id="ov-map"><div class="dialog map-dialog">
   <div class="inv-head"><h3>🗺 マップ</h3><span class="sub" id="map-sub" style="margin:0;flex:1"></span><button class="x-btn" id="btn-map-close" aria-label="マップを閉じる">✕</button></div>
   <canvas id="map-canvas" width="960" height="720" aria-label="マップ（現在位置を表示）"></canvas>
-  <div class="map-legend"><span>▲ 現在位置</span><span>緑の円＝脱出地点</span><span>水色＝窓</span><span>● コンテナ</span></div>
+  <div class="map-legend"><span>▲ 現在位置</span><span>緑の円＝脱出地点</span><span>水色＝窓</span><span>● コンテナ</span><span>黒縁＝障害物（緑=木・灰=岩・茶=車）</span></div>
 </div></div>
 
 <!-- HIDEOUT（強化ボタンで開く強化項目一覧） -->
@@ -2144,7 +2159,7 @@ var VERSION="β26.12.88"; /* 旧リセットID用に残す（変更しない） 
    クラフト製作費は分解時の素材売値も基準にする（craftFee）ことで、
    軽量ベスト（素材₽2,970＋製作費₽8,580→分解台Lv3で素材売値
    ₽12,870）のような作って分解して売るループを塞いだ */
-var BUILD=111;
+var BUILD=113;
 var UPDATE_APPLY_AT=Date.UTC(2026,11,28,0,0,0); /* 2026-12-28 9:00 JST */
 function updateApplied(){return Date.now()>=UPDATE_APPLY_AT;}
 var updateDetected=false,updateDetectedVer=0;
@@ -4238,6 +4253,16 @@ LOCKED_ROOMS.forEach(function(r){
     {bld:r.building,kind:"locked"});
   r.doorCx=r.door.x+r.door.w/2;r.doorCy=r.door.y+r.door.h/2;
 });
+/* マップ外周の壁（β26.12.113）。視点がマップ端でも自分の中央に
+   来るようになったため、端の向こうが見える。壁は世界の外側に
+   張るので歩ける範囲は今までと変わらず、通常の壁として移動・
+   弾・視線を遮り、グレネードも跳ね返る。厚さ16は視野レイの
+   「壁の向こう面+18px」以内に収まり、壁全体が見える */
+var BORDER_T=16;
+addWall(-BORDER_T,-BORDER_T,WORLD.w+BORDER_T*2,BORDER_T,-1,null,{kind:"border"});
+addWall(-BORDER_T,WORLD.h,WORLD.w+BORDER_T*2,BORDER_T,-1,null,{kind:"border"});
+addWall(-BORDER_T,0,BORDER_T,WORLD.h,-1,null,{kind:"border"});
+addWall(WORLD.w,0,BORDER_T,WORLD.h,-1,null,{kind:"border"});
 function inRect(x,y,r){return x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h;}
 function inLockedRoom(x,y,floor){
   for(var i=0;i<LOCKED_ROOMS.length;i++){
@@ -10787,18 +10812,9 @@ function setupInput(){
   canvas.addEventListener("pointerdown",function(e){
     AudioSys.init();
     var p=toGameXY(e.clientX,e.clientY);
-    /* 左下の窓ボタンの部分はスティック判定を拾わない（ボタン自体が
-       上にあるので通常はここに来ないが、念のため矩形でも除外する） */
-    if(!Input.isPC){
-      var wb=$("btn-heal-cancel").style.display!=="none"?$("btn-heal-cancel"):$("btn-window");
-      if(wb&&wb.style.display!=="none"&&wb.offsetParent!==null){
-        var wr=rectGame(wb.getBoundingClientRect());
-        if(p.x>=wr.left-4&&p.x<=wr.left+wr.width+4&&
-           p.y>=wr.top-4&&p.y<=wr.top+wr.height+4){
-          e.preventDefault();return;
-        }
-      }
-    }
+    /* 左下の窓／回復キャンセルボタンの部分はボタン自体が上にあるので
+       通常はここに来ない。来た場合（表示切替の瞬間など）も、触って
+       動かない場所を作らずスティックとして拾う（β26.12.112） */
     if(Input.isPC){
       Input.mouseDown=true;Input.mouseX=p.x;Input.mouseY=p.y;Input.mouseSeen=true;
       if(Raid.active&&Raid.me&&!Raid.me.melee&&
@@ -10911,18 +10927,29 @@ function setupInput(){
     var el=$("btn-window"),down=null;
     el.addEventListener("pointerdown",function(e){
       e.preventDefault();AudioSys.init();
-      down={id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now()};
+      down={id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now(),stick:false};
       el.classList.add("held");
       try{el.setPointerCapture(e.pointerId);}catch(err){}
     });
     el.addEventListener("pointermove",function(e){
       if(!down||e.pointerId!==down.id)return;
-      if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>14){
-        down=null;el.classList.remove("held"); /* ドラッグ＝スティック操作 */
+      /* β26.12.112: ドラッグしたらそのまま移動スティックに切り替える。
+         以前はここで入力が切れて、左下からだと動かなかった */
+      if(!down.stick&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>14){
+        down.stick=true;el.classList.remove("held");
+        Input.stickId=down.id;
+        stickStart(toGameXY(down.x,down.y));
       }
+      if(down.stick)stickMoveTo(toGameXY(e.clientX,e.clientY));
     });
     function end(e,fire){
       if(!down||e.pointerId!==down.id)return;
+      if(down.stick){
+        if(Input.stickId===down.id)stickEnd();
+        down=null;el.classList.remove("held");
+        if(el.blur)el.blur();
+        return;
+      }
       var ok=fire&&performance.now()-down.at<=450&&
         Math.hypot(e.clientX-down.x,e.clientY-down.y)<=14;
       down=null;el.classList.remove("held");
@@ -10942,18 +10969,28 @@ function setupInput(){
     var el=$("btn-heal-cancel"),down=null;
     el.addEventListener("pointerdown",function(e){
       e.preventDefault();AudioSys.init();
-      down={id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now()};
+      down={id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now(),stick:false};
       el.classList.add("held");
       try{el.setPointerCapture(e.pointerId);}catch(err){}
     });
     el.addEventListener("pointermove",function(e){
       if(!down||e.pointerId!==down.id)return;
-      if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>14){
-        down=null;el.classList.remove("held"); /* ドラッグ＝スティック操作 */
+      /* β26.12.112: 窓ボタンと同じく、ドラッグで移動スティックになる */
+      if(!down.stick&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>14){
+        down.stick=true;el.classList.remove("held");
+        Input.stickId=down.id;
+        stickStart(toGameXY(down.x,down.y));
       }
+      if(down.stick)stickMoveTo(toGameXY(e.clientX,e.clientY));
     });
     function end(e,fire){
       if(!down||e.pointerId!==down.id)return;
+      if(down.stick){
+        if(Input.stickId===down.id)stickEnd();
+        down=null;el.classList.remove("held");
+        if(el.blur)el.blur();
+        return;
+      }
       var ok=fire&&performance.now()-down.at<=450&&
         Math.hypot(e.clientX-down.x,e.clientY-down.y)<=14;
       down=null;el.classList.remove("held");
@@ -12245,6 +12282,25 @@ function drawMap(){
   g.moveTo(X(1080),0);g.lineTo(X(1080),cv.height);
   g.moveTo(X(2080),0);g.lineTo(X(2080),cv.height);
   g.stroke();g.setLineDash([]);
+  /* 外周の壁（β26.12.113） */
+  g.strokeStyle="#000";g.lineWidth=8;
+  g.strokeRect(4,4,cv.width-8,cv.height-8);
+  g.strokeStyle="#9a917c";g.lineWidth=5;
+  g.strokeRect(4,4,cv.width-8,cv.height-8);
+  /* 障害物（β26.12.112: マップにも黒縁で表示。木=緑の丸、
+     岩=灰色の丸、車=茶色の四角。建物の中には無い） */
+  OBSTACLES.forEach(function(o){
+    g.strokeStyle="#000";g.lineWidth=1.6;
+    if(o.kind==="car"){
+      g.fillStyle="#8a4438";
+      g.fillRect(X(o.x)-7,Y(o.y)-4,14,8);
+      g.strokeRect(X(o.x)-7,Y(o.y)-4,14,8);
+    }else{
+      g.fillStyle=o.kind==="tree"?"#2e6630":"#8f8f86";
+      g.beginPath();g.arc(X(o.x),Y(o.y),o.kind==="tree"?4.5:5.5,0,7);
+      g.fill();g.stroke();
+    }
+  });
   /* 脱出地点 */
   EXTRACTS.forEach(function(ex){
     var mine=Raid.extractIds.indexOf(ex.id)>=0;
@@ -12874,23 +12930,24 @@ function setDisplayIfChanged(el,val){if(el&&el.style.display!==val)el.style.disp
    余裕が戻れば上げる（HUDなどのDOM表示は解像度の影響を受けない） */
 var dprScale=1,frameWorkEma=8,frameIntervalEma=16.7,dprEvalAt=0;
 function adaptResolution(now,workMs,intervalMs){
-  frameWorkEma+=(workMs-frameWorkEma)*0.06;
+  /* β26.12.112: 平均の追従を速くし、評価間隔も短くした。
+     重い場所に入った時に視点が何秒も止まって見える前に下げる。
+     上げる方はゆっくり（評価を長く空ける）にして往復を防ぐ */
+  frameWorkEma+=(workMs-frameWorkEma)*0.12;
   if(intervalMs>0&&intervalMs<250)
-    frameIntervalEma+=(intervalMs-frameIntervalEma)*0.06;
+    frameIntervalEma+=(intervalMs-frameIntervalEma)*0.12;
   if(now<dprEvalAt)return;
-  /* β26.12.103: 反応を速くした（評価は約0.9秒ごと、下げ幅も大きく）。
-     重くなってから数秒間ラグいまま、という状態を短くする。
-     上げるのは両方に十分余裕がある時だけなので往復はしにくい */
-  dprEvalAt=now+900;
   /* 処理時間かフレーム間隔（描画側の重さ）のどちらかが
      長い状態が続いたら下げる。上げるのは両方に余裕がある時だけ */
-  if((frameWorkEma>12.5||frameIntervalEma>19.5)&&dprScale>0.45){
-    dprScale=Math.max(0.45,dprScale-0.18);
+  if((frameWorkEma>11||frameIntervalEma>18.5)&&dprScale>0.45){
+    dprScale=Math.max(0.45,dprScale-0.22);
+    dprEvalAt=now+450;
     resizeCanvas();
-  }else if(frameWorkEma<6&&frameIntervalEma<17.5&&dprScale<1){
-    dprScale=Math.min(1,dprScale+0.1);
+  }else if(frameWorkEma<5&&frameIntervalEma<17.2&&dprScale<1){
+    dprScale=Math.min(1,dprScale+0.08);
+    dprEvalAt=now+1800;
     resizeCanvas();
-  }
+  }else dprEvalAt=now+450;
 }
 function raidLoop(now){
   requestAnimationFrame(raidLoop);
@@ -13062,7 +13119,7 @@ function raidStep(now,dt,isLast){
   me.speedTier=!me.alive||vaulting||me.curSpeed<28?0:(me.curSpeed>150.5?2:1);
   /* 向き（滑らかに） */
   var da=angDiff(Raid.aimAngle,me.angle);
-  var turnRate=Raid.aimHold?7:14; /* 狙い中は向きの追従も少し遅い */
+  var turnRate=Raid.aimHold?9:18; /* 狙い中は向きの追従も少し遅い（β26.12.112で全体に速くした） */
   me.angle+=clamp(da,-dt*turnRate,dt*turnRate);
   /* 自分の足音 */
   Raid.footTimer-=dt;
@@ -13309,7 +13366,10 @@ function raidStep(now,dt,isLast){
   if(isLast){
     publishState(false); /* 裏タブでもホストのボット状態を送り続ける */
     if(!document.hidden){
-      updateHud(remain);
+      /* β26.12.112: HUDのDOM更新は約20回/秒まで（HP・残弾の表示は
+         50ms遅れても体感は変わらず、描画の余裕が増える）。
+         被弾・射撃などの直接の updateHud() 呼び出しは即時のまま */
+      if(now-(Raid.lastHudAt||0)>50){Raid.lastHudAt=now;updateHud(remain);}
       if(Raid.mapOpen&&now-Raid.lastMapDrawAt>250){
         Raid.lastMapDrawAt=now;drawMap();
       }
@@ -13402,26 +13462,23 @@ function updateHud(remain){
 <script>
 "use strict";
 /* ================= 描画 ================= */
-var canvas,ctx,darkCanvas,darkCtx,viewW=0,viewH=0,DPR=1;
+var canvas,ctx,viewW=0,viewH=0,DPR=1;
 function resizeCanvas(){
   canvas=$("game");ctx=canvas.getContext("2d");
   /* dprScaleは処理が重い端末で自動的に下がる（adaptResolution） */
   var scale=(typeof dprScale!=="undefined")?dprScale:1;
   /* β26.12.103: スマホでは解像度の上限を少し下げて描画を軽くする
-     （重い時は adaptResolution がさらに下げる。PCは今まで通り） */
-  var dprCap=(typeof Input!=="undefined"&&!Input.isPC)?1.75:2;
+     （重い時は adaptResolution がさらに下げる。PCは今まで通り）。
+     β26.12.112: スマホの上限を1.75→1.5に下げた（視点の引っかかり対策） */
+  var dprCap=(typeof Input!=="undefined"&&!Input.isPC)?1.5:2;
   DPR=Math.min(dprCap,window.devicePixelRatio||1)*scale;
   viewW=gameW();viewH=gameH();
   var targetW=Math.max(1,Math.round(viewW*DPR));
   var targetH=Math.max(1,Math.round(viewH*DPR));
-  if(!darkCanvas){darkCanvas=document.createElement("canvas");darkCtx=darkCanvas.getContext("2d");}
   /* サイズが変わっていない時はキャンバスを作り直さない
      （作り直し自体が引っかかりになるため） */
   if(canvas.width!==targetW||canvas.height!==targetH){
     canvas.width=targetW;canvas.height=targetH;
-  }
-  if(darkCanvas.width!==targetW||darkCanvas.height!==targetH){
-    darkCanvas.width=targetW;darkCanvas.height=targetH;
   }
 }
 var FOV=Math.PI*2; /* 通常視野は円形（全方向が見える。壁で遮られる） */
@@ -13600,9 +13657,11 @@ function densifyFan(x,y,angs,dists){
    ポリゴンの弦に切り取られて漏れることがない。端点は2.5px手前に引く。 */
 function fanPoints(x,y,angle,fov,range,floor,mode,uniform){
   var angles=[],i,fi;
-  /* β26.12.103: 均一レイは視野角に比例させる（全周360本・スコープ90本）。
-     影の縁は壁の角へのレイで決まるので、見える範囲は今まで通り */
-  uniform=uniform||Math.max(90,Math.round(360*fov/(Math.PI*2)));
+  /* β26.12.103: 均一レイは視野角に比例させる。
+     β26.12.112: 全周360→180本に減らした。影の縁は壁の角へのレイで
+     決まり、均一レイの弦の誤差は半径450でも0.1px未満なので
+     見える範囲は今まで通りで、計算だけ半分になる */
+  uniform=uniform||Math.max(64,Math.round(180*fov/(Math.PI*2)));
   var cands=rayCandidates(x,y,range+24,floor,mode);
   for(fi=0;fi<=uniform;fi++)angles.push(angle-fov/2+fov*fi/uniform);
   for(i=0;i<cands.length;i++){
@@ -13635,7 +13694,7 @@ function fanPoints(x,y,angle,fov,range,floor,mode,uniform){
 }
 function circlePoints(x,y,r,floor){
   var angles=[],i,ri;
-  var uniform=180; /* β26.12.103: 近距離円の均一レイ（角レイは従来通り） */
+  var uniform=90; /* β26.12.112: 近距離円の均一レイ（角レイは従来通り） */
   var cands=rayCandidates(x,y,r+24,floor);
   for(ri=0;ri<uniform;ri++)angles.push(ri/uniform*Math.PI*2);
   for(i=0;i<cands.length;i++){
@@ -13684,18 +13743,69 @@ function render(now){
   var camOff=scopeAmt*Math.min(vw,vh)*0.28;
   var focusX=me.x+Math.cos(me.angle)*camOff;
   var focusY=me.y+Math.sin(me.angle)*camOff;
-  var camX=clamp(focusX-vw/2,-camOff,Math.max(0,WORLD.w-vw)+camOff);
-  var camY=clamp(focusY-vh/2,-camOff,Math.max(0,WORLD.h-vh)+camOff);
-  if(WORLD.w<vw&&scopeAmt<=0)camX=(WORLD.w-vw)/2;
-  if(WORLD.h<vh&&scopeAmt<=0)camY=(WORLD.h-vh)/2;
+  /* β26.12.113: マップ端でも視点を止めず、常に自分（スコープ中は
+     狙う方向へ寄せた焦点）が画面中央に来る。端の向こうは外周壁と
+     その先の暗がりが見える */
+  var camX=focusX-vw/2;
+  var camY=focusY-vh/2;
   Raid.camX=camX;Raid.camY=camY;
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  /* 地面 */
-  ctx.fillStyle="#3d4632";
+  /* ===== 視野制限（β26.12.112でクリップ方式に変更） =====
+     以前は画面全体を描いてから、別キャンバスの暗転（全面塗り＋
+     destination-out＋drawImage）を重ねていた。全面の描画が毎フレーム
+     3回分あり、重い端末で視点が止まって見える一因だった。
+     今は見える範囲のパスでクリップしてから世界を描くので、暗転用の
+     全面描画が無くなり、視野外の物もラスタライズされない。
+     近距離円・視野扇・（2階から）地上視野を1つのパスに入れ、
+     nonzero ルールで重なり部分も「見える」側になる。
+     全周視野の時は中心を通る継ぎ目を作らない（扇の中心点を入れない）
+     ので、真後ろへの黒い髪の毛線も出ない。遮蔽は解析レイで壁の
+     向こう面までとし、その先は一切描かれない */
+  var sx=(me.x-camX)*curScale,sy=(me.y-camY)*curScale;
+  ctx.fillStyle="#040604";
+  ctx.fillRect(0,0,viewW,viewH);
+  ctx.save();
+  /* Path2Dは使わず通常のパスでクリップする（古いSafariでも確実に効く） */
+  ctx.beginPath();
+  var nearPts=circlePoints(me.x,me.y,NEAR_R,me.floor);
+  for(var ni=0;ni<nearPts.count;ni++){
+    var npx=sx+(nearPts.pts[ni*2]-me.x)*curScale,
+        npy=sy+(nearPts.pts[ni*2+1]-me.y)*curScale;
+    if(ni===0)ctx.moveTo(npx,npy);else ctx.lineTo(npx,npy);
+  }
+  ctx.closePath();
+  var fanPts=fanPoints(me.x,me.y,me.angle,curFov,curRange,me.floor);
+  if(curFov<6.2)ctx.moveTo(sx,sy);
+  for(var fi2=0;fi2<fanPts.count;fi2++){
+    var fpx=sx+(fanPts.pts[fi2*2]-me.x)*curScale,
+        fpy=sy+(fanPts.pts[fi2*2+1]-me.y)*curScale;
+    if(fi2===0&&curFov>=6.2)ctx.moveTo(fpx,fpy);
+    else ctx.lineTo(fpx,fpy);
+  }
+  ctx.closePath();
+  if((me.floor||0)===1){
+    var gPts=fanPoints(me.x,me.y,me.angle,curFov,curRange,0,"ground");
+    if(curFov<6.2)ctx.moveTo(sx,sy);
+    for(var gi=0;gi<gPts.count;gi++){
+      var gpx=sx+(gPts.pts[gi*2]-me.x)*curScale,
+          gpy=sy+(gPts.pts[gi*2+1]-me.y)*curScale;
+      if(gi===0&&curFov>=6.2)ctx.moveTo(gpx,gpy);
+      else ctx.lineTo(gpx,gpy);
+    }
+    ctx.closePath();
+  }
+  ctx.clip();
+  /* 地面。マップの外（外周壁の向こう）は暗くして、歩ける地面と
+     見分けられるようにする（β26.12.113） */
+  ctx.fillStyle="#141a12";
   ctx.fillRect(0,0,viewW,viewH);
   ctx.save();
   ctx.translate(-camX*curScale,-camY*curScale);
   ctx.scale(curScale,curScale);
+  ctx.fillStyle="#3d4632";
+  var gx0=Math.max(0,camX),gy0=Math.max(0,camY);
+  ctx.fillRect(gx0,gy0,Math.min(WORLD.w,camX+vw)-gx0,
+    Math.min(WORLD.h,camY+vh)-gy0);
   /* 草地のまだら（配置は事前計算。β26.12.100） */
   ctx.fillStyle="#434f36";
   for(var i=0;i<GRASS_PATCHES.length;i++){
@@ -13829,29 +13939,84 @@ function render(now){
       ctx.fillText(cp.name+"の死体",cp.x,cp.y-26);
     }
   }
-  /* 障害物 */
+  /* 障害物（β26.12.112: 黒で縁取り＋影。地面と色が近くて
+     見分けにくかった木・岩・車を、輪郭ではっきり分ける。
+     木は葉（半径30）の下を通れて弾も葉を通り、幹（半径7）だけが
+     移動と弾を止めるので、幹は茶色＋黒縁で目立たせる。
+     岩（半径26）と車（72×38）は移動・弾・視線を遮る） */
   OBSTACLES.forEach(function(o){
     if(o.x<camX-70||o.x>camX+vw+70||o.y<camY-70||o.y>camY+vh+70)return;
+    /* 落ち影（右下へ少しずらす） */
+    ctx.fillStyle="rgba(0,0,0,.38)";
+    ctx.beginPath();
+    if(o.kind==="car")ctx.ellipse(o.x+6,o.y+9,40,22,0,0,7);
+    else ctx.ellipse(o.x+6,o.y+9,o.kind==="tree"?31:o.r+2,
+      o.kind==="tree"?27:o.r-2,0,0,7);
+    ctx.fill();
+    ctx.strokeStyle="#000";
     if(o.kind==="tree"){
-      ctx.fillStyle="#2f4a26";ctx.beginPath();ctx.arc(o.x,o.y,30,0,7);ctx.fill();
-      ctx.fillStyle="#3a5c2e";ctx.beginPath();ctx.arc(o.x-6,o.y-6,21,0,7);ctx.fill();
-      ctx.fillStyle="#5a4630";ctx.beginPath();ctx.arc(o.x,o.y,7,0,7);ctx.fill();
+      ctx.fillStyle="#2e6630";
+      ctx.beginPath();ctx.arc(o.x,o.y,30,0,7);ctx.fill();
+      ctx.lineWidth=4;ctx.stroke();
+      ctx.fillStyle="#478544";
+      ctx.beginPath();ctx.arc(o.x-7,o.y-8,20,0,7);ctx.fill();
+      ctx.fillStyle="#5da354";
+      ctx.beginPath();ctx.arc(o.x-11,o.y-13,10,0,7);ctx.fill();
+      /* 幹（ここだけ当たる） */
+      ctx.fillStyle="#7a5230";
+      ctx.beginPath();ctx.arc(o.x,o.y,8,0,7);ctx.fill();
+      ctx.lineWidth=3;ctx.stroke();
+      ctx.fillStyle="#a97c4c";
+      ctx.beginPath();ctx.arc(o.x-2,o.y-2,3,0,7);ctx.fill();
     }else if(o.kind==="rock"){
-      ctx.fillStyle="#6e6e66";ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);ctx.fill();
-      ctx.fillStyle="#82827a";ctx.beginPath();ctx.arc(o.x-6,o.y-7,o.r*0.6,0,7);ctx.fill();
+      ctx.fillStyle="#8f8f86";
+      ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);ctx.fill();
+      ctx.lineWidth=4;ctx.stroke();
+      ctx.fillStyle="#a8a89e";
+      ctx.beginPath();ctx.arc(o.x-7,o.y-8,o.r*0.58,0,7);ctx.fill();
+      /* 岩の割れ目 */
+      ctx.strokeStyle="rgba(20,20,18,.55)";ctx.lineWidth=2.4;
+      ctx.beginPath();
+      ctx.moveTo(o.x-16,o.y+10);ctx.lineTo(o.x-4,o.y+2);
+      ctx.lineTo(o.x+8,o.y+12);
+      ctx.moveTo(o.x-4,o.y+2);ctx.lineTo(o.x+2,o.y-14);
+      ctx.stroke();
     }else{
-      ctx.fillStyle="#5d4a3a";ctx.fillRect(o.x-36,o.y-19,72,38);
-      ctx.fillStyle="#3c3f42";ctx.fillRect(o.x-18,o.y-15,34,30);
-      ctx.fillStyle="#222";
-      ctx.beginPath();ctx.arc(o.x-26,o.y-19,8,0,7);ctx.fill();
-      ctx.beginPath();ctx.arc(o.x+26,o.y-19,8,0,7);ctx.fill();
-      ctx.beginPath();ctx.arc(o.x-26,o.y+19,8,0,7);ctx.fill();
-      ctx.beginPath();ctx.arc(o.x+26,o.y+19,8,0,7);ctx.fill();
+      /* 車体 */
+      ctx.fillStyle="#8a4438";
+      ctx.fillRect(o.x-36,o.y-19,72,38);
+      ctx.lineWidth=4;ctx.strokeRect(o.x-36,o.y-19,72,38);
+      /* 車室・窓 */
+      ctx.fillStyle="#2e3d47";
+      ctx.fillRect(o.x-17,o.y-15,32,30);
+      ctx.lineWidth=3;ctx.strokeRect(o.x-17,o.y-15,32,30);
+      ctx.fillStyle="rgba(180,220,240,.5)";
+      ctx.fillRect(o.x+9,o.y-13,4,26);
+      /* タイヤ（黒＋灰色のホイール） */
+      [[-26,-19],[26,-19],[-26,19],[26,19]].forEach(function(wp){
+        ctx.fillStyle="#111";
+        ctx.beginPath();ctx.arc(o.x+wp[0],o.y+wp[1],8.5,0,7);ctx.fill();
+        ctx.lineWidth=2.4;ctx.stroke();
+        ctx.fillStyle="#9a9a92";
+        ctx.beginPath();ctx.arc(o.x+wp[0],o.y+wp[1],3.4,0,7);ctx.fill();
+      });
+      /* ヘッドライト（右が前） */
+      ctx.fillStyle="#f5e6b0";
+      ctx.beginPath();ctx.arc(o.x+34,o.y-11,3.6,0,7);ctx.fill();
+      ctx.beginPath();ctx.arc(o.x+34,o.y+11,3.6,0,7);ctx.fill();
     }
   });
   /* 壁（自分の階のものだけ。鍵扉と窓は別描画）。
-     1px広げて描き、セグメントの継ぎ目に髪の毛ほどの隙間も見せない */
-  ctx.fillStyle="#8d8574";
+     β26.12.112: 先に黒を3px広げて描き、その上に壁色を1px広げて
+     重ねることで、壁全体が黒で縁取られる。黒→壁色の順に全セグメント
+     を描くので継ぎ目に黒線は入らず、隙間も見えない */
+  ctx.fillStyle="#000";
+  WALLS.forEach(function(w){
+    if(w.door||w.window||!wallActive(w,me.floor))return;
+    if(w.x+w.w<camX||w.x>camX+vw||w.y+w.h<camY||w.y>camY+vh)return;
+    ctx.fillRect(w.x-3,w.y-3,w.w+6,w.h+6);
+  });
+  ctx.fillStyle="#9a917c";
   WALLS.forEach(function(w){
     if(w.door||w.window||!wallActive(w,me.floor))return;
     if(w.x+w.w<camX||w.x>camX+vw||w.y+w.h<camY||w.y>camY+vh)return;
@@ -13988,67 +14153,8 @@ function render(now){
     ctx.beginPath();ctx.arc(p.x+p.vx*age,p.y+p.vy*age,3.4,0,7);ctx.fill();
     ctx.globalAlpha=1;
   });
-  ctx.restore();
-  /* ===== 視野制限（円形視野／スコープ時は狭い扇型。以外は完全に見えない） =====
-     暗転は不透明。以前は0.93の半透明＋グラデーションの部分消去で、
-     壁越しに部屋や敵がうっすら見えていた。遮蔽ポリゴンは解析レイで
-     壁の向こう面までとし、その先は一切見えない。境界は暗色でなぞって
-     アンチエイリアスのにじみも消す。 */
-  darkCtx.setTransform(DPR,0,0,DPR,0,0);
-  darkCtx.clearRect(0,0,viewW,viewH);
-  darkCtx.fillStyle="#040604";
-  darkCtx.fillRect(0,0,viewW,viewH);
-  var sx=(me.x-camX)*curScale,sy=(me.y-camY)*curScale;
-  /* 見える範囲のパスを全部集めてから、境界のなぞり→中の消去の順で描く。
-     消去→なぞりの順だと、全周視野の扇形の継ぎ目（中心から真後ろへの
-     半径の辺）が黒い線として残る（β26.12.53で修正）。先になぞれば
-     継ぎ目や、近距離円・地上視野を横切る部分は消去で消え、境界の
-     外側半分だけがアンチエイリアスのにじみ防止として残る */
-  /* Path2Dに一度だけ組み立てて、なぞりと消去の両方に使う
-     （β26.12.100。以前は同じパスを2回組み立てていた） */
-  var visPaths=[];
-  /* 近距離円（全周レイキャストで壁に遮られる） */
-  var nearPts=circlePoints(me.x,me.y,NEAR_R,me.floor);
-  var nearPath=new Path2D();
-  for(var ni=0;ni<nearPts.count;ni++){
-    var npx=sx+(nearPts.pts[ni*2]-me.x)*curScale,
-        npy=sy+(nearPts.pts[ni*2+1]-me.y)*curScale;
-    if(ni===0)nearPath.moveTo(npx,npy);else nearPath.lineTo(npx,npy);
-  }
-  nearPath.closePath();
-  visPaths.push(nearPath);
-  /* 視野ポリゴン（通常は全周＝円形、スコープ時は細く長い扇型） */
-  var fanPts=fanPoints(me.x,me.y,me.angle,curFov,curRange,me.floor);
-  var fanPath=new Path2D();
-  fanPath.moveTo(sx,sy);
-  for(var fi2=0;fi2<fanPts.count;fi2++){
-    fanPath.lineTo(sx+(fanPts.pts[fi2*2]-me.x)*curScale,
-                   sy+(fanPts.pts[fi2*2+1]-me.y)*curScale);
-  }
-  fanPath.closePath();
-  visPaths.push(fanPath);
-  /* 2階からは視野内の地上も見える（自分の建物の外壁は見下ろして素通し。
-     他建物の内部や真下の1階は見えない） */
-  if((me.floor||0)===1){
-    var gPts=fanPoints(me.x,me.y,me.angle,curFov,curRange,0,"ground");
-    var gPath=new Path2D();
-    gPath.moveTo(sx,sy);
-    for(var gi=0;gi<gPts.count;gi++){
-      gPath.lineTo(sx+(gPts.pts[gi*2]-me.x)*curScale,
-                   sy+(gPts.pts[gi*2+1]-me.y)*curScale);
-    }
-    gPath.closePath();
-    visPaths.push(gPath);
-  }
-  darkCtx.globalCompositeOperation="source-over";
-  darkCtx.strokeStyle="#040604";
-  darkCtx.lineWidth=3;
-  for(var vi=0;vi<visPaths.length;vi++)darkCtx.stroke(visPaths[vi]);
-  darkCtx.globalCompositeOperation="destination-out";
-  darkCtx.fillStyle="#000";
-  for(var vj=0;vj<visPaths.length;vj++)darkCtx.fill(visPaths[vj]);
-  darkCtx.globalCompositeOperation="source-over";
-  ctx.drawImage(darkCanvas,0,0,viewW,viewH);
+  ctx.restore(); /* ワールド座標 */
+  ctx.restore(); /* 視野クリップ（β26.12.112） */
   /* 被弾フラッシュ */
   if(now-Raid.hitFlash<220){
     ctx.fillStyle="rgba(190,40,25,"+(0.34*(1-(now-Raid.hitFlash)/220))+")";
