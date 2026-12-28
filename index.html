@@ -192,9 +192,8 @@ body.pc #stick-base{display:none!important}
 .bulk-tools{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:none}
 .bulk-tools .btn{width:100%;min-height:38px;padding:4px 4px;font-size:12px;line-height:1.3;white-space:normal}
 body.low-h .bulk-tools .btn{min-height:32px;font-size:11.5px}
-/* 低い画面で個数パラメータ表示中は、一括ボタンを畳んで
-   売るボタンと個数パラメータの場所を確保する */
-body.low-h .stash-side.has-qty .bulk-tools{display:none}
+/* β26.12.130: 低い画面で個数パラメータ表示中でも一括ボタンは
+   畳まない（常時表示。場所はボタン高さを詰めて確保する） */
 .tile.multi-sel{border-color:#e8c96a;box-shadow:0 0 0 2px #e8c96a inset;background:#4a3f1e}
 .tile .multi-check{position:absolute;top:1px;right:1px;z-index:2;width:17px;height:17px;border-radius:50%;background:#c8a44a;color:#1c1a10;font-size:12px;font-weight:900;line-height:17px;text-align:center}
 #ov-bulksell{padding:8px;z-index:43}
@@ -1113,9 +1112,9 @@ body:not(.pc) .eq-chip .sub{font-size:clamp(7.5px,calc(var(--gw)*.015),9px);whit
 body:not(.pc) .eq-chip .sub span{display:block;white-space:nowrap}
 /* 右欄の下側の空きに、未選択時の説明を全部出す */
 body:not(.pc) .stash-side .detail-text{max-height:none}
-/* 右欄を細くした分、選択時は一括ボタンを畳んで売る・保険・
-   修理・分解・個数指定のボタンが切れないようにする */
-body:not(.pc) .stash-side.has-sel .bulk-tools{display:none}
+/* β26.12.130: 選択時も一括ボタンは畳まない（常時表示。
+   売る・保険・修理・分解・個数指定と一緒に収まるよう、
+   選択中は右欄のボタン高さを少し詰める。末尾のβ130参照） */
 /* ===== β26.12.127 スマホ版スタッシュの装備枠と説明文 =====
    β126の実機では装備枠の「耐150/150」「値100/100」「耐120/120」
    の最後の桁が右端で切れていた。スマホ版は装備枠の間隔・
@@ -1185,6 +1184,23 @@ body:not(.pc) .craft-cat{flex:none;white-space:nowrap;min-height:28px;
 body:not(.pc) #craft-grid .item{padding:2px 5px}
 body:not(.pc) #craft-grid .item .nm{font-size:11.5px}
 body:not(.pc) #craft-grid .item .ds.mat{font-size:9px;line-height:1.1}
+/* ===== β26.12.130 スタッシュの一括ボタンが選択中に消える問題 =====
+   スマホ版（index版の横画面・サイト版含む）は右欄を細くした
+   β125〜126で、アイテム選択中（.has-sel）と低い画面の個数
+   パラメータ表示中（.has-qty）に「手持ち→一括」「一括売却」を
+   畳んでいたため、選択した状態では一括移動・一括売却が無いように
+   見えていた。β130では畳むのをやめて常時表示し、代わりに
+   選択中・個数指定中だけ右欄のボタン高さを少し詰めて、売る・
+   保険・修理・分解・個数パラメータと一緒に右欄へ収める。
+   詳細テキストは今まで通り空きに合わせて縮む。PC版も低い画面の
+   個数指定中は同じく常時表示（高さだけ少し詰める） */
+body:not(.pc) .stash-side.has-sel .bulk-tools .btn{min-height:30px}
+body:not(.pc) .stash-side.has-sel .detail-btns .btn{min-height:30px}
+body:not(.pc) .stash-side.has-sel .detail-btns .btn.sell-main{min-height:34px}
+body:not(.pc) .stash-side.has-qty .bulk-tools .btn{min-height:28px;font-size:10px}
+body.low-h .stash-side.has-qty .bulk-tools .btn{min-height:28px}
+body.low-h .stash-side.has-qty .detail-btns .btn{min-height:28px}
+body.low-h .stash-side.has-qty .detail-btns .btn.sell-main{min-height:32px}
 </style>
 </head>
 <body>
@@ -1263,6 +1279,27 @@ function isPhoneLayout(){
         <li id="li-reset-login">マップリセット：A :00/:10/:20…／B :05/:15/:25…（出撃時は残り時間の長い方へ）</li>
         <li id="li-reset-lose">脱出すれば戦利品を持ち帰れる</li>
         <li>ワイプ：月曜9:00（跨いで開いたままの場合は、再読み込みしないとレイドに参加できません）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.132</b>
+      <ul>
+        <li>ウォッカの値段を₽4,500から₽6,000に上げた（売値は₽2,475→₽3,300）</li>
+        <li>2マス使うのに、1マスの金時計（売値₽1,980）より1マスあたりの価値が低かったので、持ち帰る価値が出るようにした</li>
+        <li>出現率とレア度（レア）は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.131</b>
+      <ul>
+        <li>ピストルの威力を20から25に上げた</li>
+        <li>スカブ（CPU）が使うピストルも同じ威力25になる。射撃場の表示も25になる</li>
+        <li>連射間隔・装弾数・射程・ブレなど、威力以外の性能は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.130</b>
+      <ul>
+        <li>スタッシュ画面の「手持ち→スタッシュ一括」と「一括売却」が、アイテムを選択している間も消えずに常時表示されるようになった。今まではスマホ版（横画面）で物を選択すると右欄の一括ボタンが畳まれてしまい、一括移動・一括売却が無いように見えていた</li>
+        <li>個数を指定している間も同じく表示されたままになる。選択中は右欄のボタンの高さを少し詰めたので、売る・保険・修理・分解・個数指定のボタンも今まで通り全部押せる</li>
+        <li>一括移動・一括売却の中身（移せる物・売れる物）は今まで通り</li>
       </ul>
     </div>
     <div class="patch-note"><b>β26.12.129</b>
@@ -2533,7 +2570,17 @@ var VERSION="β26.12.88"; /* 旧リセットID用に残す（変更しない） 
    見出しとボタンを同じ行に収め（文字・余白を詰め折り返し
    禁止、幅不足時は見出し側だけ省略）、空いた高さをカードへ
    回した。PC版は不変。即時適用 */
-var BUILD=129;
+/* β26.12.130: スタッシュの「手持ち→一括」「一括売却」が
+   スマホ版でアイテム選択中（と低い画面の個数指定中）に
+   畳まれて消えていたのを、常時表示に直した。選択中・個数
+   指定中は右欄のボタン高さを少し詰めて全部収める。即時適用 */
+/* β26.12.131: ピストルの威力を20→25に上げた（WEAPONS.pistol.dmg。
+   プレイヤー・スカブ・射撃場で共通）。即時適用 */
+/* β26.12.132: ウォッカの価格を₽4,500→₽6,000に上げた（売値
+   ₽2,475→₽3,300）。2マス使うのに1マスの金時計（売値₽1,980）
+   より1マスあたりの価値が低かったため。出現率・レア度
+   （レアのまま）は不変。即時適用 */
+var BUILD=132;
 var UPDATE_APPLY_AT=Date.UTC(2026,11,28,0,0,0); /* 2026-12-28 9:00 JST */
 function updateApplied(){return Date.now()>=UPDATE_APPLY_AT;}
 var updateDetected=false,updateDetectedVer=0;
@@ -2933,7 +2980,7 @@ var ITEMS={
   armor_plate:{name:"アーマープレート",kind:"plate",price:9000,pricePre:16000,useMs:10000,useMsPre:6000,desc:"使用10秒。装備中アーマーのアーマー値（耐久）を全回復する。手持ち1マス（重ならない）。金属片3個＋布1個でクラフト。",descPre:"使用6秒。装備中アーマーのアーマー値（耐久）を全回復する。手持ち1マス（重ならない）。金属片2個でクラフト。12/28（月）9:00のワイプ後からは使用10秒・金属片3個＋布1個になる。"},
   watch:{name:"金時計",kind:"valuable",price:3600,pricePre:2400,desc:"売れる貴重品。"},
   gem:{name:"宝石",kind:"valuable",price:28000,pricePre:22000,rarity:4,desc:"ケース入りで2マス使う。非常に高く売れる。レジェンダリー。"},
-  vodka:{name:"ウォッカ",kind:"valuable",price:4500,pricePre:2500,desc:"大きい瓶で2マス使うウォッカ。"},
+  vodka:{name:"ウォッカ",kind:"valuable",price:6000,pricePre:2500,desc:"大きい瓶で2マス使うウォッカ。"},
   can:{name:"缶詰",kind:"valuable",price:2000,pricePre:800,desc:"そこそこ売れる。"},
   cpu:{name:"CPU",kind:"valuable",price:24000,pricePre:20000,rarity:3,desc:"2マス使う。高く売れる電子部品。エピック。"},
   gpu:{name:"GPU",kind:"valuable",price:55000,pricePre:47000,rarity:5,rarityPre:4,sellPost:52180,desc:"4マス（2×2）使う。非常に高く売れる電子部品。滅多に出ない。"},
@@ -2960,7 +3007,7 @@ var ITEMS={
 };
 var KEY_IDS=["key_storage","key_med","key_armory","key_vault"];
 var WEAPONS={
-  pistol:{name:"ピストル",ammo:"ammo_pistol",dmg:20,rate:330,mag:12,reload:1300,range:560,spread:0.035,pellets:1,auto:false,bspeed:950,noise:620,kick:2},
+  pistol:{name:"ピストル",ammo:"ammo_pistol",dmg:25,rate:330,mag:12,reload:1300,range:560,spread:0.035,pellets:1,auto:false,bspeed:950,noise:620,kick:2},
   smg:{name:"サブマシンガン",ammo:"ammo_smg",dmg:12,rate:85,mag:32,reload:1700,range:540,spread:0.06,pellets:1,auto:true,bspeed:950,noise:640,kick:1.4},
   /* dmg18×8ペレット=144: 全弾命中で通常ボット（HP100）を一発で倒せる。精鋭はHP300（通常の3倍）。
      spread0.30＋ペレット散り0.05で、最初の扇は全角約40度（静止・耐久満タン時） */
@@ -7842,7 +7889,8 @@ function renderStash(){
   if(stashSideEl){
     stashSideEl.classList.toggle("has-qty",
       !!(selQtyTile&&isStackTile(selQtyTile)));
-    /* 選択中は売る・個数パラメータの場所を確保する */
+    /* 選択中・個数指定中は右欄のボタン高さを詰める（β130。
+       一括ボタンは畳まず常時表示） */
     stashSideEl.classList.toggle("has-sel",!!(selStash||selChar||charEqSel));
   }
   /* 1画面に収める: 左にキャラ（装備＋インベントリ）、右にスタッシュ、端に操作。
