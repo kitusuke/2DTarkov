@@ -345,7 +345,7 @@ html.portrait-lock,html.portrait-lock body{overflow:hidden}
 .tile.k-med{background:#22331f}.tile.k-key{background:#3a3520;border-color:#c8a44a}
 .tile.k-backpack{background:#26323e}.tile.k-armor,.tile.k-helmet,.tile.k-plate{background:#2f2b3e}
 .tile.k-ammo{background:#2a2d1c}.tile.k-material{background:#2e2a22}
-.tile.hidden-item{background:#1d2117;color:#8b947c;border-style:dashed;cursor:default}
+.tile.hidden-item{background:#1d2117;color:#8b947c;border:1px dashed #fff;box-shadow:none;cursor:default}
 .tile.dragging{opacity:.9;z-index:80;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.55)}
 .tile.dragging.drop-out{border-color:#e05a3a;background:rgba(90,42,36,.94);box-shadow:0 0 0 2px #e05a3a,0 10px 24px rgba(0,0,0,.55)}
 .tile.dragging.drop-out::after{content:"🗑 捨てる";position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);background:#5a2a24;border:1px solid #e05a3a;color:#ffd9cc;font-size:12px;font-weight:900;border-radius:99px;padding:2px 10px;white-space:nowrap}
@@ -625,6 +625,10 @@ body.low-h .raid-hints .explain li:last-child{display:none}
 .tile.r4{border-color:#c47f24;box-shadow:inset 0 3px 0 #e8a33c}
 .tile.r5{border-color:#d63a4e;box-shadow:inset 0 3px 0 #ff5a6e}
 .tile.sel{border-color:#c8a44a;box-shadow:0 0 0 2px #c8a44a inset}
+/* 検索中のタイル（β26.12.124）: 点線の枠は種類・レア度によらず全部白。
+   種類色（k-valuable/k-key等）や選択色が残ると中身の格が分かってしまうため、
+   レア度・選択のルールより後で上書きする */
+.tile.hidden-item{border-color:#fff;box-shadow:none}
 /* ===== インベントリ（1画面） =====
    グリッドは装備中リュックの実寸だけ表示し、マスを大きくする
    （β26.12.72。以前は最大8×7枠を常時表示していた） */
@@ -1006,6 +1010,181 @@ body:not(.pc) .loot-col-label{height:17px;line-height:17px;margin-bottom:3px}
     border:2px solid rgba(20,24,17,.92)}
   .login-side::-webkit-scrollbar-thumb:hover{background:#8b9a72}
 }
+/* ===== β26.12.125 スマホ版スタッシュが見にくい問題 =====
+   右のボタン欄（.stash-side）がスマホで最大264pxも幅を取り、
+   上部バーとタブ列も画面の3割近くを占めて、スタッシュ／
+   インベントリのマスが小さく潰れていた。右欄の幅はJS
+   （renderStash）で120〜136pxに抑え、上部バー・タブ列・
+   パネルの余白・列間を詰め、左右の見出し行（「装備・
+   インベントリ」「スタッシュ」）を畳んで、空いた分を
+   グリッドへ回す（HP・リュック容量・売却額目安は
+   インベントリのラベル行に集約、スタッシュの使用マス数は
+   右欄の見出しに出る）。細くなった分、右欄のボタン文字・
+   余白も詰めて全部収まるようにする。PC版は今まで通り変えない */
+/* 上部バー（名前・所持金・HP・オンライン・音量・ログアウト）と
+   タブ列もスマホ版だけ細くする。縦画面回転表示では画面右側の
+   2列に見え、画面幅の3割近くを取ってグリッドを潰していた。
+   タブは当たり判定を上下に少し広げて押しやすさを残す */
+body:not(.pc) .menu-head{padding:2px 8px;gap:8px;font-size:11.5px}
+body:not(.pc) .menu-head .who{font-size:12.5px;min-width:0;
+  overflow:hidden;text-overflow:ellipsis}
+body:not(.pc) .menu-head .online{font-size:11.5px}
+body:not(.pc) .menu-head .spacer{min-width:0}
+body:not(.pc) .menu-head .btn.small{flex:none;min-height:26px;
+  padding:2px 8px;font-size:11.5px}
+body:not(.pc) .tabs{gap:4px;padding:3px 8px 0}
+body:not(.pc) .tab{min-height:clamp(34px,calc(var(--gh)*.105),40px);
+  padding:5px 2px;font-size:clamp(12px,calc(var(--gw)*.019),14px)}
+body:not(.pc) .tab::after{top:-3px;bottom:-3px}
+body:not(.pc) .tab-body{padding:5px 8px 6px}
+body:not(.pc) .tab-body .panel.stash-panel{padding:5px 8px}
+body:not(.pc) .stash-panel{gap:6px}
+body:not(.pc) .char-panel .char-head,
+body:not(.pc) .stash-col .char-head{display:none}
+body:not(.pc) #char-inv-label{font-size:11px}
+/* 装備枠は名前が「…」で切れないよう、スマホ版は枠名（武器・
+   リュック等）を畳んで装備名と最低限の情報（耐久・装弾、
+   リュックはサイズ）を折り返して全部出す */
+body:not(.pc) .eq-chip{padding:3px}
+body:not(.pc) .eq-chip .lb{display:none}
+body:not(.pc) .eq-chip .vl{font-size:10px;white-space:normal;
+  overflow:visible;text-overflow:clip;line-height:1.2;word-break:break-all}
+body:not(.pc) .eq-chip .sub{font-size:8.5px;white-space:normal;
+  overflow:visible;text-overflow:clip;line-height:1.25;word-break:break-all}
+/* マスが20px以上あればアイテム名も出す（27px未満は今まで
+   アイコンだけだった）。名前は小さい文字で折り返す */
+body:not(.pc) .gridwrap.tiny-name .tn{display:block;font-size:7px;line-height:1.05;max-width:100%}
+body:not(.pc) .gridwrap.tiny-name .ic{font-size:calc(var(--cell)*.36)}
+body:not(.pc) .stash-side{gap:3px}
+body:not(.pc) .stash-side .side-top{flex-direction:column;align-items:stretch;gap:3px}
+body:not(.pc) .stash-side .side-top .cap{flex:none;font-size:11.5px;
+  white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+body:not(.pc) .stash-side .side-tools{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+body:not(.pc) .stash-side .side-tools .btn{width:100%;min-height:30px;
+  padding:3px 2px;font-size:12px;white-space:nowrap}
+body:not(.pc) .stash-side .bulk-tools{gap:4px}
+body:not(.pc) .stash-side .bulk-tools .btn{min-height:34px;padding:3px 2px;
+  font-size:10.5px;line-height:1.25}
+body:not(.pc) .stash-side #stash-detail{font-size:10.5px;line-height:1.35}
+body:not(.pc) .stash-side .detail-btns{gap:4px}
+body:not(.pc) .stash-side .detail-btns .btn{min-height:32px;padding:3px 2px;
+  font-size:11.5px;line-height:1.2}
+body:not(.pc) .stash-side .detail-btns .btn.sell-main{min-height:36px;font-size:14px}
+body:not(.pc) .stash-side .qty-param{padding:4px;gap:3px}
+body:not(.pc) .stash-side .qty-param .btn.small.qp-btn{min-width:28px;min-height:30px}
+body:not(.pc) .stash-side .qty-param input[type=number]{width:42px;min-height:30px}
+body:not(.pc) .stash-side .qty-param input[type=range]{flex:1 1 44px;min-width:44px;min-height:28px}
+body:not(.pc) .stash-side .qty-param .btn.small.qp-quick{min-height:28px;padding:2px 6px;font-size:11px}
+/* ===== β26.12.126 スマホ版スタッシュのマスをさらに大きく =====
+   β125でもスタッシュは18行を全部見せるため高さで頭打ちになり、
+   マスは約15pxでインベントリ（約27px）の半分ほどだった。
+   空き幅（スタッシュ欄の左右の余白と右欄の下側）を使っても
+   18行分の高さは作れないので、スマホ版はマスをインベントリと
+   ほぼ同じ大きさ（約26px）にして、入りきらない分はスタッシュ
+   欄の中をスクロールして見る形にした（空きマスをスワイプ。
+   タイルのドラッグ中は上下端で自動スクロール、選択で再描画
+   されてもスクロール位置は保持する。renderStash参照）。
+   来週ワイプ後はスタッシュが初期6行・拡張最大14行に小さく
+   なるが、収まる行数ではスクロールなしで大きく表示し、
+   14行でも同じ大きさでスクロール表示になるよう、行数で
+   自動で切り替える。未配置トレイはスクロールの底に埋もれ
+   ないようグリッドの上に出す。PC版は今まで通り変えない */
+body:not(.pc) #stash-board{overflow-y:auto;overflow-x:hidden;
+  justify-content:flex-start;touch-action:pan-y;
+  overscroll-behavior:contain;padding-right:2px;
+  scrollbar-width:thin;scrollbar-color:#6b7a55 rgba(0,0,0,.28)}
+body:not(.pc) #stash-board.fits{justify-content:center;overflow-y:hidden}
+body:not(.pc) #stash-board::-webkit-scrollbar{width:6px}
+body:not(.pc) #stash-board::-webkit-scrollbar-track{background:rgba(0,0,0,.28);border-radius:99px}
+body:not(.pc) #stash-board::-webkit-scrollbar-thumb{background:#6b7a55;border-radius:99px}
+body:not(.pc) #stash-board .gridwrap{flex:none;touch-action:pan-y}
+body:not(.pc) #stash-board .overflow-label{order:-2;flex:none;margin-top:0}
+body:not(.pc) #stash-board .overflow-tray{order:-1;flex:none;margin:0 0 6px}
+body:not(.pc) #stash-board .overflow-tray .tile{width:36px;height:36px}
+/* 装備枠の文字が「150/15 0」のように途中で折り返していたので、
+   スマホ版は折り返しを止め、耐久・装弾を「耐150/150」「弾30/30」
+   の2行に分けて枠内にきれいに収める（renderStash参照） */
+body:not(.pc) .eq-chip{padding:3px 2px;overflow:hidden}
+body:not(.pc) .eq-chip .vl{font-size:clamp(8.5px,calc(var(--gw)*.016),9.5px);white-space:nowrap;
+  overflow:hidden;text-overflow:clip;word-break:normal}
+body:not(.pc) .eq-chip .vl .ins{font-size:8px}
+body:not(.pc) .eq-chip .sub{font-size:clamp(7.5px,calc(var(--gw)*.015),9px);white-space:nowrap;
+  overflow:hidden;text-overflow:clip;word-break:normal;letter-spacing:-.02em}
+body:not(.pc) .eq-chip .sub span{display:block;white-space:nowrap}
+/* 右欄の下側の空きに、未選択時の説明を全部出す */
+body:not(.pc) .stash-side .detail-text{max-height:none}
+/* 右欄を細くした分、選択時は一括ボタンを畳んで売る・保険・
+   修理・分解・個数指定のボタンが切れないようにする */
+body:not(.pc) .stash-side.has-sel .bulk-tools{display:none}
+/* ===== β26.12.127 スマホ版スタッシュの装備枠と説明文 =====
+   β126の実機では装備枠の「耐150/150」「値100/100」「耐120/120」
+   の最後の桁が右端で切れていた。スマホ版は装備枠の間隔・
+   余白を詰め、名前と耐久・装弾の文字を少し小さくして
+   （数字は等幅寄せ）、枠内に全部収まるようにする。
+   あわせて未選択時の長い操作説明を短くし（renderStash参照）、
+   右欄をさらに細くして空いた幅をスタッシュ／インベントリの
+   マスに回した（マス上限28/27px→29px。renderStash参照）。
+   PC版は今まで通り変えない */
+body:not(.pc) #char-eq{gap:3px}
+body:not(.pc) .eq-chip{padding:3px 1px}
+body:not(.pc) .eq-chip .vl{font-size:clamp(7.5px,calc(var(--gw)*.013),9px)}
+body:not(.pc) .eq-chip .vl .ins{font-size:7.5px}
+body:not(.pc) .eq-chip .sub{font-size:clamp(7px,calc(var(--gw)*.0125),8.5px);
+  letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+/* ===== β26.12.128 スマホ版スタッシュの下端が見切れる問題 =====
+   β127の実機（横向き）では、スタッシュの一番下の行がマスの
+   途中で切れてパネル下端に張り付いて見え、右欄の下側にも
+   空きが残っていた。スマホ版は上部バー・タブ列・本文と
+   パネルの余白・列間をさらに詰めて空いた分をスタッシュ／
+   インベントリへ回し（renderStashで実寸からマス寸法を決め、
+   横はスクロールバー分まで含めて必ず収める）、スタッシュの
+   表示枠は整数行分だけにして下端でマスが半分切れないように
+   する。整数行にすると余る下側の数pxは「▼下にもあります」
+   の帯にして、タップでもスクロールできるようにする。
+   回転表示ではゲームの縦方向が実画面の横方向になるため、
+   空きマスのスワイプは両方向のパンを受け付ける。
+   PC版は今まで通り変えない */
+body:not(.pc) .menu-head{padding:1px 8px;font-size:11px}
+body:not(.pc) .menu-head .who{font-size:12px}
+body:not(.pc) .menu-head .online{font-size:11px}
+body:not(.pc) .menu-head .btn.small{min-height:24px;padding:1px 8px;font-size:11px}
+body:not(.pc) .tabs{gap:4px;padding:2px 6px 0}
+body:not(.pc) .tab{min-height:clamp(32px,calc(var(--gh)*.09),36px);
+  padding:4px 2px;font-size:clamp(11.5px,calc(var(--gw)*.018),13.5px)}
+body:not(.pc) .tab-body{padding:3px 6px 4px}
+body:not(.pc) .tab-body .panel.stash-panel{padding:4px 6px}
+body:not(.pc) .stash-panel{gap:5px}
+body:not(.pc) .stash-col{gap:2px}
+body:not(.pc) #stash-board .overflow-label{height:15px;line-height:15px}
+body:not(.pc) #stash-board{touch-action:pan-x pan-y}
+body:not(.pc) #stash-board .gridwrap{touch-action:pan-x pan-y}
+#stash-scroll-hint{display:none}
+body:not(.pc) #stash-scroll-hint{display:flex;flex:none;align-items:center;
+  justify-content:center;width:100%;min-height:0;padding:0 4px;
+  background:#20261a;border:1px solid #3d4830;border-radius:7px;
+  color:#cfd6bd;font-size:11px;font-weight:800;line-height:1.2;
+  white-space:nowrap;overflow:hidden;touch-action:manipulation}
+body:not(.pc) #stash-scroll-hint[hidden]{display:none}
+/* ===== β26.12.129 スマホ版クラフトの見出しとカテゴリボタン =====
+   スマホ版では「クラフト（作業台／調薬台・素材消費）」の見出しと
+   種類ボタン（武器／回復／装備／弾薬）が2行に折り返し、その分
+   カードの高さが足りず材料欄の末尾の製作費（費₽…）が見切れて
+   いた。スマホ版だけ見出しとボタンを同じ行に収め（文字と余白を
+   詰め、折り返し禁止。幅が足りない端末では見出し側だけ省略し、
+   ボタンは全部出す）、パネルの余白も詰めて、空いた高さを
+   カードへ回して製作費まで読めるようにする。PC版は不変 */
+body:not(.pc) .tab-body .panel.craft-panel{padding:5px 8px}
+body:not(.pc) .craft-head{flex-wrap:nowrap;gap:8px;margin-bottom:4px}
+body:not(.pc) .craft-head h3{flex:0 1 auto;min-width:0;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+  font-size:clamp(11px,calc(var(--gw)*.02),14px)}
+body:not(.pc) .craft-cats{flex:none;flex-wrap:nowrap;gap:4px}
+body:not(.pc) .craft-cat{flex:none;white-space:nowrap;min-height:28px;
+  padding:3px 9px;font-size:clamp(11px,calc(var(--gw)*.019),12.5px)}
+/* カード側も少し詰めて、材料欄の末尾の製作費が確実に入るように */
+body:not(.pc) #craft-grid .item{padding:2px 5px}
+body:not(.pc) #craft-grid .item .nm{font-size:11.5px}
+body:not(.pc) #craft-grid .item .ds.mat{font-size:9px;line-height:1.1}
 </style>
 </head>
 <body>
@@ -1084,6 +1263,52 @@ function isPhoneLayout(){
         <li id="li-reset-login">マップリセット：A :00/:10/:20…／B :05/:15/:25…（出撃時は残り時間の長い方へ）</li>
         <li id="li-reset-lose">脱出すれば戦利品を持ち帰れる</li>
         <li>ワイプ：月曜9:00（跨いで開いたままの場合は、再読み込みしないとレイドに参加できません）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.129</b>
+      <ul>
+        <li>スマホ版のクラフト画面で、「クラフト（作業台／調薬台・素材消費）」の見出しと種類ボタン（武器／回復／装備／弾薬）が同じ行に並ぶようになった。今までは2行に折り返していて、その分カードが低くなり、材料欄の最後の製作費（費₽…）が見切れていた</li>
+        <li>空いた高さをカードに回したので、素材の必要数と製作費まで全部読める。ボタンは文字と余白を少し詰めただけで、押せる大きさは今まで通り</li>
+        <li>PC版のクラフト画面は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.128</b>
+      <ul>
+        <li>スマホ版のスタッシュ画面で、一番下の行がマスの途中で切れて見えていたのを直した。スタッシュは整数行分だけ表示されるようになり、下端でマスが半分切れることはない。入りきらない分は今まで通りスクロールで見られる</li>
+        <li>上部バー・タブ列・画面の余白をさらに詰めて、空いた分をスタッシュとインベントリに回した。横方向はスクロールバーの分まで含めて全部収まるよう、画面の実寸からマスの大きさを決めるようにした</li>
+        <li>スタッシュの下に「▼ 下にもあります」の帯が出るようになった。タップすると1画面分スクロールし、一番下まで行くと「▲ 上へ戻る」になる。空きマスのスワイプでも今まで通りスクロールできる</li>
+        <li>PC版のスタッシュ画面は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.127</b>
+      <ul>
+        <li>スマホ版のスタッシュ画面で、装備枠の「耐150/150」「値100/100」「耐120/120」の最後の桁が右端で切れていたのを直した。装備枠の文字と余白を詰めたので、耐久・装弾・アーマー値が全部見える</li>
+        <li>右欄の下に出ていた長い操作説明を短くした（タップ選択／ドラッグ移動、空きマスをスワイプでスクロール、装備は選択で保険・修理・分解、だけにした）</li>
+        <li>空いた分、右のボタン欄をさらに細くしてスタッシュとインベントリのマスを少し大きくした（スタッシュは約29px程度）。回転・自動整理・一括移動・一括売却などのボタンは今まで通り全部押せる。PC版のスタッシュ画面は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.126</b>
+      <ul>
+        <li>スマホ版のスタッシュのマスをさらに大きくした（18行ある今でも約15px→約26px程度で、インベントリとほぼ同じ大きさ）。入りきらない分はスタッシュの中をスクロールして見る。空きマスをスワイプでスクロールでき、アイテムのドラッグ中は上下端で自動でスクロールする。選択してもスクロール位置はそのまま</li>
+        <li>来週のワイプ後はスタッシュが初期6行・拡張しても最大14行に小さくなるが、その場合も考慮した。収まる行数ではスクロールなしで大きく表示され、14行の時は同じ大きさのままスクロール表示になる。未配置の物はスクロールの底に埋もれないよう、グリッドの上に出る</li>
+        <li>装備枠の文字が「150/15 0」のように途中で折り返していたのを直した。武器は「耐150/150」「弾30/30」の2行に分け、アーマーは「値100/100」、ヘルメットは「耐120/120」、リュックはサイズが、枠内にきれいに収まる</li>
+        <li>右欄の「スタッシュ 118 / 144マス」や一括ボタンの表記も短くして、変な折り返しをなくした。PC版のスタッシュ画面は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.125</b>
+      <ul>
+        <li>スマホ版のスタッシュ画面で、右のボタン欄を細くした（今までは最大264pxも幅を取っていてマスが小さくなっていた。最大136pxに抑えた）。名前・所持金などの上部バーとタブ列も細くした</li>
+        <li>空いた分、スタッシュとインベントリのマスが大きくなった。インベントリはスタッシュの行数に引きずられず、それぞれの高さいっぱいに描くようになった（スタッシュを拡張して18行あってもインベントリは小さくならない）</li>
+        <li>左右の見出し行も畳んで縦を稼ぎ、HP・リュック容量・売却額目安はインベントリのラベル行にまとめた。装備枠の名前が「…」で切れていたのも直し、装備名と最低限の情報（耐久・装弾・アーマー値、リュックは8×7などのサイズ）を全部出すようにした</li>
+        <li>マスが20px以上ある時は、タイルにアイテム名も出るようになった</li>
+        <li>回転・自動整理・一括移動・一括売却・売る・個数指定などのボタンは、文字と余白を詰めて今まで通り全部押せる。PC版のスタッシュ画面は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.124</b>
+      <ul>
+        <li>物資の探索中（検索中…）のタイルの点線の枠が、全部白になった。今までは貴重品や鍵など種類によって枠の色が違っていて、開ける前から中身の格がだいたい分かってしまっていた</li>
+        <li>軍用救急キットが、12/28（月）9:00のワイプ後から2個で1スタックになる（2マスのまま2個まで重なる。救急キットと同じ）。ワイプ前は今まで通り1個ずつ</li>
+        <li>ワイプ後は、すでに持っている軍用救急キットも2個ずつまとまる。回復量（HP100）・使用時間（8秒）・値段は今まで通り</li>
       </ul>
     </div>
     <div class="patch-note"><b>β26.12.123</b>
@@ -1874,6 +2099,7 @@ function isPhoneLayout(){
       <div class="stash-col">
         <div class="char-head"><h3>スタッシュ</h3><span class="hint">売却・納品・クラフト素材はここから</span></div>
         <div id="stash-board"></div>
+        <button id="stash-scroll-hint" type="button" hidden></button>
       </div>
       <div class="stash-side">
         <div class="side-top">
@@ -2271,7 +2497,43 @@ var VERSION="β26.12.88"; /* 旧リセットID用に残す（変更しない） 
    近距離の撃ち合いと遮蔽が無い場所は今まで通り。あわせて草地の
    まだら模様がマップ外周の塀の外へはみ出して描かれていたのを
    ワールド範囲でクリップして直した。即時適用 */
-var BUILD=123;
+/* β26.12.124: 漁りの検索中タイルの点線枠を全部白にした（種類色
+   k-valuable/k-key が枠色に残り、中身の格がだいたい分かっていた。
+   検索中は種類・レア度・選択のクラス自体を付けない）。即時適用。
+   あわせて軍用救急キットのスタックを12/28ワイプ後から1→2にした
+   （2マスのまま2個まで重なる。STACK_POST/gridSpec、説明文は
+   desc/descPre。ワイプ前は今まで通り1個） */
+/* β26.12.125: スマホ版スタッシュの右ボタン欄を細くした
+   （renderStashのsideW、最大264px→136px）。あわせて上部バー・
+   タブ列・パネル余白・列間を詰め、左右の見出し行を畳んで、
+   空いた幅・高さをスタッシュ／インベントリのマスに回し、
+   右欄のボタン文字・余白も詰めて全部収まるようにした。
+   PC版は不変。即時適用 */
+/* β26.12.126: スマホ版スタッシュのマスをさらに大きくした。
+   18行全部見せると高さで頭打ち（約15px）になるため、マスを
+   約26pxにして入りきらない分はスタッシュ欄内スクロールで
+   見る（空きマススワイプ、ドラッグ中は上下端で自動スクロール、
+   スクロール位置保持、未配置トレイは上）。ワイプ後の6〜14行
+   でも収まればスクロールなし・14行はスクロールで同じ大きさ。
+   装備枠は耐久・装弾を2行に分けて折り返しをなくした。
+   PC版は不変。即時適用 */
+/* β26.12.127: スマホ版スタッシュで装備枠の「耐150/150」等の
+   最後の桁が右端で切れていたので、装備枠の文字・余白・間隔を
+   詰めて全部収まるようにした。未選択時の長い操作説明は短くし、
+   右欄をさらに細く（最大140px）してマス上限を29pxに上げた。
+   PC版は不変。即時適用 */
+/* β26.12.128: スマホ版スタッシュの下端が見切れる問題。表示枠を
+   整数行分だけにして下端でマスが半分切れないようにし、余りは
+   「▼下にもあります」の帯（タップでスクロール）にした。上部
+   バー・タブ列・余白をさらに詰め、横は実寸から収める。
+   PC版は不変。即時適用 */
+/* β26.12.129: スマホ版クラフトで見出し「クラフト（作業台／
+   調薬台・素材消費）」と種類ボタンが2行に折り返し、カードが
+   低くなって製作費（費₽…）が見切れていた。スマホ版だけ
+   見出しとボタンを同じ行に収め（文字・余白を詰め折り返し
+   禁止、幅不足時は見出し側だけ省略）、空いた高さをカードへ
+   回した。PC版は不変。即時適用 */
+var BUILD=129;
 var UPDATE_APPLY_AT=Date.UTC(2026,11,28,0,0,0); /* 2026-12-28 9:00 JST */
 function updateApplied(){return Date.now()>=UPDATE_APPLY_AT;}
 var updateDetected=false,updateDetectedVer=0;
@@ -2648,7 +2910,7 @@ var ITEMS={
   grenade:{name:"グレネード",kind:"grenade",price:6000,desc:"投げて爆発。範囲ダメージ。長押しで爆発時間を短くできる（持ちすぎると手の中で爆発）。手持ち1マス（3個まで重なる）。"},
   bandage:{name:"包帯",kind:"med",price:1200,heal:10,useMs:4000,desc:"使用4秒。HPを10回復。止血が主。使用中は移動が遅くなる。手持ち1マス（3個まで重なる）。"},
   medkit:{name:"救急キット",kind:"med",price:4500,heal:50,useMs:6000,desc:"使用6秒。HPを50回復。使用中は移動が遅くなる。手持ち2マス使う（2個まで重なる）。"},
-  surgkit:{name:"軍用救急キット",kind:"med",price:9000,heal:100,useMs:8000,desc:"使用8秒。HPを100回復。使用中は移動が遅くなる。手持ち2マス使う。調薬台Lv3で作れる。"},
+  surgkit:{name:"軍用救急キット",kind:"med",price:9000,heal:100,useMs:8000,desc:"使用8秒。HPを100回復。使用中は移動が遅くなる。手持ち2マス使う（2個まで重なる）。調薬台Lv3で作れる。",descPre:"使用8秒。HPを100回復。使用中は移動が遅くなる。手持ち2マス使う。調薬台Lv3で作れる。12/28（月）9:00のワイプ後からは2個まで重なるようになる。"},
   /* アドレナリン（β26.12.104、ワイプ後）。heal は持たず、効果は
      useAdrenaline 側（出血抑制＋自動回復）。kind:"med" は
      スタック・回復カテゴリ・持ち物タップ使用のため */
@@ -3264,17 +3526,22 @@ function dismantleYield(id,dur,lvOverride){
 /* スタックするのは回復・弾・グレだけ（グレは1マスに3個まで、
    救急キットは2マスに2個まで。アーマープレートはβ26.12.122
    から1マスに1個）。それ以外は同じアイテムでも
-   1個ごとに別のマスを使う（鍵・素材・貴重品も含む）。 */
+   1個ごとに別のマスを使う（鍵・素材・貴重品も含む）。
+   軍用救急キットはβ26.12.124で12/28ワイプ後から2マスに2個まで
+   重なる（ワイプ前は1個。STACK_POST参照） */
 /* リュックのマス目サイズはβ26.12.104（ワイプ後）に小さくする。
    容量（BACKPACKS）は変えず、S（2×2）もそのまま。
    M 3×2→2×2、L 4×3→3×2、XL 4×4→3×3（スタッシュ圧迫対策） */
 var BACKPACK_GRID_POST={backpack_m:[2,2],backpack_l:[3,2],backpack_xl:[3,3]};
+/* ワイプ後に変わるスタック上限（β26.12.124: 軍用救急キット1→2） */
+var STACK_POST={surgkit:2};
 function gridSpec(id){
   var g=ITEM_GRID[id]||[1,1,1,"📦"];
   if(updateApplied()&&BACKPACK_GRID_POST[id])
     g=[BACKPACK_GRID_POST[id][0],BACKPACK_GRID_POST[id][1],g[2],g[3]];
   var kind=ITEMS[id]?ITEMS[id].kind:"";
   var stack=(kind==="med"||kind==="ammo"||kind==="grenade"||kind==="plate")?g[2]:1;
+  if(updateApplied()&&STACK_POST[id]!=null)stack=STACK_POST[id];
   return{w:g[0],h:g[1],stack:stack,icon:g[3]};
 }
 function tileSize(p){var s=gridSpec(p.id);return p.rot?{w:s.h,h:s.w}:{w:s.w,h:s.h};}
@@ -3433,8 +3700,10 @@ function tileHTML(p,opts){
   var rar=itemRarity(p.id);
   /* 一括売却の複数選択（selectedKeys） */
   var multi=!!(opts.selectedKeys&&opts.selectedKeys[p.key]);
-  /* 検索中の物はレア度も伏せる */
-  var cls="tile k-"+(it?it.kind:"misc")+(hidden?"":(" r"+rar.tier))+(opts.selectedKey===p.key||multi?" sel":"")+(multi?" multi-sel":"")+(hidden?" hidden-item":"");
+  /* 検索中の物は種類・レア度・選択の色を一切付けない（β26.12.124。
+     点線の枠は全部白で、中身の格が色で分からないようにする） */
+  var cls=hidden?"tile hidden-item":
+    ("tile k-"+(it?it.kind:"misc")+" r"+rar.tier+(opts.selectedKey===p.key||multi?" sel":"")+(multi?" multi-sel":""));
   if(hidden)return '<div class="'+cls+'" data-key="'+p.key+'" style="'+style+'">'+
     '<span class="ic">🔍</span><span class="tn">検索中…</span></div>';
   var durNow=isGear(p.id)?gearDurClamp(p.id,p.dur):null;
@@ -3474,7 +3743,9 @@ function tileHTML(p,opts){
          onDropExternal(px,py,tile)->bool（装備スロット上で離した。trueで処理済み）,
          onDragExternalEnd()（ハイライト解除）,
          dragQty(key,tile)->qty|null（個数パラメータ指定中ならその個数。
-         指ドラッグでの移動・廃棄はその個数だけ行う）} */
+         指ドラッグでの移動・廃棄はその個数だけ行う）,
+         scrollBox（グリッドがスクロール表示の時、その入れ物。
+         ドラッグ中に上下端へ寄せると自動スクロールする。β26.12.126）} */
 function trayTilePx(count){return count<=12?42:count<=24?32:count<=48?24:18;}
 /* PC右クリックの半分持ち: スタックの半分（奇数は切り上げ） */
 function halfQty(tile){return Math.max(1,Math.ceil((tile?tile.n:1)/2));}
@@ -3519,7 +3790,7 @@ function renderGridBoard(el,opts){
       '%;width:'+(cols/viewCols*100)+'%;height:'+((viewRows-rows)/viewRows*100)+'%">'+
       (viewCols>cols?"":'<span>使用不可</span>')+'</div>';
   }
-  var boardHTML='<div class="gridwrap'+(cellPx<27?" tiny":"")+'" style="aspect-ratio:'+viewCols+'/'+viewRows+
+  var boardHTML='<div class="gridwrap'+(cellPx<20?" tiny":cellPx<27?" tiny tiny-name":"")+'" style="aspect-ratio:'+viewCols+'/'+viewRows+
     ';width:'+(opts.maxWidth||560)+'px;max-width:100%;--cell:'+cellPx+'px;background-size:'+(100/viewCols)+'% '+(100/viewRows)+'%">'+
     darkHTML+opts.placed.map(function(p){return tileHTML(p,tileOpts);}).join("")+'</div>';
   var trayHTML="";
@@ -3556,6 +3827,7 @@ function renderGridBoard(el,opts){
   }
   function detachDragWin(d){
     if(!d)return;
+    if(d.scrollTimer){clearInterval(d.scrollTimer);d.scrollTimer=null;}
     if(d.winEnd){
       window.removeEventListener("pointerup",d.winEnd);
       window.removeEventListener("pointercancel",d.winEnd);
@@ -3721,6 +3993,36 @@ function renderGridBoard(el,opts){
         hint.className="drop-hint";
         board.appendChild(hint);
         drag.hint=hint;
+      }
+      /* スクロール表示のグリッド（スマホ版スタッシュ）では、
+         ドラッグ中に表示枠の上下端へ寄せると自動スクロールして、
+         見えていない行へも置けるようにする（β26.12.126）。
+         スクロールしたら同じ座標でpointermoveを流し直して
+         置き先表示を追随させる */
+      drag.lastX=e.clientX;drag.lastY=e.clientY;
+      if(opts.scrollBox){
+        var sbEl=opts.scrollBox,sr=rectGame(sbEl.getBoundingClientRect());
+        var edgePx=30,spd=0;
+        if(c.px>=sr.left-10&&c.px<=sr.left+sr.width+10&&
+           c.py>=sr.top-24&&c.py<=sr.top+sr.height+24){
+          if(c.py<sr.top+edgePx)spd=-Math.ceil((sr.top+edgePx-c.py)/3);
+          else if(c.py>sr.top+sr.height-edgePx)
+            spd=Math.ceil((c.py-(sr.top+sr.height-edgePx))/3);
+        }
+        drag.scrollSpeed=clamp(spd,-14,14);
+        if(drag.scrollSpeed&&!drag.scrollTimer){
+          drag.scrollTimer=setInterval(function(){
+            if(!drag||!drag.scrollSpeed||!drag.el)return;
+            var before=sbEl.scrollTop;
+            sbEl.scrollTop+=drag.scrollSpeed;
+            if(sbEl.scrollTop!==before)
+              drag.el.dispatchEvent(new PointerEvent("pointermove",{
+                pointerId:drag.pointerId,clientX:drag.lastX,
+                clientY:drag.lastY,bubbles:true}));
+          },30);
+        }else if(!drag.scrollSpeed&&drag.scrollTimer){
+          clearInterval(drag.scrollTimer);drag.scrollTimer=null;
+        }
       }
       drag.ghost.style.left=(c.px-drag.grabDX*cellPx)+"px";
       drag.ghost.style.top=(c.py-drag.grabDY*cellPx)+"px";
@@ -7341,12 +7643,24 @@ function insuranceBtnHTML(id,insured,attr){
   return '<button class="btn small wide insure-btn" '+attr+(Account.money<fee?" disabled":"")+
     '>🛡️ 保険（'+fmtMoney(fee)+'）</button>';
 }
-/* 装備欄の枠には装備名と耐久・装弾数だけ出す（説明は出さない） */
+/* 装備欄の枠には装備名と耐久・装弾数だけ出す（説明は出さない）。
+   value/subは呼び出し側でesc済みのHTML（スマホ版は耐久・装弾を
+   2行に分けるため。β26.12.126） */
 function charEqChipHTML(slot,label,value,sub){
   return '<button class="eq-chip'+(charEqSel===slot?" sel":"")+
     '" data-eq-chip="'+slot+'" data-eq-slot="'+slot+'">'+
-    '<div class="lb">'+label+'</div><div class="vl">'+esc(value)+'</div>'+
-    (sub?'<div class="sub">'+esc(sub)+'</div>':"")+'</button>';
+    '<div class="lb">'+label+'</div><div class="vl">'+value+'</div>'+
+    (sub?'<div class="sub">'+sub+'</div>':"")+'</button>';
+}
+/* スマホ版スタッシュ下のスクロール帯（β26.12.128）。
+   一番下まで来たら「上へ戻る」に切り替える */
+function updateStashScrollHint(){
+  var b=$("stash-board"),h=$("stash-scroll-hint");
+  if(!b||!h||h.hidden)return;
+  var max=b.scrollHeight-b.clientHeight;
+  var atBottom=max<=2||b.scrollTop>=max-2;
+  h.textContent=atBottom?"▲ 上へ戻る":"▼ 下にもあります（タップでスクロール）";
+  h.dataset.dir=atBottom?"-1":"1";
 }
 function renderStash(){
   var c=ensureChar(),d=charDims();
@@ -7355,8 +7669,13 @@ function renderStash(){
   Account.stashLayout=layoutAll(rec);
   var crec=charRec();
   var used=layoutUsedCells(rec.placed),total=STASH_COLS*rows;
-  $("stash-cap").textContent="スタッシュ "+used+" / "+total+"マス"+
-    (rec.overflow.length?"（オーバー"+rec.overflow.length+"種・出発時売却）":"");
+  /* スマホ版は右欄が細く「スタッシュ 118 / 144マス」が
+     「…144マ / ス」と折り返していたので短くする（β26.12.126） */
+  $("stash-cap").textContent=Input.isPC?
+    ("スタッシュ "+used+" / "+total+"マス"+
+      (rec.overflow.length?"（オーバー"+rec.overflow.length+"種・出発時売却）":"")):
+    (used+"/"+total+"マス"+
+      (rec.overflow.length?"（オーバー"+rec.overflow.length+"種）":""));
   /* 一括移動／一括売却ボタン（対象が無い時は押せない） */
   var bulkMoveBtn=$("btn-bulk-stash"),bulkSellBtn=$("btn-bulk-sell");
   if(bulkMoveBtn){
@@ -7365,29 +7684,62 @@ function renderStash(){
       if(!keepInHandKind(p.id))movable+=p.n;
     });
     bulkMoveBtn.disabled=!movable;
-    bulkMoveBtn.textContent="🎒 手持ち→スタッシュ一括"+(movable?"（"+movable+"個）":"");
+    bulkMoveBtn.textContent=Input.isPC?
+      ("🎒 手持ち→スタッシュ一括"+(movable?"（"+movable+"個）":"")):
+      ("🎒 手持ち→一括"+(movable?"（"+movable+"個）":""));
   }
   if(bulkSellBtn)
     bulkSellBtn.disabled=!(rec.placed.length||rec.overflow.length);
   $("char-hp-info").textContent="❤️ HP "+
     Math.ceil(Account.hp!=null?Account.hp:100)+" / 100";
-  /* 装備欄は装備名＋耐久・装弾数だけ。説明は出さない */
+  /* 装備欄は装備名＋耐久・装弾数だけ。説明は出さない。
+     スマホ版は枠が狭く名前が「…」で切れていたので、アイコンと
+     枠名を省いて装備名を全部出し、最低限の情報（武器は耐久・
+     装弾、アーマーはアーマー値、ヘルメットは耐久、リュックは
+     サイズ）を添える（β26.12.125）。β26.12.126で「150/15 0」
+     のような途中の折り返しをなくすため、スマホ版は折り返しを
+     止めて耐久・装弾を「耐150/150」「弾30/30」の2行に分けた */
+  var phoneEq=!Input.isPC;
+  function eqVal(id,insured,empty){
+    if(!id)return esc(empty);
+    if(phoneEq)return esc(itemShort(id))+
+      (insured?'<span class="ins">🛡️</span>':"");
+    return esc(gridSpec(id).icon+" "+itemShort(id)+(insured?" 🛡️":""));
+  }
+  function eqSub(id,dur,mag){
+    if(!phoneEq)return esc(eqSubText(id,dur,mag));
+    if(!id)return "";
+    var lines=[];
+    if(isGear(id))lines.push((ARMORS[id]?"値":"耐")+
+      Math.ceil(gearDurClamp(id,dur))+"/"+gearMaxDur(id));
+    if(WEAPONS[id])lines.push("弾"+weaponMag(id,mag)+"/"+WEAPONS[id].mag);
+    return lines.map(function(l){return "<span>"+esc(l)+"</span>";}).join("");
+  }
   $("char-eq").innerHTML=
     charEqChipHTML("weapon","武器",
-      c.weapon?gridSpec(c.weapon).icon+" "+itemShort(c.weapon)+(c.weaponInsured?" 🛡️":""):"🔪 ナイフ",
-      eqSubText(c.weapon,c.weaponDur,c.weaponMag))+
+      eqVal(c.weapon,c.weaponInsured,phoneEq?"🔪ナイフ":"🔪 ナイフ"),
+      eqSub(c.weapon,c.weaponDur,c.weaponMag))+
     charEqChipHTML("bag","リュック",
-      c.bag?gridSpec(c.bag).icon+" "+itemShort(c.bag)+(c.bagInsured?" 🛡️":""):"なし","")+
+      eqVal(c.bag,c.bagInsured,phoneEq?"リュなし":"なし"),
+      phoneEq?"<span>"+d.cols+"×"+d.rows+"</span>":"")+
     charEqChipHTML("armor","アーマー",
-      c.armor?gridSpec(c.armor).icon+" "+itemShort(c.armor)+(c.armorInsured?" 🛡️":""):"なし",
-      eqSubText(c.armor,c.armorDur))+
+      eqVal(c.armor,c.armorInsured,phoneEq?"アマなし":"なし"),
+      eqSub(c.armor,c.armorDur))+
     charEqChipHTML("helmet","ヘルメット",
-      c.helmet?gridSpec(c.helmet).icon+" "+itemShort(c.helmet)+(c.helmetInsured?" 🛡️":""):"なし",
-      eqSubText(c.helmet,c.helmetDur));
-  $("char-inv-label").textContent="🎒 "+(c.bag?itemShort(c.bag):"ポケット")+" "+
-    layoutUsedCells(crec.placed)+" / "+(d.cols*d.rows)+"マス"+
-    (crec.overflow.length?"（未配置 "+crec.overflow.length+"）":"")+
-    " ・ 売却額目安 "+fmtMoney(charInvValue());
+      eqVal(c.helmet,c.helmetInsured,phoneEq?"ヘルなし":"なし"),
+      eqSub(c.helmet,c.helmetDur));
+  /* スマホ版は見出し行を畳む（β26.12.125）ので、HPもこの行に集約する。
+     「…」で切れないようスマホ版は短い表記にする */
+  $("char-inv-label").textContent=Input.isPC?
+    ("🎒 "+(c.bag?itemShort(c.bag):"ポケット")+" "+
+      layoutUsedCells(crec.placed)+" / "+(d.cols*d.rows)+"マス"+
+      (crec.overflow.length?"（未配置 "+crec.overflow.length+"）":"")+
+      " ・ 売却額目安 "+fmtMoney(charInvValue())):
+    ("❤️"+Math.ceil(Account.hp!=null?Account.hp:100)+
+      " 🎒"+(c.bag?itemShort(c.bag):"ポケット")+" "+
+      layoutUsedCells(crec.placed)+"/"+(d.cols*d.rows)+
+      (crec.overflow.length?"（未"+crec.overflow.length+"）":"")+
+      " 目安"+fmtMoney(charInvValue()));
   /* 選択中の詳細と操作ボタン（スタッシュ／インベントリ／装備で共通） */
   var selStash=rec.placed.concat(rec.overflow).filter(function(p){
     return p.key===stashSelKey;
@@ -7456,7 +7808,12 @@ function renderStash(){
       '<div class="hint">売却はスタッシュへ戻してから「売る」'+
       (canDismantle(selChar.id)?"。分解はここからできます":"")+'</div></div>';
   }else{
-    detailHTML='<div class="detail-text">'+(gameH()<400?
+    detailHTML='<div class="detail-text">'+(!Input.isPC?
+      /* β26.12.127: 長い説明が右欄を圧迫していたので短くした。
+         空いた分は右欄を細くしてマスに回す（下の寸法計算参照） */
+      "タップ選択／ドラッグ移動。空きマスをスワイプでスクロール。"+
+      "装備は選択で保険・修理・分解。":
+      gameH()<400?
       "タップで選択、ダブルタップ／ドラッグでスタッシュ⇔インベントリを移動。"+
       "装備枠からドラッグするとインベントリ／スタッシュへ戻せて、外へ出すと捨てられます。"+
       "重なる物は個数を指定してからドラッグするとその個数だけ動きます。"+
@@ -7489,30 +7846,154 @@ function renderStash(){
     stashSideEl.classList.toggle("has-sel",!!(selStash||selChar||charEqSel));
   }
   /* 1画面に収める: 左にキャラ（装備＋インベントリ）、右にスタッシュ、端に操作。
-     スマホ等の低い画面ではマス目が高さで決まって横が余るので、
-     余った分を操作欄に回して「売る」や個数パラメータを収める。
      幅は選択状態で変えない（全体がずれないように） */
-  /* スマホ版はタブを高くした分（β26.12.69）だけ使える高さが減る */
-  var availH=gameH()-(Input.isPC?118:134);
-  var cellH=Math.min((availH-24-trayReserveH(rec.overflow.length,320))/rows,
-    (availH-96-trayReserveH(crec.overflow.length,320))/d.rows,46);
-  var sideW=gameH()<400?
-    clamp(gameW()-68-Math.max(184,cellH*d.cols)-Math.ceil(cellH*STASH_COLS),176,264):
-    (gameW()<760?176:210);
+  /* β26.12.125〜128: スマホ版は右のボタン欄を細くし、上部バー・
+     タブ列・パネル余白・列間を詰め、左右の見出し行を畳んだ分を
+     グリッドの高さ・幅に回す。β128では余白をさらに詰め
+     （横の余白合計36px＝タブ本文12＋パネル12＋枠線2＋列間10）、
+     高さは見込みではなくパネル実寸（スタッシュ列・キャラ欄の
+     clientHeight）から決める。β127までは高さ見込みが実寸より
+     大きく、スタッシュ下端の行がマスの途中で切れて見えていた。
+     PC版の寸法計算は今まで通り */
+  var phoneStash=!Input.isPC;
+  var availH=gameH()-(Input.isPC?118:84);
+  var stashAvailH=availH-(phoneStash?0:24);
+  var charAvailH=availH-(phoneStash?64:96);
+  if(phoneStash){
+    var stashColEl=document.querySelector(".stash-col");
+    if(stashColEl&&stashColEl.clientHeight>0)
+      stashAvailH=stashColEl.clientHeight;
+    var charPanelEl=$("char-panel"),charEqEl=$("char-eq"),
+      charLabelEl=$("char-inv-label");
+    if(charPanelEl&&charPanelEl.clientHeight>0&&charEqEl&&charLabelEl){
+      var measuredCharH=charPanelEl.clientHeight-charEqEl.offsetHeight-
+        charLabelEl.offsetHeight-8; /* 列の間隔4px×2 */
+      if(measuredCharH>40)charAvailH=measuredCharH;
+    }
+  }
+  var cellH=Math.min((stashAvailH-trayReserveH(rec.overflow.length,320))/rows,
+    (charAvailH-trayReserveH(crec.overflow.length,320))/d.rows,46);
+  /* スマホ版の未配置トレイ実高（ラベル約15px＋36pxタイル＋間隔）。
+     trayReserveHの見込みより小さいので、整数行の計算がずれない
+     よう実高に近い値を使う */
+  function phoneTrayH(count,colW){
+    if(!count)return 0;
+    var perRow=Math.max(1,Math.floor((colW+6)/42));
+    var trayRows=Math.ceil(count/perRow);
+    return 21+trayRows*36+(trayRows-1)*6;
+  }
+  var phoneCharCellT=0;
+  if(phoneStash){
+    phoneCharCellT=Math.min(32,
+      (charAvailH-trayReserveH(crec.overflow.length,220))/d.rows);
+  }
+  /* 右欄はグリッドが上限32pxに届くまでは112pxに抑え、余る幅が
+     ある時だけ最大140pxまで広げる */
+  var sideW=phoneStash?
+    clamp(gameW()-36-266-Math.max(208,Math.ceil(phoneCharCellT*d.cols)),
+      gameW()<520?96:112,140):
+    (gameH()<400?
+      clamp(gameW()-68-Math.max(184,cellH*d.cols)-Math.ceil(cellH*STASH_COLS),176,264):
+      (gameW()<760?176:210));
   if(stashSideEl)stashSideEl.style.width=sideW+"px";
-  var availW=gameW()-24-24-sideW-20;
-  var charW=clamp(Math.round(availW*0.42),190,340);
+  var availW=gameW()-(phoneStash?36:68)-sideW;
+  var charW,stashW,stashCell,charCell;
+  var stashHintEl=$("stash-scroll-hint"),stashBoardEl=$("stash-board");
+  if(phoneStash){
+    /* 横は必ず収める: キャラ欄＋スタッシュ欄＝使える幅ちょうどに
+       し、マス寸法はスタッシュ欄幅からスクロールバー＋余白10pxを
+       引いて決める。幅が足りない時は両グリッドのマスが同じ
+       大きさになるよう分け、装備枠の文字のためキャラ欄は
+       208pxを下回らない（狭い画面ではスタッシュ側を細くする） */
+    var charDesiredW=Math.max(208,Math.ceil(phoneCharCellT*d.cols));
+    if(charDesiredW+266<=availW){
+      charW=charDesiredW;
+    }else{
+      var cellEq=(availW-10)/(d.cols+STASH_COLS);
+      charW=clamp(Math.round(cellEq*d.cols),
+        Math.min(208,Math.max(120,availW-120)),
+        Math.max(120,availW-120));
+    }
+    stashW=Math.max(96,availW-charW);
+    charCell=Math.max(12,Math.min(phoneCharCellT,charW/d.cols));
+    var stashTrayH=phoneTrayH(rec.overflow.length,stashW);
+    var stashViewportH=Math.max(0,stashAvailH-stashTrayH);
+    var stashWidthCell=Math.max(12,Math.min(32,(stashW-10)/STASH_COLS));
+    var stashFits=stashWidthCell*rows<=stashViewportH+1;
+    var hintH=0,visibleRows=rows;
+    if(stashFits){
+      stashCell=stashWidthCell;
+    }else{
+      /* 下端でマスが半分切れないよう、表示枠は整数行分だけに
+         する。余りが16px以上あればその分をスクロール帯にする */
+      visibleRows=Math.max(1,Math.min(rows-1,
+        Math.floor(stashViewportH/stashWidthCell)));
+      var restH=stashViewportH-visibleRows*stashWidthCell;
+      stashCell=stashWidthCell;
+      /* 余りが16px以上あればスクロール帯にし、それ未満は
+         下側の小さな空きとして残す（マスは小さくしない） */
+      if(restH>=16)hintH=Math.floor(restH-2); /* 列の間隔2pxを除く */
+    }
+    if(stashBoardEl){
+      stashBoardEl.classList.toggle("fits",stashFits);
+      if(!stashFits){
+        stashBoardEl.style.height=
+          Math.floor(stashTrayH+visibleRows*stashCell)+"px";
+        stashBoardEl.style.flex="none";
+      }else{
+        stashBoardEl.style.height="";
+        stashBoardEl.style.flex="";
+      }
+    }
+    if(stashHintEl){
+      stashHintEl.hidden=!(hintH>=14);
+      if(hintH>=14){
+        stashHintEl.style.height=hintH+"px";
+        stashHintEl.dataset.page=Math.round(visibleRows*stashCell);
+        if(!stashHintEl.dataset.bound){
+          stashHintEl.dataset.bound="1";
+          stashHintEl.addEventListener("click",function(){
+            var b=$("stash-board");
+            if(!b)return;
+            var dir=stashHintEl.dataset.dir==="-1"?-1:1;
+            var page=parseInt(stashHintEl.dataset.page,10)||b.clientHeight;
+            var reduce=window.matchMedia&&
+              window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            b.scrollBy({top:dir*page,behavior:reduce?"auto":"smooth"});
+          });
+          if(stashBoardEl)stashBoardEl.addEventListener("scroll",
+            updateStashScrollHint,{passive:true});
+        }
+      }
+    }
+  }else{
+    if(stashHintEl)stashHintEl.hidden=true;
+    if(stashBoardEl){stashBoardEl.style.height="";stashBoardEl.style.flex="";}
+    charW=clamp(Math.round(availW*0.42),190,340);
+    stashW=Math.max(120,availW-charW);
+    var cell=Math.min(
+      (stashAvailH-trayReserveH(rec.overflow.length,stashW))/rows,
+      (charAvailH-trayReserveH(crec.overflow.length,charW))/d.rows,
+      stashW/STASH_COLS,charW/d.cols,46);
+    cell=Math.max(12,cell);
+    stashCell=cell;charCell=cell;
+  }
   $("char-panel").style.width=charW+"px";
-  var stashW=Math.max(120,availW-charW);
-  var cell=Math.min(
-    (availH-24-trayReserveH(rec.overflow.length,stashW))/rows,
-    (availH-96-trayReserveH(crec.overflow.length,charW))/d.rows,
-    stashW/STASH_COLS,charW/d.cols,46);
-  cell=Math.max(12,cell);
-  var stashCell=cell,charCell=cell;
   function boardRect(id){
     var b=document.querySelector("#"+id+" .gridwrap");
     return b?rectGame(b.getBoundingClientRect()):null;
+  }
+  /* スマホ版スタッシュはスクロール表示で、グリッドの矩形は
+     見えていない分まで伸びる。落とし先判定は見えている範囲
+     だけにし、マス位置の計算（dropCell）は全体の矩形を使う */
+  function boardVisibleRect(id){
+    var r=boardRect(id);
+    if(!r||!phoneStash||id!=="stash-board")return r;
+    var sr=rectGame($("stash-board").getBoundingClientRect());
+    var top=Math.max(r.top,sr.top);
+    var bottom=Math.min(r.top+r.height,sr.top+sr.height);
+    if(bottom<=top)return null;
+    return{left:r.left,top:top,width:r.width,height:bottom-top};
   }
   function inRect(px,py,r){
     return r&&px>=r.left&&px<=r.left+r.width&&py>=r.top&&py<=r.top+r.height;
@@ -7570,12 +8051,12 @@ function renderStash(){
     onCancel:function(){renderStash();},
     onDragExternal:function(px,py,tile){
       if(eqChipAt(px,py,tile))return "⬆ 装備する";
-      return inRect(px,py,boardRect("stash-board"))?"スタッシュへ":false;
+      return inRect(px,py,boardVisibleRect("stash-board"))?"スタッシュへ":false;
     },
     onDropExternal:function(px,py,tile,qty){
       if(eqChipAt(px,py,tile)){equipTileToChar(tile,"char");return true;}
       var r=boardRect("stash-board");
-      if(inRect(px,py,r)){
+      if(inRect(px,py,boardVisibleRect("stash-board"))){
         moveCharTileToStash(tile.key,dropCell(px,py,r,STASH_COLS,rows,tile),qty);
         return true;
       }
@@ -7583,9 +8064,13 @@ function renderStash(){
     },
     onDragExternalEnd:clearEqHighlight
   });
+  /* スマホ版はスクロール表示なので、選択などで再描画されても
+     スクロール位置を保持する（β26.12.126） */
+  var keepStashScroll=phoneStash?$("stash-board").scrollTop:0;
   renderGridBoard($("stash-board"),{
     cols:STASH_COLS,rows:rows,placed:rec.placed,overflow:rec.overflow,
     editable:true,swipeOnly:true,selectedKey:stashSelKey,
+    scrollBox:phoneStash?$("stash-board"):null,
     maxWidth:Math.max(96,Math.floor(stashCell*STASH_COLS)),
     onSelect:function(key,tile){
       /* ダブルタップ（選択中の物をもう一度タップ）でインベントリへ移動 */
@@ -7619,10 +8104,16 @@ function renderStash(){
         moveStashTileToChar(tile.key,dropCell(px,py,r,d.cols,d.rows,tile),qty);
         return true;
       }
+      /* スクロール表示で見えている範囲の外（タブ列や右欄）で
+         離したら、端のマスへ置かずキャンセルにする */
+      if(phoneStash&&!inRect(px,py,boardVisibleRect("stash-board")))
+        return true;
       return false;
     },
     onDragExternalEnd:clearEqHighlight
   });
+  if(phoneStash)$("stash-board").scrollTop=keepStashScroll;
+  if(phoneStash)updateStashScrollHint();
   /* 装備枠からドラッグで外す（β26.12.82）:
      インベントリ／スタッシュのマスへ落とせばそこへ戻り、
      どちらでもない場所へ落とせば捨てる。装備枠の上はキャンセル */
@@ -7632,10 +8123,10 @@ function renderStash(){
     var tile={id:id,n:1,dur:charEqDur(c,slot),
       mag:slot==="weapon"?c.weaponMag:null,
       ins:c[slot+"Insured"]?1:0};
-    attachEqDrag(el,tile,cell,function(px,py){
+    attachEqDrag(el,tile,charCell,function(px,py){
       if(inRect(px,py,boardRect("char-board")))
         return{kind:"move",to:"inv",label:"🎒 インベントリへ"};
-      if(inRect(px,py,boardRect("stash-board")))
+      if(inRect(px,py,boardVisibleRect("stash-board")))
         return{kind:"move",to:"stash",label:"スタッシュへ"};
       var eqEl=$("char-eq");
       if(eqEl&&inRect(px,py,rectGame(eqEl.getBoundingClientRect())))
