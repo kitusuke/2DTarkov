@@ -84,7 +84,7 @@ input{font-family:inherit}
 .hint{font-size:12px;color:#9aa48c;line-height:1.7}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));background:#262e1c;border:1px solid #c8a44a;color:#f3ecd4;padding:11px 18px;border-radius:11px;font-size:14px;font-weight:700;z-index:60;display:none;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none}
 /* ---------- raid ---------- */
-#scr-raid{position:fixed;inset:0;background:#0a0c08;overflow:hidden;--raid-edge:6px;--raid-safe-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));--raid-btn:clamp(48px,calc(var(--gh)*.155),60px);--raid-scope:clamp(56px,calc(var(--gh)*.18),70px)}
+#scr-raid{position:fixed;inset:0;background:#0a0c08;overflow:hidden;--raid-edge:6px;--raid-safe-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));--raid-btn:clamp(48px,calc(var(--gh)*.155),60px)}
 #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .hud{position:absolute;z-index:10;pointer-events:none}
 #hud-top{top:calc(var(--raid-edge) + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;max-width:min(580px,calc(var(--gw) - 330px));gap:4px 14px;align-items:center;background:rgba(14,17,11,.72);border:1px solid rgba(200,164,74,.4);border-radius:10px;padding:6px 14px;font-size:14px;font-weight:700}
@@ -128,6 +128,26 @@ input{font-family:inherit}
 #nade-cook.danger{border-color:rgba(255,90,60,.9)}
 #nade-cook.danger .lbl{color:#ffb59d}
 #nade-cook.danger .bar i{background:#e5482e}
+/* β26.12.136: 回復・アーマープレート・アドレナリン使用中と
+   リロード中の残り時間ゲージ（画面下中央。グレ長押しゲージと
+   同じく残り時間に合わせて減っていく）。色は回復=緑／
+   アーマー=水色／アドレナリン=ピンク／リロード=金色。
+   表示中は脱出・グレのゲージを少し上へずらして重ねない */
+#action-gauge{bottom:calc(86px + var(--raid-safe-bottom));left:50%;transform:translateX(-50%);width:min(260px,64vw);display:none;text-align:center;background:rgba(14,17,11,.78);border:1px solid rgba(127,174,90,.7);border-radius:10px;padding:6px 10px 8px;pointer-events:none;z-index:11}
+#action-gauge .lbl{font-weight:900;font-size:15px;color:#eaf3dc;text-shadow:0 1px 3px #000;margin-bottom:4px;white-space:nowrap}
+#action-gauge .bar{height:9px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+#action-gauge .bar i{display:block;height:100%;background:#7fae5a;width:100%}
+#action-gauge.plate{border-color:rgba(125,184,216,.75)}
+#action-gauge.plate .lbl{color:#dceef8}
+#action-gauge.plate .bar i{background:#7db8d8}
+#action-gauge.adrenaline{border-color:rgba(216,125,184,.75)}
+#action-gauge.adrenaline .lbl{color:#f8dcf0}
+#action-gauge.adrenaline .bar i{background:#d87db8}
+#action-gauge.reload{border-color:rgba(200,164,74,.75)}
+#action-gauge.reload .lbl{color:#f5e3ae}
+#action-gauge.reload .bar i{background:#c8a44a}
+#scr-raid.action-gauge-on #extract-bar{top:calc(60% - 60px)}
+#scr-raid.action-gauge-on #nade-cook{top:calc(64% - 60px)}
 /* touch controls */
 .tc{position:absolute;z-index:12;touch-action:none}
 /* スティックは表示専用（入力はキャンバスが画面左2割で受ける）。
@@ -138,8 +158,9 @@ input{font-family:inherit}
 #stick-base.active #stick-knob{background:rgba(232,230,218,.8)}
 .tbtn{border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(28,34,22,.55);color:#f0eedd;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center}
 .tbtn:active,.tbtn.held{background:rgba(200,164,74,.65);color:#1c1a10}
-#btn-scope{position:absolute;z-index:12;touch-action:none;right:var(--raid-edge);bottom:calc(var(--raid-edge) + var(--raid-safe-bottom) + 90px + var(--raid-btn)*3 + 18px);width:var(--raid-scope);height:var(--raid-scope);padding:2px;font-size:11.5px;line-height:1.15;display:none}
-#btn-scope.on{background:rgba(200,164,74,.85);color:#1c1a10;border-color:#c8a44a}
+/* β26.12.133: スマホ版のスコープボタンは廃止。スナイパーは
+   画面長押し（長押し照準）している間だけ視野が遠くまで伸びる。
+   PC版のVキースコープは今まで通り */
 #btn-reload{right:var(--raid-edge);bottom:calc(var(--raid-edge) + var(--raid-safe-bottom) + 90px + var(--raid-btn)*2 + 12px);width:var(--raid-btn);height:var(--raid-btn);padding:2px;font-size:12px;line-height:1.15}
 #btn-knife{right:var(--raid-edge);bottom:calc(var(--raid-edge) + var(--raid-safe-bottom) + 90px + var(--raid-btn) + 6px);width:var(--raid-btn);height:var(--raid-btn);padding:2px;font-size:12px;line-height:1.15}
 #btn-knife.on{background:rgba(200,164,74,.85);color:#1c1a10;border-color:#c8a44a}
@@ -582,11 +603,19 @@ body.low-h .raid-hints .explain li:last-child{display:none}
 #ov-dismantle{z-index:42}
 .dialog.hideout-dialog{max-width:min(780px,calc(var(--gw) - 16px));max-height:calc(var(--gh) - 16px);overflow:hidden;padding:12px 14px;display:flex;flex-direction:column}
 .dialog.hideout-dialog .sub{flex:none}
-#hideout-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
+#hideout-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px;overflow-anchor:none}
 #hideout-list .mission{margin:0 0 8px;padding:9px 11px;gap:10px}
 #hideout-list .mission .t{font-size:14px}
 #hideout-list .mission .d{font-size:11.5px;line-height:1.55}
 #hideout-list .mission .btn.small{min-height:34px;padding:5px 12px;font-size:12.5px;white-space:nowrap;flex:none}
+/* β26.12.136: 強化ボタンは強化できる時=緑／できない時=赤。
+   一覧の各施設・スタッシュ増量と、入口の「ハイドアウト強化」
+   （どれか1つでも強化できれば緑）の両方。「本当に強化？」の
+   確認中は内側の白枠で区別する（色は可否のまま） */
+.btn.upgrade-btn.can,.btn.primary.hideout-open.can{background:#2f7a3d;border-color:#57b368;color:#fff}
+.btn.upgrade-btn.cant,.btn.primary.hideout-open.cant{background:#8c2f24;border-color:#c4503a;color:#fff}
+.btn.upgrade-btn.cant:disabled{opacity:.85}
+.btn.upgrade-btn.armed{box-shadow:0 0 0 2px #f3ecd4 inset;font-weight:900}
 .range-row{margin-bottom:7px;flex-wrap:wrap;gap:6px}
 .range-row label{white-space:nowrap}
 .range-row select{flex:1;min-width:0}
@@ -785,6 +814,10 @@ input,select,textarea{font-size:16px}
 .detail-btns .btn{width:100%;min-height:34px;margin:0;padding:4px 6px;font-size:12.5px;white-space:normal;line-height:1.25}
 .detail-btns .btn.sell-main{grid-column:1/-1;min-height:40px;font-size:15px;font-weight:900;
   background:#c8a44a;border-color:#c8a44a;color:#1c1a10}
+/* β26.12.136: 物を「売る」「一括売却」へドラッグしている間、
+   落とせるボタンが光る（離すとその場で売却） */
+.btn.sell-drop-over{opacity:1!important;filter:brightness(1.18);
+  box-shadow:0 0 0 3px #7fae5a inset,0 0 0 2px #7fae5a}
 .detail-btns .btn.wide{grid-column:1/-1}
 .detail-btns .hint{grid-column:1/-1}
 /* 個数パラメータ: ボタンが全幅に伸びて縦に溢れるのを止め、2行に収める */
@@ -1201,6 +1234,53 @@ body:not(.pc) .stash-side.has-qty .bulk-tools .btn{min-height:28px;font-size:10p
 body.low-h .stash-side.has-qty .bulk-tools .btn{min-height:28px}
 body.low-h .stash-side.has-qty .detail-btns .btn{min-height:28px}
 body.low-h .stash-side.has-qty .detail-btns .btn.sell-main{min-height:32px}
+
+/* ===== β26.12.134 スマホ版スタッシュ右欄のボタンが重なる問題 =====
+   実機（index版・横画面）でSGを選択すると、右欄のボタン群
+   （売る・装備する・インベントリへ・詳細・保険・修理・分解）が
+   詳細欄の高さに収まらず、justify-content:flex-end で上へ
+   はみ出して「手持ち→一括」「一括売却」の上に重なっていた。
+   あわせて半分の幅しかないボタンで「インベントリへ」が
+   「インベ／ントリへ」、「保険（₽8,250）」が3行に折り返して
+   高さがさらに増えていた。スマホ版だけ右欄を少し広げ
+   （renderStashのsideW。マスは上限32pxのままか少しだけ小さく
+   なる）、右欄の文字を少し小さくして折り返しを止め、保険は
+   横いっぱいのボタンにして金額まで1行に収める。低い画面では
+   詳細文・注記よりボタンを優先し（詳細は「詳細」ボタンで
+   見られる）、それでも収まらない時は重ねずに詳細欄の中だけ
+   スクロールできるようにする。PC版は今まで通り変えない */
+body:not(.pc) .stash-side .side-tools .btn{min-height:28px;
+  font-size:clamp(10px,calc(var(--gw)*.017),11.5px);white-space:nowrap}
+body:not(.pc) .stash-side .bulk-tools .btn{min-height:30px;
+  font-size:clamp(9px,calc(var(--gw)*.015),10px);line-height:1.2;
+  white-space:nowrap;letter-spacing:-.02em;overflow:hidden}
+body:not(.pc) .stash-side .detail-btns .btn{min-height:30px;
+  font-size:clamp(9px,calc(var(--gw)*.0155),10.5px);line-height:1.2;
+  white-space:nowrap;letter-spacing:-.02em;overflow:hidden}
+body:not(.pc) .stash-side .detail-btns .btn.sell-main{min-height:32px;
+  font-size:clamp(12px,calc(var(--gw)*.02),13.5px)}
+body:not(.pc) .stash-side.has-sel .bulk-tools .btn{min-height:28px}
+body:not(.pc) .stash-side.has-sel .detail-btns .btn{min-height:28px}
+body:not(.pc) .stash-side.has-sel .detail-btns .btn.sell-main{min-height:30px}
+/* 保険は半分の幅だと金額が折り返すので横いっぱいにする */
+body:not(.pc) .stash-side .detail-btns .btn.insure-btn{grid-column:1/-1}
+/* 分解の確認（本当に分解？（保険も消える））も横いっぱいで1行に */
+body:not(.pc) .stash-side .detail-btns .btn.armed{grid-column:1/-1}
+/* 修理は素材・費用の区切りでだけ折り返す（途中で切らない） */
+body:not(.pc) .stash-side .detail-btns .btn.repair-btn{white-space:normal;
+  font-size:clamp(9px,calc(var(--gw)*.015),10px);line-height:1.25}
+.detail-btns .btn.repair-btn span{white-space:nowrap}
+body:not(.pc) .stash-side .detail-btns .hint{font-size:10px;line-height:1.3}
+/* 低い画面（スマホ横画面）: 詳細文・注記を畳んでボタンを全部
+   出し、収まらない分は重ねずに詳細欄の中だけスクロールする。
+   margin-top:auto なので、収まる時は今まで通り下寄せになる */
+body:not(.pc).low-h #stash-detail{overflow-y:auto;overflow-x:hidden;
+  justify-content:flex-start;touch-action:pan-y;
+  overscroll-behavior:contain;scrollbar-width:none}
+body:not(.pc).low-h #stash-detail::-webkit-scrollbar{display:none}
+body:not(.pc).low-h #stash-detail:has(.detail-btns) .detail-text{display:none}
+body:not(.pc).low-h #stash-detail .detail-btns{margin-top:auto}
+body:not(.pc).low-h .stash-side .detail-btns .hint{display:none}
 </style>
 </head>
 <body>
@@ -1217,7 +1297,7 @@ body.low-h .stash-side.has-qty .detail-btns .btn.sell-main{min-height:32px}
    （スマホは上記の縮小・右寄せ）になり、縦画面で「横画面にしてください」
    警告が全面に出てプレイできない（回転はしない）。
    置換箇所はこの1か所だけ（下の代入文の false を true に）。 */
-var PORTRAIT_CHECK=true;
+var PORTRAIT_CHECK=false;
 /* スマホ判定: タッチ主体で短辺が小さい画面（タブレット・PCは除く） */
 function isPhoneLayout(){
   var coarse=window.matchMedia&&window.matchMedia("(pointer:coarse)").matches;
@@ -1279,6 +1359,43 @@ function isPhoneLayout(){
         <li id="li-reset-login">マップリセット：A :00/:10/:20…／B :05/:15/:25…（出撃時は残り時間の長い方へ）</li>
         <li id="li-reset-lose">脱出すれば戦利品を持ち帰れる</li>
         <li>ワイプ：月曜9:00（跨いで開いたままの場合は、再読み込みしないとレイドに参加できません）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.137</b>
+      <ul>
+        <li>スカブの撃ち方を直した。交戦すると近くの壁の角・出入口・岩・車の陰に隠れて、少し待ってから顔を出してバースト射撃し、また陰へ引っ込むようになった（引っ込む間は撃たない）。遠くの遮蔽まで走っていくことも減った</li>
+        <li>たまにオーバーピークする。遮蔽から出しすぎて長く撃ち続けることがあるので、その隙を狙える（精鋭スカブはあまりやらない）</li>
+        <li>スカブが手持ちの包帯・救急キットで回復することがある。隠れている時や見失っている時に使い、使用中は撃てず「🩹回復中」と出る。出血も止まる。倒した時に出る回復は、使わずに残っていた分だけになった</li>
+        <li>レイド中の持ち物と漁り画面で、アイテムをクリックしてから別のアイテムをクリックすると勝手に交換されてしまうバグを直した。タップは選択だけになり、移動・交換はドラッグでする（回復のタップ使用や、装備品をもう一度タップして装備は今まで通り）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.136</b>
+      <ul>
+        <li>回復（包帯・救急キット・軍用救急キット）・アーマープレート・アドレナリンを使っている間と、リロード中に、画面下中央に残り時間のゲージが出るようになった。あと何秒かも数字で出て、ゲージは残り時間に合わせて減っていく（色は回復＝緑／アーマー＝水色／アドレナリン＝ピンク／リロード＝金色）</li>
+        <li>ハイドアウト強化のボタンが、強化できる時は緑色、できない時（お金・素材不足や発電機の前提未達）は赤色になった。一覧の各施設・スタッシュ増量のボタンと、入口の「ハイドアウト強化」ボタン（どれか1つでも強化できれば緑）の両方</li>
+        <li>「本当に強化？」の2回押し確認は今まで通り。回復・リロードのキャンセル（Xキー／左下ボタン）、使用時間、強化の費用や条件も今まで通り</li>
+        <li>スタッシュ画面で、物を「売る」ボタン（選択時に右欄に出る）や「一括売却」ボタンへドラッグして離すと、その場で売れるようになった。重なっている間はボタンが光って「💰 売る」と出る。個数を指定している時や半分持ちの時はその個数だけ、指定がなければスタック全部が売れる（売値は通常の売却と同じで、銃の装弾はスタッシュに戻る）。インベントリの物や装備中の物も同じくドラッグで売れる（リュックは中身がポケットに入りきる時だけ）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.135</b>
+      <ul>
+        <li>ハイドアウト強化で、下の方までスクロールして「強化」を押すと一覧が先頭に戻ってしまい、「本当に強化？」ボタンが画面外へ飛んで押せなかったのを直した</li>
+        <li>強化した後も、確認が時間切れで解除された時も、スクロール位置はそのまま残る。続けて下の方の施設を強化できる</li>
+        <li>強化の費用や条件は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.134</b>
+      <ul>
+        <li>スマホ版のスタッシュ画面で、アイテムを選択した時に右欄の「売る」「装備する」が「手持ち→一括」「一括売却」の上に重なって読めなかったのを直した。右欄を少し広げて文字を少し小さくし、ボタンが全部重ならずに収まるようにした（低い画面では詳細文よりボタンを優先する。詳細は「詳細」ボタンで今まで通り見られる）</li>
+        <li>「インベントリへ」が「インベ／ントリへ」、「保険（金額）」が何行にも折り返していたのも直した。保険は横いっぱいのボタンになって金額まで1行に収まり、インベントリへ・スタッシュへ等のボタンも1行で読める</li>
+        <li>修理ボタンは素材と費用の区切りでだけ折り返すようになった。PC版のスタッシュ画面は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.133</b>
+      <ul>
+        <li>スマホ版の「🔭 スコープ」ボタンを消した。スナイパーを持っている時に右側へ出ていたボタンはもう出ない</li>
+        <li>スマホ版で遠くを見る時は、画面を長押しする。長押ししている間、狙う方向へ視野が伸びて遠くまで見える（長押し照準。離すと発射）。ボタンでスコープONのまま見渡すことはできなくなった</li>
+        <li>PC版は今まで通り、Vキーでスコープを切り替えられる</li>
       </ul>
     </div>
     <div class="patch-note"><b>β26.12.132</b>
@@ -2179,7 +2296,7 @@ function isPhoneLayout(){
     <div id="tab-hideout" style="display:none">
       <div class="panel hideout-panel" id="hideout-panel"><h3>ハイドアウト（家）</h3>
       <div id="hideout-summary"></div>
-      <button class="btn primary hideout-open" data-hideout-open="1">🏠 ハイドアウト強化</button>
+      <button class="btn primary hideout-open" id="btn-hideout-open" data-hideout-open="1">🏠 ハイドアウト強化</button>
       <div id="hideout-shower"></div></div>
       <div class="panel range-panel"><h3>射撃場（弾消費なし）</h3>
       <div class="range-row"><label>武器</label><select id="range-weapon"></select>
@@ -2204,10 +2321,10 @@ function isPhoneLayout(){
   <div class="hud" id="center-msg"></div>
   <div class="hud" id="extract-bar"><div class="lbl">脱出中…</div><div class="bar"><i></i></div></div>
   <div class="hud" id="nade-cook" aria-hidden="true"><div class="lbl">💣 爆発まで 1.50秒</div><div class="bar"><i></i></div></div>
+  <div class="hud" id="action-gauge" aria-hidden="true"><div class="lbl">🩹 包帯 あと 4.0秒</div><div class="bar"><i></i></div></div>
   <div class="hud" id="hud-bottom-left"><div id="hp-wrap"><div id="hp-bar"><div id="hp-fill"></div></div><div id="hp-num">HP 100</div><div id="bleed-ind">🩸 出血中（包帯で止血）</div></div></div>
   <div class="hud" id="hud-weapon"><div class="wn" id="hud-wname">ピストル</div><div class="ammo"><span id="hud-mag">12</span><small> / <span id="hud-reserve">60</span></small></div><div class="sub" id="hud-sub"></div></div>
   <div class="tc" id="stick-base"><div id="stick-knob"></div></div>
-  <button class="tbtn" id="btn-scope">🔭 スコープ</button>
   <button class="tc tbtn" id="btn-reload">リロード</button>
   <button class="tc tbtn" id="btn-knife" aria-label="ナイフと銃を切り替える">🔪 ナイフ</button>
   <button class="tc tbtn" id="btn-nade" aria-label="グレネード（フリックした方向に投げる。タップは真下。長押しで爆発時間を短くし、離して投げる）"><span>グレ<small>フリック・長押し短縮</small></span></button>
@@ -2580,7 +2697,39 @@ var VERSION="β26.12.88"; /* 旧リセットID用に残す（変更しない） 
    ₽2,475→₽3,300）。2マス使うのに1マスの金時計（売値₽1,980）
    より1マスあたりの価値が低かったため。出現率・レア度
    （レアのまま）は不変。即時適用 */
-var BUILD=132;
+/* β26.12.133: スマホ版のスコープボタンを廃止した。スマホ版は
+   長押し照準（画面長押し）している間だけ視野がスコープ射程まで
+   伸びて遠くが見える（viewTargetのaimHold分岐は従来通り）。
+   toggleScopeはPC版（Vキー）専用にし、スマホ版ではスコープON
+   状態にならない（射撃場からの復帰時もスマホ版はOFFに戻す）。
+   PC版は不変。即時適用 */
+/* β26.12.134: スマホ版スタッシュ右欄のボタン重なりを修正。
+   選択時のボタン群が詳細欄に収まらず上へはみ出して一括
+   ボタンに重なっていた。右欄を少し広げ（sideW最大168px、
+   スタッシュ確保幅266→232px）、文字を少し小さくして
+   折り返しを止め、保険・分解確認は横いっぱいにした。
+   低い画面では詳細文・注記を畳み、収まらない時は詳細欄内
+   スクロールにして重ねない。PC版は不変。即時適用 */
+/* β26.12.135: ハイドアウト強化一覧のスクロールずれを修正。
+   強化ボタンを押した時の再描画（innerHTML差し替え）で一覧の
+   スクロールが先頭に戻り、下の方の施設では「本当に強化？」
+   ボタンが画面外へ飛んで押せなかった。描き直す前後で
+   scrollTopを保持し、ブラウザのスクロールアンカーでも
+   ずれないようにした。即時適用 */
+/* β26.12.136: 回復・アーマープレート・アドレナリン使用中と
+   リロード中に残り時間ゲージ（画面下中央、あと何秒かも表示）を
+   追加。ハイドアウト強化ボタンは強化できる時=緑／できない時=赤
+   （一覧の各ボタン＋入口ボタン。「本当に強化？」確認は維持）。
+   スタッシュ画面で物を「売る」「一括売却」へドラッグして売却
+   （個数指定・半分持ちはその個数だけ。装備中も可）。即時適用 */
+/* β26.12.137: スカブのピークを本格化（近い遮蔽を優先して隠れ、
+   顔を出してバースト、引っ込む間は撃たない。たまにオーバー
+   ピークして長く出過ぎる）。スカブが手持ちの包帯・救急キットで
+   回復することがある（隠れている時・見失っている時。死体の
+   回復ドロップは残っていた分）。レイド中の持ち物・漁り画面で
+   アイテムを続けてクリックすると交換されてしまうバグを修正
+   （タップは選択のみ、移動・交換はドラッグだけ）。即時適用 */
+var BUILD=137;
 var UPDATE_APPLY_AT=Date.UTC(2026,11,28,0,0,0); /* 2026-12-28 9:00 JST */
 function updateApplied(){return Date.now()>=UPDATE_APPLY_AT;}
 var updateDetected=false,updateDetectedVer=0;
@@ -4221,6 +4370,7 @@ function attachEqDrag(el,tile,cellPx,zoneAt,onDrop,hooks){
   hooks=hooks||{};
   var drag=null;
   function cleanup(d){
+    if(hooks.onCleanup)hooks.onCleanup(); /* 売るボタンのハイライト解除など */
     if(d.lpTimer)clearTimeout(d.lpTimer);
     el.classList.remove("pressing");
     if(d.ghost&&d.ghost.parentNode)d.ghost.parentNode.removeChild(d.ghost);
@@ -5263,6 +5413,12 @@ function playLootSound(x,y,own,floor){
   if(sp.vol<=0)return;
   AudioSys.noise(0.22,1800,0.16*sp.vol,sp.pan,"bandpass");
   if(!own)addCue(sp.rel,"loot",sp.vol,sp.fd);
+}
+/* スカブが回復アイテムを使う音（β26.12.137。近くなら聞こえる） */
+function playBotHealSound(x,y,floor){
+  var sp=spatial(x,y,210,floor);
+  if(sp.vol<=0)return;
+  AudioSys.noise(0.35,1200,0.15*sp.vol,sp.pan,"bandpass");
 }
 /* 窓の乗り越え音（ボット分）。方向・距離・壁越しで変わる */
 function playVaultSound(x,y,floor){
@@ -7364,19 +7520,69 @@ function layoutTakePart(layout,key,n,tileN){
   });
 }
 /* PC Shift＋左クリックの即時売却: 確認なしでそのタイル（スタック）全部を
-   通常の売値で売る。耐久品はその個体の耐久に応じた売値。 */
-function sellTileInstant(tile,from){
+   通常の売値で売る。耐久品はその個体の耐久に応じた売値。
+   β26.12.136: 「売る」「一括売却」へのドラッグ売却もここを通る。
+   qty があればその個数だけ売る（個数パラメータ／半分持ち。
+   全部売った時だけ装弾が戻り、保険も消える） */
+function sellTileInstant(tile,from,qty){
   if(!Account||!tile)return;
-  var gain=isGear(tile.id)?durSellPrice(tile.id,tile.dur):sellPrice(tile.id)*tile.n;
-  var returnedMag=weaponMag(tile.id,tile.mag);
-  if(from==="char")removeCharTile(tile);else removeStashTile(tile);
+  var n=clamp(qty==null?tile.n:qty,1,tile.n);
+  var gain=isGear(tile.id)?durSellPrice(tile.id,tile.dur):sellPrice(tile.id)*n;
+  var returnedMag=n>=tile.n?weaponMag(tile.id,tile.mag):0;
+  if(n>=tile.n){
+    if(from==="char")removeCharTile(tile);else removeStashTile(tile);
+  }else if(from==="char"){
+    var c=ensureChar();
+    c.inv[tile.id]-=n;
+    if(c.inv[tile.id]<=0)delete c.inv[tile.id];
+    c.invLayout=layoutTakePart(c.invLayout,tile.key,n,tile.n);
+  }else{
+    stashAdd(tile.id,-n);
+    Account.stashLayout=layoutTakePart(Account.stashLayout,tile.key,n,tile.n);
+  }
   if(returnedMag>0)stashAdd(WEAPONS[tile.id].ammo,returnedMag); /* 装填済みの弾は戻る */
   Account.money+=gain;
   missionEvent("sellValue",gain);
-  if(stashSelKey===tile.key)stashSelKey=null;
-  if(charSelKey===tile.key)charSelKey=null;
-  toast(itemName(tile.id)+(tile.n>1?"×"+tile.n:"")+" を "+fmtMoney(gain)+" で売却"+
-    (tile.ins?"（🛡️保険も消えました）":"")+
+  if(n>=tile.n){
+    if(stashSelKey===tile.key)stashSelKey=null;
+    if(charSelKey===tile.key)charSelKey=null;
+  }
+  toast(itemName(tile.id)+(n>1?"×"+n:"")+" を "+fmtMoney(gain)+" で売却"+
+    (tile.ins&&n>=tile.n?"（🛡️保険も消えました）":"")+
+    (returnedMag>0?"（装弾"+returnedMag+"発はスタッシュへ）":""));
+  saveAccountSoon();renderMenu();
+}
+/* 装備中の物を「売る」へドラッグして売却（β26.12.136）。
+   捨てる（discardCharEq）と違い売値が入り、銃の装弾は
+   スタッシュへ戻る。リュックは中身がポケットに入りきる時だけ */
+function sellCharEq(slot){
+  var c=ensureChar(),id=c[slot];
+  if(!id)return;
+  var insured=!!c[slot+"Insured"];
+  var gain=durSellPrice(id,charEqDur(c,slot));
+  var returnedMag=slot==="weapon"?weaponMag(id,c.weaponMag):0;
+  if(slot==="bag"){
+    var counts={};for(var k in c.inv)counts[k]=c.inv[k];
+    var rec=reconcileLayout(counts,c.invLayout||[],BASE_BAG.cols,BASE_BAG.rows);
+    if(rec.overflow.length)
+      rec=packLayout(counts,BASE_BAG.cols,BASE_BAG.rows,c.invLayout||[]);
+    if(rec.overflow.length){
+      toast("中身がポケット（"+BASE_BAG.cols+"×"+BASE_BAG.rows+
+        "マス）に入りきらないので売れません。先に中身をスタッシュへ移してください");
+      renderStash();return;
+    }
+    c.bag=null;c.bagInsured=false;c.inv=counts;c.invLayout=layoutAll(rec);
+  }else{
+    c[slot]=null;c[slot+"Insured"]=false;
+    if(slot==="weapon"){c.weaponDur=null;c.weaponMag=0;}
+    else c[slot+"Dur"]=0;
+  }
+  if(returnedMag>0)stashAdd(WEAPONS[id].ammo,returnedMag);
+  Account.money+=gain;
+  missionEvent("sellValue",gain);
+  charEqSel=null;
+  toast(itemName(id)+" を "+fmtMoney(gain)+" で売却"+
+    (insured?"（🛡️保険も消えました）":"")+
     (returnedMag>0?"（装弾"+returnedMag+"発はスタッシュへ）":""));
   saveAccountSoon();renderMenu();
 }
@@ -7710,6 +7916,7 @@ function updateStashScrollHint(){
   h.dataset.dir=atBottom?"-1":"1";
 }
 function renderStash(){
+  clearSellHighlight(); /* ドラッグ売却のハイライト残りを消す（β26.12.136） */
   var c=ensureChar(),d=charDims();
   var rows=stashRowsTotal();
   var rec=reconcileLayout(Account.stash,Account.stashLayout||[],STASH_COLS,rows);
@@ -7733,7 +7940,7 @@ function renderStash(){
     bulkMoveBtn.disabled=!movable;
     bulkMoveBtn.textContent=Input.isPC?
       ("🎒 手持ち→スタッシュ一括"+(movable?"（"+movable+"個）":"")):
-      ("🎒 手持ち→一括"+(movable?"（"+movable+"個）":""));
+      "手持ち→一括"; /* 個数は半分の幅に収まらないので出さない */
   }
   if(bulkSellBtn)
     bulkSellBtn.disabled=!(rec.placed.length||rec.overflow.length);
@@ -7803,9 +8010,12 @@ function renderStash(){
     var durNow=dur!=null?dur:gearMaxDur(id);
     if(durNow>=gearMaxDur(id))return "";
     var rfee=repairFee(id,durNow);
-    return '<button class="btn small wide" '+attr+'>修理（'+
-      esc(costText(repairCost(id,durNow)))+
-      (rfee>0?"＋"+fmtMoney(rfee):"")+'）</button>';
+    var rcost=repairCost(id,durNow),rkeys=Object.keys(rcost);
+    var rtext=rkeys.length?rkeys.map(function(k){
+      return '<span>'+esc(itemName(k)+"×"+rcost[k])+'</span>';
+    }).join("、"):"素材なし";
+    return '<button class="btn small wide repair-btn" '+attr+'>修理（'+
+      rtext+(rfee>0?"＋<span>"+fmtMoney(rfee)+"</span>":"")+'）</button>';
   }
   /* β26.12.116: スタッシュ／インベントリの装備は選択してその場で
      分解できる（装備中は対象外）。誤操作防止に2回押しで確定し、
@@ -7813,7 +8023,7 @@ function renderStash(){
   function dismantleBtnHTML(tile,from){
     if(!canDismantle(tile.id))return "";
     var armed=dismantleArmKey===from+":"+tile.key;
-    return '<button class="btn small'+(armed?" danger":"")+
+    return '<button class="btn small'+(armed?" danger armed":"")+
       '" data-dismantle-'+from+'="'+tile.key+'">'+
       (armed?"本当に分解？"+(tile.ins?"（保険も消える）":""):"🔧 分解")+
       '</button>';
@@ -7822,13 +8032,16 @@ function renderStash(){
     var eqId=c[charEqSel];
     /* 装備品の説明は常時出さず、「詳細」ボタンで見られるようにする */
     detailHTML='<div class="detail-btns">'+
-      '<button class="btn small" data-unequip="'+charEqSel+'">スタッシュへ外す</button>'+
-      '<button class="btn small" data-unequip-inv="'+charEqSel+'">インベントリへ外す</button>'+
+      '<button class="btn small" data-unequip="'+charEqSel+'">'+
+        (phoneEq?"スタッシュへ":"スタッシュへ外す")+'</button>'+
+      '<button class="btn small" data-unequip-inv="'+charEqSel+'">'+
+        (phoneEq?"インベントリへ":"インベントリへ外す")+'</button>'+
       '<button class="btn small detail-open" data-eq-detail="'+charEqSel+'">詳細</button>'+
       insuranceBtnHTML(eqId,c[charEqSel+"Insured"],'data-insure-eq="'+charEqSel+'"')+
       repairBtnHTML(eqId,charEqDur(c,charEqSel),'data-eq-repair="'+charEqSel+'"')+
       (canDismantle(eqId)?
-        '<div class="hint">装備中は分解できません（外すと分解できます）</div>':"")+
+        '<div class="hint">'+(phoneEq?"装備中は分解不可（外すと可）":
+          "装備中は分解できません（外すと分解できます）")+'</div>':"")+
       '</div>';
   }else if(selStash){
     detailHTML='<div class="detail-text">'+esc(tileDetailText(selStash))+
@@ -7836,7 +8049,8 @@ function renderStash(){
       '<button class="btn small sell-main" data-sell="'+selStash.id+'">💰 売る</button>'+
       (charSlotForItem(selStash.id)?
         '<button class="btn small" data-stash-equip="'+selStash.key+'">装備する</button>':"")+
-      '<button class="btn small" data-stash-to-char="'+selStash.key+'">🎒 インベントリへ</button>'+
+      '<button class="btn small" data-stash-to-char="'+selStash.key+'">'+
+        (phoneEq?"インベントリへ":"🎒 インベントリへ")+'</button>'+
       '<button class="btn small detail-open" data-stash-detail="'+selStash.key+'">詳細</button>'+
       insuranceBtnHTML(selStash.id,selStash.ins,'data-insure-stash="'+selStash.key+'"')+
       repairBtnHTML(selStash.id,selStash.dur,'data-repair="'+selStash.key+'"')+
@@ -7845,21 +8059,24 @@ function renderStash(){
   }else if(selChar){
     detailHTML='<div class="detail-text">'+esc(tileDetailText(selChar))+
       '</div><div class="detail-btns">'+
-      '<button class="btn small" data-char-to-stash="'+selChar.key+'">スタッシュへ戻す</button>'+
+      '<button class="btn small" data-char-to-stash="'+selChar.key+'">'+
+        (phoneEq?"スタッシュへ":"スタッシュへ戻す")+'</button>'+
       (charSlotForItem(selChar.id)?
         '<button class="btn small" data-char-equip="'+selChar.key+'">装備する</button>':"")+
       '<button class="btn small detail-open" data-char-detail="'+selChar.key+'">詳細</button>'+
       insuranceBtnHTML(selChar.id,selChar.ins,'data-insure-char="'+selChar.key+'"')+
       repairBtnHTML(selChar.id,selChar.dur,'data-char-repair="'+selChar.key+'"')+
       dismantleBtnHTML(selChar,"char")+
-      '<div class="hint">売却はスタッシュへ戻してから「売る」'+
-      (canDismantle(selChar.id)?"。分解はここからできます":"")+'</div></div>';
+      '<div class="hint">'+(phoneEq?"「売る」へドラッグでも売却可":
+        "「売る」「一括売却」へドラッグでも売却できます"+
+        (canDismantle(selChar.id)?"。分解はここからできます":""))+
+      '</div></div>';
   }else{
     detailHTML='<div class="detail-text">'+(!Input.isPC?
       /* β26.12.127: 長い説明が右欄を圧迫していたので短くした。
          空いた分は右欄を細くしてマスに回す（下の寸法計算参照） */
       "タップ選択／ドラッグ移動。空きマスをスワイプでスクロール。"+
-      "装備は選択で保険・修理・分解。":
+      "装備は選択で保険・修理・分解。物を「売る」へドラッグで売却。":
       gameH()<400?
       "タップで選択、ダブルタップ／ドラッグでスタッシュ⇔インベントリを移動。"+
       "装備枠からドラッグするとインベントリ／スタッシュへ戻せて、外へ出すと捨てられます。"+
@@ -7869,7 +8086,7 @@ function renderStash(){
       "装備は選択して「🔧 分解」で素材に戻せます（装備中は外してから。インベントリの物も可）。":
       "ダブルタップ／スワイプでスタッシュ⇔インベントリを移動、装備品は装備枠へスワイプかボタンで装備。"+
       "重なるアイテムは選択すると下に個数パラメータが出て、その個数だけ移動します。"+
-      "売却はスタッシュの物を選択して「売る」。「手持ち→スタッシュ一括」で武器・弾薬・装備・回復系以外をまとめて移せて、「一括売却」で売る物を選んで（タップ／カテゴリ）まとめて売れる。"+
+      "売却はスタッシュの物を選択して「売る」か、物を「売る」「一括売却」へドラッグ。「手持ち→スタッシュ一括」で武器・弾薬・装備・回復系以外をまとめて移せて、「一括売却」で売る物を選んで（タップ／カテゴリ）まとめて売れる。"+
       "スタッシュ容量オーバー（未配置）の物はレイド出発時に自動で売却される。銃・装備を選択すると保険（"+(updateApplied()?"売値の半額":"値段の10%")+"。死んでもその物がスタッシュへ戻る）をかけられる。"+
       "装備（武器・リュック・アーマー・ヘルメット）は選択して「🔧 分解」で素材に戻せる（装備中は外してから。インベントリの物も可）。"+
       "PC：Ctrl＋左クリックでスタック全部、Ctrl＋右クリックで半分を即移動。"+
@@ -7935,11 +8152,16 @@ function renderStash(){
     phoneCharCellT=Math.min(32,
       (charAvailH-trayReserveH(crec.overflow.length,220))/d.rows);
   }
-  /* 右欄はグリッドが上限32pxに届くまでは112pxに抑え、余る幅が
-     ある時だけ最大140pxまで広げる */
+  /* β26.12.134: 右欄はボタン文字が1行に収まる幅を確保する
+     （最大140pxでは「インベントリへ」「保険（金額）」が
+     折り返して高さが増え、ボタン群が一括ボタンに重なった）。
+     スタッシュの確保幅は266px（マス32px）から232px（約28px）
+     にし、キャラ欄の確保も224pxまでで頭打ちにして、空いた分を
+     右欄へ回す（最大168px）。幅に余る画面ではマスは上限32pxの
+     まま変わらない */
   var sideW=phoneStash?
-    clamp(gameW()-36-266-Math.max(208,Math.ceil(phoneCharCellT*d.cols)),
-      gameW()<520?96:112,140):
+    clamp(gameW()-36-232-clamp(Math.ceil(phoneCharCellT*d.cols),208,224),
+      gameW()<560?104:140,168):
     (gameH()<400?
       clamp(gameW()-68-Math.max(184,cellH*d.cols)-Math.ceil(cellH*STASH_COLS),176,264):
       (gameW()<760?176:210));
@@ -8071,6 +8293,32 @@ function renderStash(){
       ch.classList.remove("eq-drop-over");
     });
   }
+  /* β26.12.136: 物を「売る」（選択中の詳細欄）または
+     「一括売却」（常時表示）へドラッグしたら売れる。
+     重なっている間はボタンが光り、ゴーストに「💰 売る」が出る。
+     個数パラメータ／半分持ちの時はその個数だけ売る */
+  function sellBtnAt(px,py){
+    var els=[document.querySelector("#stash-detail .sell-main"),
+      $("btn-bulk-sell")];
+    var hit=null;
+    els.forEach(function(el){
+      if(!el)return;
+      var r=rectGame(el.getBoundingClientRect()),pad=6;
+      var over=px>=r.left-pad&&px<=r.left+r.width+pad&&
+        py>=r.top-pad&&py<=r.top+r.height+pad;
+      el.classList.toggle("sell-drop-over",over);
+      if(over)hit=el;
+    });
+    return hit;
+  }
+  function clearSellHighlight(){
+    document.querySelectorAll(".sell-drop-over").forEach(function(el){
+      el.classList.remove("sell-drop-over");
+    });
+  }
+  function clearDragHighlights(){
+    clearEqHighlight();clearSellHighlight();
+  }
   renderGridBoard($("char-board"),{
     cols:d.cols,rows:d.rows,placed:crec.placed,overflow:crec.overflow,
     editable:true,swipeOnly:true,selectedKey:charSelKey,
@@ -8098,10 +8346,12 @@ function renderStash(){
     },
     onCancel:function(){renderStash();},
     onDragExternal:function(px,py,tile){
+      if(sellBtnAt(px,py)){clearEqHighlight();return "💰 売る";}
       if(eqChipAt(px,py,tile))return "⬆ 装備する";
       return inRect(px,py,boardVisibleRect("stash-board"))?"スタッシュへ":false;
     },
     onDropExternal:function(px,py,tile,qty){
+      if(sellBtnAt(px,py)){sellTileInstant(tile,"char",qty);return true;}
       if(eqChipAt(px,py,tile)){equipTileToChar(tile,"char");return true;}
       var r=boardRect("stash-board");
       if(inRect(px,py,boardVisibleRect("stash-board"))){
@@ -8110,7 +8360,7 @@ function renderStash(){
       }
       return false;
     },
-    onDragExternalEnd:clearEqHighlight
+    onDragExternalEnd:clearDragHighlights
   });
   /* スマホ版はスクロール表示なので、選択などで再描画されても
      スクロール位置を保持する（β26.12.126） */
@@ -8142,10 +8392,12 @@ function renderStash(){
     },
     onCancel:function(){renderStash();},
     onDragExternal:function(px,py,tile){
+      if(sellBtnAt(px,py)){clearEqHighlight();return "💰 売る";}
       if(eqChipAt(px,py,tile))return "⬆ 装備する";
       return inRect(px,py,boardRect("char-board"))?"🎒 インベントリへ":false;
     },
     onDropExternal:function(px,py,tile,qty){
+      if(sellBtnAt(px,py)){sellTileInstant(tile,"stash",qty);return true;}
       if(eqChipAt(px,py,tile)){equipTileToChar(tile,"stash");return true;}
       var r=boardRect("char-board");
       if(inRect(px,py,r)){
@@ -8158,12 +8410,13 @@ function renderStash(){
         return true;
       return false;
     },
-    onDragExternalEnd:clearEqHighlight
+    onDragExternalEnd:clearDragHighlights
   });
   if(phoneStash)$("stash-board").scrollTop=keepStashScroll;
   if(phoneStash)updateStashScrollHint();
   /* 装備枠からドラッグで外す（β26.12.82）:
      インベントリ／スタッシュのマスへ落とせばそこへ戻り、
+     「売る」「一括売却」へ落とせば売れて（β26.12.136）、
      どちらでもない場所へ落とせば捨てる。装備枠の上はキャンセル */
   document.querySelectorAll("#char-eq .eq-chip").forEach(function(el){
     var slot=el.dataset.eqSlot,id=c[slot];
@@ -8172,6 +8425,8 @@ function renderStash(){
       mag:slot==="weapon"?c.weaponMag:null,
       ins:c[slot+"Insured"]?1:0};
     attachEqDrag(el,tile,charCell,function(px,py){
+      if(sellBtnAt(px,py))
+        return{kind:"move",to:"sell",label:"💰 売る"};
       if(inRect(px,py,boardRect("char-board")))
         return{kind:"move",to:"inv",label:"🎒 インベントリへ"};
       if(inRect(px,py,boardVisibleRect("stash-board")))
@@ -8181,6 +8436,7 @@ function renderStash(){
         return null;
       return{kind:"discard"};
     },function(zone,px,py){
+      if(zone.to==="sell"){sellCharEq(slot);return;}
       if(zone.kind==="discard"){discardCharEq(slot);return;}
       if(zone.to==="inv"){
         var r=boardRect("char-board");
@@ -8189,7 +8445,7 @@ function renderStash(){
         var r2=boardRect("stash-board");
         unequipChar(slot,"stash",r2?dropCell(px,py,r2,STASH_COLS,rows,tile):null);
       }
-    });
+    },{onCleanup:clearSellHighlight});
   });
 }
 function stashRotateSelected(){
@@ -8568,8 +8824,24 @@ function cancelCraft(){
   if($("scr-menu").classList.contains("on"))renderMenu();
 }
 var hideoutArmKey="";
+/* β26.12.136: 強化できるか（お金＋素材。発電機の前提は別判定）。
+   ボタンの緑／赤はこれで決める。実際の支払い判定は
+   upgradeHideout / upgradeStashHideout 側で今まで通り行う */
+function canAffordUpgrade(money,need){
+  if(Account.money<money)return false;
+  return Object.keys(need||{}).every(function(id){
+    return stashCount(id)>=need[id];
+  });
+}
 function renderHideout(){
   var el=$("hideout-list");if(!el)return;
+  /* β26.12.135: 一覧を描き直してもスクロール位置を保持する。
+     以前はinnerHTMLの差し替えでスクロールが先頭に戻ってしまい、
+     下の方の施設で「強化」を押すと「本当に強化？」ボタンが
+     画面外へ飛んで押せなかった（4秒後の自動解除の再描画や
+     強化完了後の再描画でも同じ）。ダイアログが閉じている時は
+     scrollTopが0なので、開き直した時は今まで通り先頭から出る */
+  var keepHideoutScroll=el.scrollTop;
   $("hideout-panel").classList.toggle("compact",gameH()<330);
   var ex=clamp(Account.stashExpand||0,0,STASH_EXPAND_COSTS.length);
   /* パネル側: 現在のLv一覧（強化項目は強化ボタンの一覧に出す） */
@@ -8590,7 +8862,14 @@ function renderHideout(){
     bathName(bathLv)+'（HP '+hpNow+' / 100）</div>'+
     '<div class="d">'+facilityEffect("bath",bathLv)+'</div></div>'+
     '<button class="btn small" id="btn-shower-use" data-shower="1"></button></div>';
-  /* 強化項目一覧（ダイアログ）: スタッシュ増量＋全施設 */
+  /* 強化項目一覧（ダイアログ）: スタッシュ増量＋全施設。
+     β26.12.136: 強化ボタンは強化できる時=緑／できない時=赤
+     （お金・素材不足、発電機の前提未達）。「本当に強化？」の
+     2回押し確認は今まで通りで、確認中も色は可否のまま */
+  var anyUpgradeCan=false;
+  var stashCan=ex<STASH_EXPAND_COSTS.length&&
+    canAffordUpgrade(STASH_EXPAND_COSTS[ex],STASH_EXPAND_NEED[ex]);
+  if(stashCan)anyUpgradeCan=true;
   var html="";
   html+='<div class="mission"><div class="info"><div class="t">スタッシュ増量 Lv'+ex+
     ' / '+STASH_EXPAND_COSTS.length+'</div>'+
@@ -8598,18 +8877,22 @@ function renderHideout(){
     (ex<STASH_EXPAND_COSTS.length?" → 次は +2行（"+fmtMoney(STASH_EXPAND_COSTS[ex])+
       "＋"+costText(STASH_EXPAND_NEED[ex])+"）":"（最大）")+'</div></div>'+
     (ex<STASH_EXPAND_COSTS.length?
-      '<button class="btn small" data-hideout-stash="1">'+
+      '<button class="btn small upgrade-btn '+(stashCan?"can":"cant")+
+      (hideoutArmKey==="stash"?" armed":"")+'" data-hideout-stash="1">'+
       (hideoutArmKey==="stash"?"本当に強化？":"強化")+'</button>':"")+'</div>';
   Object.keys(HIDEOUT).forEach(function(key){
     var f=HIDEOUT[key],lv=hideoutLv(key),fmax=facilityMax(key);
     var next=lv<fmax?f.costs[lv]:null;
     var genReq=next?hideoutGenReq(key,lv):0;
     var genOk=hideoutLv("generator")>=genReq;
+    var facCan=!!next&&genOk&&canAffordUpgrade(next.money,next.need);
+    if(facCan)anyUpgradeCan=true;
     var facBtns="";
     if(key==="dismantle")
       facBtns+='<button class="btn small" data-dismantle-open="1">分解する</button>';
     if(next)
-      facBtns+='<button class="btn small" data-hideout="'+key+'" '+(genOk?"":"disabled")+'>'+
+      facBtns+='<button class="btn small upgrade-btn '+(facCan?"can":"cant")+
+        (hideoutArmKey===key?" armed":"")+'" data-hideout="'+key+'" '+(genOk?"":"disabled")+'>'+
         (genOk?(hideoutArmKey===key?"本当に強化？":"強化"):"発電機Lv"+genReq+"が必要")+'</button>';
     html+='<div class="mission"><div class="info"><div class="t">'+facilityName(key,lv)+' Lv'+lv+
       ' / '+fmax+'</div><div class="d">'+f.desc+
@@ -8619,6 +8902,14 @@ function renderHideout(){
       (facBtns?'<div style="display:flex;flex-direction:column;gap:4px;flex:none">'+facBtns+'</div>':"")+'</div>';
   });
   el.innerHTML=html;
+  if(keepHideoutScroll)el.scrollTop=keepHideoutScroll;
+  /* 入口の「ハイドアウト強化」ボタンも、どれか1つでも強化
+     できれば緑、全部できない（最大含む）なら赤（β26.12.136） */
+  var openBtn=$("btn-hideout-open");
+  if(openBtn){
+    openBtn.classList.toggle("can",anyUpgradeCan);
+    openBtn.classList.toggle("cant",!anyUpgradeCan);
+  }
   updateShowerButton();
   drawRange();
 }
@@ -9124,7 +9415,7 @@ var Raid={
   tracers:[],particles:[],containersLooted:{},sessionId:"",hostId:"",isHost:false,
   deadline:0,extractIds:[],extractProgress:0,extractSinceAt:0,stats:null,lastStateAt:0,lastBotBcAt:0,
   healDone:null,reloadDone:null,reloadTimer:null,deadEndAt:0,deadKillerName:"",deadCause:"",
-  seenEv:{},footTimer:0,healUntil:0,healKind:null,healTimer:null,reloadUntil:0,lastShotAt:0,aimAngle:0,
+  seenEv:{},footTimer:0,healUntil:0,healKind:null,healTimer:null,healTotal:0,reloadUntil:0,reloadTotal:0,lastShotAt:0,aimAngle:0,
   lootTarget:null,lootingUntil:0,lootingFrom:0,hitFlash:0,killMsg:"",ended:false,
   doorsOpen:{},invOpen:false,mapOpen:false,lastMapDrawAt:0,vault:null,vaultCooldownUntil:0,
   mapCycle:-1,mapId:"A",warned:{},containerItems:{},lootSearching:false,
@@ -9376,7 +9667,10 @@ function genBotLoot(bot){
     items[bot.helmet]=1;
     gearDur[bot.helmet]=[gearDurClamp(bot.helmet,bot.helmetDur)];
   }
-  if(Math.random()<0.5)items.bandage=1;
+  /* 回復は手持ちに残っていた分だけ出る（β26.12.137。
+     使ってしまっていたら出ない） */
+  if(bot.meds&&bot.meds.bandage>0)items.bandage=bot.meds.bandage;
+  if(bot.meds&&bot.meds.medkit>0)items.medkit=bot.meds.medkit;
   if(Math.random()<0.3)items.metal=randi(1,3);
   if(bot.tier>=2){if(Math.random()<0.55)items.powder=randi(1,2);}
   else if(Math.random()<0.25)items.powder=1;
@@ -9385,7 +9679,6 @@ function genBotLoot(bot){
     /* β26.12.111: ワイプ後は金庫室の鍵ドロップ 22%→15% */
     if(Math.random()<(updateApplied()?0.15:0.22))items.key_vault=1;
     if(Math.random()<0.5)items.circuit=1;
-    if(Math.random()<0.3)items.medkit=1;
   }else if(bot.tier>=2&&Math.random()<0.04){
     items.key_med=1;
   }
@@ -9546,7 +9839,6 @@ function endRaid(result,killerName){
   Raid.scope=false;Raid.vault=null;
   if(Raid.healTimer){clearTimeout(Raid.healTimer);Raid.healTimer=null;}Raid.healUntil=0;Raid.healKind=null;$("btn-action-cancel").style.display="none";
   Raid.healDone=null;stopReload();Raid.deadEndAt=0;Raid.extractSinceAt=0;
-  if(typeof updateScopeButton==="function")updateScopeButton();
   var me=Raid.me;
   var lines=[];
   Account.hp=result==="extract"?clamp(Math.ceil(me.hp),1,100):deathHp();Account.hpAt=Date.now();
@@ -9691,7 +9983,6 @@ function enterRange(){
   $("scr-raid").classList.remove("loot-on");$("scr-raid").classList.remove("window-on");
   centerMsg("🎯 射撃場 ― 周りの的を撃とう。☰メニューで武器変更・ボットを出せる（弾消費なし）",4200);
   updateHud();
-  updateScopeButton();
 }
 function exitRange(){
   if(!Raid.range)return;
@@ -9717,7 +10008,8 @@ function exitRange(){
     Raid.invOpen=saved.invOpen;Raid.mapOpen=saved.mapOpen;
     Raid.vault=saved.vault;Raid.mapCycle=saved.mapCycle;
     if(saved.mapId)Raid.mapId=saved.mapId;
-    Raid.warned=saved.warned;Raid.scope=saved.scope;
+    Raid.warned=saved.warned;
+    Raid.scope=(typeof Input!=="undefined"&&Input.isPC)?saved.scope:false; /* スマホ版はスコープONにしない（β26.12.133） */
     Raid.aimHold=saved.aimHold;Raid.lastShotAt=saved.lastShotAt;
     Raid.healUntil=0;Raid.healKind=null;stopReload(); /* 射撃場を挟んだ回復・リロードは完了しないので取り消し扱い（アイテムは戻さない） */
     Raid.aimAngle=saved.aimAngle;Raid.fireHeld=saved.fireHeld;
@@ -9733,7 +10025,6 @@ function exitRange(){
     Range.mapResetPending=false;
     applyMapResetState(); /* 射撃場中に起きたマップリセットをここで反映 */
   }
-  updateScopeButton();
   showScreen("scr-menu");
   renderMenu();
   drawRange();
@@ -9756,6 +10047,7 @@ function spawnRangeBot(tier){
     weapon:loadout.weapon,weaponDur:loadout.weaponDur,mag:loadout.mag,
     reserveAmmo:loadout.reserveAmmo,armor:loadout.armor,armorDur:loadout.armorDur,
     helmet:loadout.helmet,helmetDur:loadout.helmetDur,
+    meds:loadout.meds,healKind:null,healUntil:0,healCdUntil:0,healCheckAt:0,
     bleeding:false,bleedAcc:0,lastHitId:null,lastHitName:"",lastHitWeapon:"",
     tier:tier,alive:true,floor:0,building:null,
     name:elite?"精鋭スカブ":"スカブ",state:"combat",waypoint:null,
@@ -9784,7 +10076,6 @@ function changeRangeWeapon(id){
   Raid.scope=false;Raid.aimHold=false;stopReload();
   centerMsg((id==="knife"?"🔪 ナイフ":WEAPONS[id].name)+"に変更（弾消費なし）",1600);
   updateHud();
-  updateScopeButton();
   drawRange();
 }
 function rangeRespawnMe(){
@@ -10062,6 +10353,10 @@ function publishState(force){
         wd:b.weaponDur,mag:b.mag,res:b.reserveAmmo,
         ar:b.armor||null,ad:Math.round(b.armorDur||0),
         he:b.helmet||null,hd:Math.round(b.helmetDur||0),bl:b.bleeding?1:0,
+        /* 手持ちの回復と回復中かどうか（β26.12.137。ホスト交代と
+           「🩹回復中」表示のため） */
+        md:b.meds?[b.meds.bandage||0,b.meds.medkit||0]:[0,0],
+        hl:b.healKind?1:0,
         alive:b.alive,f:b.floor||0,
         tier:b.tier,hx:b.home?Math.round(b.home.x):Math.round(b.x),
         hy:b.home?Math.round(b.home.y):Math.round(b.y),
@@ -10129,6 +10424,8 @@ function onStateMsg(m){
       if(bm.ar!==undefined){b.armor=bm.ar;b.armorDur=bm.ad||0;}
       if(bm.he!==undefined){b.helmet=bm.he;b.helmetDur=bm.hd||0;}
       if(bm.bl!=null)b.bleeding=!!bm.bl;
+      if(bm.md)b.meds={bandage:bm.md[0]||0,medkit:bm.md[1]||0};
+      if(bm.hl!=null)b.healing=!!bm.hl;
       if(bm.f!=null)b.floor=bm.f;
       if(bm.tier!=null)b.tier=bm.tier;
       if(bm.hx!=null)b.home={x:bm.hx,y:bm.hy,tier:bm.tier||b.tier||1,
@@ -10459,11 +10756,20 @@ function rollBotLoadout(tier,rng){
     ((weapon==="smg"||weapon==="ar")?30+Math.floor(rng()*61):
      weapon==="shotgun"?8+Math.floor(rng()*13):
      weapon==="sniper"?5+Math.floor(rng()*11):15+Math.floor(rng()*36));
+  /* 手持ちの回復（β26.12.137）: 隠れている時などに使うことが
+     ある。死体に出る分は残っていた数だけなので、持たせる確率は
+     従来のドロップ率（包帯50%・精鋭の救急30%）と大きく
+     変わらない程度にする */
+  var meds={bandage:0,medkit:0};
+  if(rng()<0.5)meds.bandage=1;
+  if(tier>=3&&rng()<0.3)meds.bandage++;
+  if(tier>=3){if(rng()<0.35)meds.medkit=1;}
+  else if(tier>=2&&rng()<0.08)meds.medkit=1;
   return{weapon:weapon,
     weaponDur:isGear(weapon)?Math.max(1,Math.round(gearMaxDur(weapon)*(0.55+rng()*0.45))):null,
     mag:WEAPONS[weapon].mag,reserveAmmo:reserveAmmo,
     armor:armor,armorDur:wornDur(armor),
-    helmet:helmet,helmetDur:wornDur(helmet)};
+    helmet:helmet,helmetDur:wornDur(helmet),meds:meds};
 }
 /* 旧ホストから引き継いだ／同期で欠けた装備フィールドを補う */
 function ensureBotLoadout(bot){
@@ -10486,6 +10792,11 @@ function ensureBotLoadout(bot){
   if(bot.helmet&&HELMETS[bot.helmet])bot.helmetDur=gearDurClamp(bot.helmet,bot.helmetDur);
   if(bot.bleeding===undefined){bot.bleeding=false;bot.bleedAcc=0;}
   if(bot.reloadUntil===undefined)bot.reloadUntil=0;
+  /* 手持ちの回復（β26.12.137）。旧ホストから引き継いだ分は
+     同期された数（md）があればそれ、無ければ持っていない扱い */
+  if(!bot.meds)bot.meds={bandage:0,medkit:0};
+  if(bot.healKind===undefined){bot.healKind=null;bot.healUntil=0;
+    bot.healCdUntil=0;bot.healCheckAt=0;}
   return bot;
 }
 /* スカブの防具計算（プレイヤーと同じ順序）:
@@ -10607,6 +10918,7 @@ function makeBot(i,home,salt){
     weapon:loadout.weapon,weaponDur:loadout.weaponDur,mag:loadout.mag,
     reserveAmmo:loadout.reserveAmmo,armor:loadout.armor,armorDur:loadout.armorDur,
     helmet:loadout.helmet,helmetDur:loadout.helmetDur,
+    meds:loadout.meds,healKind:null,healUntil:0,healCdUntil:0,healCheckAt:0,
     bleeding:false,bleedAcc:0,lastHitId:null,lastHitName:"",lastHitWeapon:"",
     tier:home.tier,alive:true,
     floor:floor,building:home.building||null,
@@ -11089,7 +11401,12 @@ function randomWaypoint(bot){
    遮蔽へ移ることもある（同じ角は不利に数える）。
    近距離（約100px未満）の撃ち合い・遮蔽が無い場所・射撃場は
    今まで通りの横移動射撃。候補探しは1体あたり約1.1秒に1回
-   までで、近くの遮蔽だけを見るので毎フレームは走らない */
+   までで、近くの遮蔽だけを見るので毎フレームは走らない。
+   β26.12.137: 近い遮蔽を強く優先し（遠くの角まで走っていく
+   動きを減らす）、候補点の角度・距離の刻みを増やして遮蔽が
+   見つかる場面を増やした。引っ込む間・隠れている間は撃たず、
+   たまにオーバーピーク（出しすぎて長く撃つ）する。隠れて
+   いる間や見失っている間は手持ちの回復を使うこともある */
 function botFindCover(bot,tx,ty){
   if(Raid.range)return null;
   var floor=bot.floor||0;
@@ -11134,7 +11451,7 @@ function botFindCover(bot,tx,ty){
       "o"+Math.round(o.x)+","+Math.round(o.y));
   }
   anchors.sort(function(a,b){return a.d-b.d;});
-  if(anchors.length>9)anchors.length=9;
+  if(anchors.length>10)anchors.length=10;
   function standable(x,y){
     if(x<26||y<26||x>WORLD.w-26||y>WORLD.h-26)return false;
     if(inLockedRoom(x,y,floor)||inStair(x,y))return false;
@@ -11206,21 +11523,24 @@ function botFindCover(bot,tx,ty){
   var best=null,bestScore=1e18;
   for(var ai2=0;ai2<anchors.length;ai2++){
     var an=anchors[ai2];
-    /* これ以上遠い遮蔽では今の最良に勝てない（移動距離の下限で判定） */
-    if(best&&bestScore<=an.d-87)break;
+    /* これ以上遠い遮蔽では今の最良に勝てない（移動距離の下限で判定。
+       β26.12.137で移動距離の重みを上げたので下限も合わせる） */
+    if(best&&bestScore<=(an.d-100)*2-46)break;
     var atx=tx-an.x,aty=ty-an.y,atd=Math.hypot(atx,aty)||1;
     var hidden=[],exposed=[];
-    for(var ai=0;ai<12;ai++){
-      var ang=ai/12*Math.PI*2,ca=Math.cos(ang),sa=Math.sin(ang);
+    for(var ai=0;ai<16;ai++){
+      var ang=ai/16*Math.PI*2,ca=Math.cos(ang),sa=Math.sin(ang);
       /* 遮蔽より相手側へ大きく出た点はピーク位置にしない */
       if((ca*atx+sa*aty)/atd>0.45)continue;
-      for(var ri=0;ri<2;ri++){
-        var mul=ri===0?1:1.5;
+      for(var ri=0;ri<3;ri++){
+        var mul=ri===0?1:(ri===1?1.35:1.75);
         var px=an.x+ca*an.rx*mul;
         var py=an.y+sa*an.ry*mul;
         var td=dist(px,py,tx,ty);
         if(td<92||td>viewR+26)continue;
-        if(dist(bot.x,bot.y,px,py)>320)continue;
+        /* β26.12.137: 遠くの遮蔽まで走っていかない（近い遮蔽を
+           優先し、近くに無ければ少し遠くまで許す） */
+        if(dist(bot.x,bot.y,px,py)>300)continue;
         if(!standable(px,py))continue;
         var atk=atkOk(px,py);
         if(atk&&losOk(px,py)){
@@ -11243,9 +11563,11 @@ function botFindCover(bot,tx,ty){
     if(exposed.length>7)exposed.length=7;
     hidden.forEach(function(hd){
       var travel=dist(bot.x,bot.y,hd.x,hd.y);
-      /* 回り道が要る遮蔽・他のボットと重なる遮蔽は不利 */
-      var base=travel+(segWallHit(bot.x,bot.y,hd.x,hd.y)?70:-46);
-      if(bot.peekLastKey===an.key)base+=58; /* 同じ角ばかり使わない */
+      /* 回り道が要る遮蔽・他のボットと重なる遮蔽は不利。
+         β26.12.137: 移動距離を重く数えて近い遮蔽を優先する
+         （相手との距離の好みで遠くの角まで走っていかない） */
+      var base=travel*2+(segWallHit(bot.x,bot.y,hd.x,hd.y)?90:-30);
+      if(bot.peekLastKey===an.key)base+=70; /* 同じ角ばかり使わない */
       for(var bi=0;bi<Raid.bots.length;bi++){
         var ob=Raid.bots[bi];
         if(ob===bot||!ob.alive)continue;
@@ -11272,8 +11594,8 @@ function botFindCover(bot,tx,ty){
           if(segPoint(hd.x,hd.y,ex.x,ex.y,o.x,o.y).d<
              (o.kind==="car"?20:16))return;
         }
-        var score=base+Math.abs(ex.td-want)*0.85+pairD*0.35+
-          Math.random()*36;
+        var score=base+Math.abs(ex.td-want)*0.4+pairD*0.3+
+          Math.random()*22;
         if(ex.td<132)score+=(132-ex.td)*1.3; /* 相手に近すぎる角は避ける */
         if(hd.td<112)score+=(112-hd.td)*0.9;
         /* 建物の内外をまたぐ組（出入口から完全に出て戻る形）は不利。
@@ -11299,14 +11621,17 @@ function botPeekHideWait(bot,d){
   return base*clamp(d/210,0.65,1.1); /* 近いほど短く隠れてすぐ出る */
 }
 function botPeekShootDur(bot){
-  if(bot.weapon==="shotgun")return rand(520,820);   /* 1発撃って引っ込む */
-  if(bot.weapon==="pistol")return rand(920,1380);   /* 2〜3発 */
-  return bot.tier>=3?rand(720,1080):rand(620,980); /* SMG/ARのバースト */
+  /* β26.12.137: 顔を出したらちゃんとバーストしてから引っ込む
+     （少し長めに。オーバーピーク時はさらに長くなる） */
+  if(bot.weapon==="shotgun")return rand(560,880);   /* 1発撃って引っ込む */
+  if(bot.weapon==="pistol")return rand(1050,1550);  /* 2〜3発 */
+  return bot.tier>=3?rand(850,1200):rand(800,1150); /* SMG/ARのバースト */
 }
 function botStartPeek(bot,cover,targetId,tx,ty,now){
   bot.peek={phase:"go",hide:cover.hide,peek:cover.peek,key:cover.key,
     targetId:targetId,until:now+3200,cycles:0,empty:0,
-    maxCycles:randi(3,5),tx:tx,ty:ty,shootUntil:0,reactUntil:0,saw:false};
+    maxCycles:randi(3,5),tx:tx,ty:ty,shootUntil:0,reactUntil:0,saw:false,
+    over:false,overPt:null,peekStartAt:0};
   bot.path=null;bot.navDest=null;
 }
 /* ピーク中の移動を決める。{vx,vy,shoot} を返したらピークが移動を
@@ -11359,15 +11684,38 @@ function botPeekMove(bot,seen,lk,d,now){
       /* 回り込まれて隠れ場所が見えるようになった */
       bot.peek=null;bot.peekCdUntil=now+700;return null;
     }
-    if(now<pk.until){
+    if(now<pk.until||bot.healKind){
+      /* 隠れている間は撃たない（β26.12.137）。回復中は
+         終わるまで顔を出さない */
       var hs=botSteerTo(bot,pk.hide.x,pk.hide.y,95);
-      return{vx:hs.d>9?hs.vx:0,vy:hs.d>9?hs.vy:0,shoot:!!seen};
+      return{vx:hs.d>9?hs.vx:0,vy:hs.d>9?hs.vy:0,shoot:false};
     }
     /* 顔を出す。少し狙ってから撃つ（出た瞬間に即撃ちしない） */
-    pk.phase="peek";pk.until=now+2600;pk.shootUntil=0;pk.saw=false;
+    pk.phase="peek";pk.until=now+3400;pk.shootUntil=0;pk.saw=false;
+    pk.peekStartAt=now;
     pk.reactUntil=now+(bot.tier>=3?rand(170,280):rand(270,420));
     bot.burst=0;
     if(bot.shootCd>450)bot.shootCd=450;
+    /* たまにオーバーピーク（β26.12.137）: 遮蔽から出しすぎて
+       長く撃ち続ける。精鋭はあまりやらない。出過ぎた先が
+       壁の中なら半分だけ、それでも駄目なら通常ピークのまま
+       長く出るだけにする */
+    pk.over=Math.random()<(bot.tier>=3?0.10:0.22);
+    pk.overPt=null;
+    if(pk.over){
+      var odx=pk.peek.x-pk.hide.x,ody=pk.peek.y-pk.hide.y;
+      var od=Math.hypot(odx,ody)||1;
+      var tdx=lk.x-pk.peek.x,tdy=lk.y-pk.peek.y;
+      var tdd=Math.hypot(tdx,tdy)||1;
+      for(var os=1;os>=0.5;os-=0.5){
+        var ox=pk.peek.x+(odx/od*36+tdx/tdd*16)*os;
+        var oy=pk.peek.y+(ody/od*36+tdy/tdd*16)*os;
+        if(!circleHits(ox,oy,17,floor)&&
+           !inLockedRoom(ox,oy,floor)&&!inStair(ox,oy)){
+          pk.overPt={x:ox,y:oy};break;
+        }
+      }
+    }
   }
   /* 隠れ位置⇔ピーク位置の直線が壁を横切る時は中点を経由する
      （出入口の角で壁に張り付いて引っ込めなくなるのを防ぐ） */
@@ -11385,11 +11733,14 @@ function botPeekMove(bot,seen,lk,d,now){
   }
   if(pk.phase==="peek"){
     if(seen)pk.saw=true;
-    var ps=steerPeek(pk.peek,182);
-    if(!pk.shootUntil&&ps.d<15)pk.shootUntil=now+botPeekShootDur(bot);
+    /* オーバーピーク時は出しすぎた位置まで出る（β26.12.137） */
+    var ps=steerPeek(pk.overPt||pk.peek,182);
+    if(!pk.shootUntil&&(ps.d<15||now>pk.peekStartAt+800))
+      pk.shootUntil=now+botPeekShootDur(bot)*(pk.over?1.7:1);
     if(!((pk.shootUntil&&now>=pk.shootUntil)||now>pk.until)){
+      /* ピーク位置まで出てから撃つ（出る途中は撃たない） */
       return{vx:ps.d>10?ps.vx:0,vy:ps.d>10?ps.vy:0,
-        shoot:now>=pk.reactUntil};
+        shoot:now>=pk.reactUntil&&ps.d<28};
     }
     if(!pk.shootUntil){
       /* ピーク位置へ辿り着けなかった遮蔽は捨てる */
@@ -11405,8 +11756,9 @@ function botPeekMove(bot,seen,lk,d,now){
   }
   if(pk.phase==="retreat"){
     var rs=steerPeek(pk.hide,196);
+    /* 引っ込む間は撃たない（β26.12.137。ピークの区切りを付ける） */
     if(rs.d>=15&&now<=pk.until)
-      return{vx:rs.vx,vy:rs.vy,shoot:true};
+      return{vx:rs.vx,vy:rs.vy,shoot:false};
     if(rs.d>36){ /* 引っ込めなかった */
       bot.peek=null;bot.peekCdUntil=now+1600;return null;
     }
@@ -11427,9 +11779,60 @@ function botPeekMove(bot,seen,lk,d,now){
       pk.cycles=0;pk.maxCycles=randi(3,5);
     }
     pk.phase="hide";pk.until=now+botPeekHideWait(bot,d);
+    pk.over=false;pk.overPt=null;
     return{vx:0,vy:0,shoot:false};
   }
   return null;
+}
+/* ---- スカブの回復（β26.12.137） ----
+   手持ちの包帯・救急キットを、遮蔽に隠れている時や相手を
+   見失っている時に使うことがある。使用時間・回復量・止血は
+   プレイヤーと同じ。使用中は撃てず、ほぼ止まる。相手に
+   近くで見つかったりグレネードが近くに落ちたら中断する
+   （使った分は戻らない）。毎回必ず使うわけではなく、
+   機会ごとに抽選する */
+function botHealWanted(bot){
+  if(Raid.range||bot.healKind||!bot.meds)return false;
+  if(!bot.meds.bandage&&!bot.meds.medkit)return false;
+  var maxHp=bot.maxHp||(bot.tier>=3?300:100);
+  return bot.bleeding||bot.hp<=maxHp*0.55;
+}
+function botStartHeal(bot,now){
+  var maxHp=bot.maxHp||(bot.tier>=3?300:100);
+  var kind=null;
+  if(bot.bleeding&&bot.meds.bandage)kind="bandage"; /* 止血が先 */
+  else if(bot.hp<=maxHp*0.45&&bot.meds.medkit)kind="medkit";
+  else if(bot.meds.bandage)kind="bandage";
+  else if(bot.meds.medkit)kind="medkit";
+  if(!kind)return false;
+  bot.meds[kind]--;
+  bot.healKind=kind;
+  bot.healUntil=now+(ITEMS[kind].useMs||4000);
+  bot.burst=0;
+  playBotHealSound(bot.x,bot.y,bot.floor||0);
+  return true;
+}
+function botCancelHeal(bot,now){
+  if(!bot.healKind)return;
+  bot.healKind=null;bot.healUntil=0;
+  bot.healCdUntil=now+3500;
+}
+function botHealTick(bot,now){
+  if(!bot.healKind||now<bot.healUntil)return;
+  var kind=bot.healKind;
+  bot.healKind=null;bot.healUntil=0;
+  bot.healCdUntil=now+5000;
+  var maxHp=bot.maxHp||(bot.tier>=3?300:100);
+  bot.hp=Math.min(maxHp,bot.hp+(ITEMS[kind].heal||0));
+  bot.bleeding=false;bot.bleedAcc=0;
+}
+/* 回復を始めるか抽選する。機会が続いても1.5秒に1回だけ引く */
+function botMaybeHeal(bot,now){
+  if(!botHealWanted(bot))return false;
+  if(now<(bot.healCdUntil||0)||now<(bot.healCheckAt||0))return false;
+  bot.healCheckAt=now+1500;
+  if(Math.random()>0.55)return false; /* 必ず使うわけではない */
+  return botStartHeal(bot,now);
 }
 function updateBots(dt,now){
   if(!Raid.isHost)return;
@@ -11479,7 +11882,8 @@ function updateBots(dt,now){
       return;
     }
     ensureBotLoadout(bot);
-    /* 出血: プレイヤーと同じく1.2秒ごとにHP-1（止血はしない） */
+    botHealTick(bot,now); /* 回復が終わっていたら反映（β26.12.137） */
+    /* 出血: プレイヤーと同じく1.2秒ごとにHP-1（包帯・救急で止血する） */
     if(bot.bleeding){
       bot.bleedAcc=(bot.bleedAcc||0)+dt;
       if(bot.bleedAcc>=1.2){
@@ -11509,6 +11913,15 @@ function updateBots(dt,now){
         var gd=dist(bot.x,bot.y,gr.x,gr.y);
         if(gd<fleeD){fleeD=gd;fleeG=gr;}
       }
+      /* 回復（β26.12.137）: 遮蔽に隠れている時・相手を見失って
+         しばらく経った時に、手持ちの回復を使うことがある。
+         ピークの判定より先に決める（隠れ終わりと同時に顔を
+         出してしまわないため）。近くで見つかったら中断する */
+      if(fleeG&&bot.healKind)botCancelHeal(bot,now);
+      if(!bot.healKind&&!fleeG&&
+         ((bot.peek&&bot.peek.phase==="hide")||(!seen&&now-lk.t>2500)))
+        botMaybeHeal(bot,now);
+      if(bot.healKind&&seen&&d<170)botCancelHeal(bot,now);
       /* ピーク（遮蔽から顔を出して撃つ。β26.12.123）。
          ピークが移動を握る間は横移動・追跡より優先し、
          隠れている間は撃たない */
@@ -11577,15 +11990,19 @@ function updateBots(dt,now){
       bot.shootCd=Math.max(0,(bot.shootCd||0)-dt*1000);
       var reaction=bot.tier>=3?380:560;
       var w=WEAPONS[bot.weapon];
-      if(canShoot&&seen&&bot.shootCd<=0&&
+      if(canShoot&&seen&&!bot.healKind&&bot.shootCd<=0&&
          now-bot.seeSince>reaction&&d<w.range&&
          attackClear(bot.x,bot.y,seen.x,seen.y,bot.floor||0,true)){
         botShoot(bot,seen,d);
         /* 撃っている間は少し減速する（連射中は毎発で延長される） */
         bot.shootSlowUntil=now+450;
         bot.burst++;
-        if(w.auto&&bot.burst>=randi(3,6)){
-          bot.burst=0;bot.shootCd=rand(650,1250); /* バーストの間 */
+        /* ピーク中はバーストの間を短くして、顔を出している間に
+           ちゃんと撃ち切る（β26.12.137） */
+        var peeking=bot.peek&&bot.peek.phase==="peek";
+        if(w.auto&&bot.burst>=(peeking?randi(4,7):randi(3,6))){
+          bot.burst=0;
+          bot.shootCd=peeking?rand(260,460):rand(650,1250); /* バーストの間 */
         }else{
           /* 連射間隔は武器のrate基準（セミは引き金の間隔分だけ遅い） */
           bot.shootCd=w.rate*(w.auto?rand(1,1.6):rand(1.5,2.2));
@@ -11593,6 +12010,7 @@ function updateBots(dt,now){
       }
     }else if(bot.state==="investigate"&&bot.lastKnown){
       bot.peek=null;
+      botMaybeHeal(bot,now); /* 見失っている間に回復することも（β26.12.137） */
       /* 音のした場所へ調べに行く（別階なら階段経由） */
       var lk2=bot.lastKnown;
       var lk2Floor=lk2.floor||0;
@@ -11611,6 +12029,7 @@ function updateBots(dt,now){
       }
     }else{
       bot.state="patrol";bot.peek=null;
+      botMaybeHeal(bot,now); /* 巡回中に回復することもある（β26.12.137） */
       /* 巡回先には階もある（2階建ての持ち場なら1階・2階の両方）。
          辿り着けない巡回先は時間で切り替える（詰まり防止） */
       if(!bot.waypoint||
@@ -11630,7 +12049,7 @@ function updateBots(dt,now){
     if(navNow&&navNow.vault&&(bot.floor||0)===0&&
        !(bot.unstuckUntil&&now<bot.unstuckUntil)){
       var appD=dist(bot.x,bot.y,navNow.appX,navNow.appY);
-      if(appD<40&&now>=(bot.vaultCooldownUntil||0)){
+      if(appD<40&&!bot.healKind&&now>=(bot.vaultCooldownUntil||0)){
         startBotVault(bot,navNow,now);
         return;
       }
@@ -11639,6 +12058,11 @@ function updateBots(dt,now){
         var appSp=speed>0?speed:165;
         desiredVx=Math.cos(appA)*appSp;desiredVy=Math.sin(appA)*appSp;
       }
+    }
+    /* 回復中はほぼ止まる（β26.12.137。ピークの隠れ位置への
+       微調整だけは続ける）。窓の乗り越えもしない */
+    if(bot.healKind&&!(bot.peek&&bot.peek.phase==="hide")){
+      desiredVx=0;desiredVy=0;moveA=null;speed=0;
     }
     if(desiredVx==null){
       if(moveA!=null&&speed>0){desiredVx=Math.cos(moveA)*speed;desiredVy=Math.sin(moveA)*speed;}
@@ -11741,6 +12165,7 @@ function botShoot(bot,target,d){
 function killBot(bot,fromId,fromName,weaponId){
   if(!bot||!bot.alive)return;
   bot.alive=false;bot.hp=0;bot.vault=null;bot.bleeding=false;
+  bot.healKind=null;bot.healUntil=0;
   if(Raid.range){
     bot.respawnAt=Date.now()+(bot.isTarget?2500:0);
     if(fromId===Raid.sessionId){
@@ -11815,6 +12240,9 @@ function damageBot(botId,dmg,fromId,fromName,weaponId){
   if(bot.peek&&bot.peek.phase==="hide"){
     bot.peek=null;bot.peekCdUntil=Date.now()+900;
   }
+  /* 回復中に被弾したら中断することがある（β26.12.137） */
+  if(bot.healKind&&hpDmg>0&&Math.random()<0.5)
+    botCancelHeal(bot,Date.now());
   /* 被弾方向から大体の位置を察知（正確な位置は知らない） */
   if(!bot.lastKnown||Date.now()-bot.lastKnown.t>2000){
     var src=fromId===Raid.sessionId?Raid.me:Raid.players[fromId];
@@ -12052,10 +12480,7 @@ function setupInput(){
       el.addEventListener(ev,function(){el.classList.remove("held");if(off)off();});
     });
   }
-  /* スコープ（スナイパーのみ表示） */
-  $("btn-scope").addEventListener("pointerdown",function(e){
-    e.preventDefault();AudioSys.init();toggleScope();
-  });
+  /* β26.12.133: スマホ版スコープボタンは廃止（長押し照準で見る） */
   bindHold("btn-reload",function(){startReload();});
   $("btn-knife").addEventListener("pointerdown",function(e){
     e.preventDefault();AudioSys.init();toggleKnife();
@@ -12468,7 +12893,7 @@ function stopReload(){
     Raid.reloadSoundTimers.forEach(function(t){clearTimeout(t);});
     Raid.reloadSoundTimers=null;
   }
-  Raid.reloadDone=null;Raid.reloadUntil=0;
+  Raid.reloadDone=null;Raid.reloadUntil=0;Raid.reloadTotal=0;
   /* 回復中でなければ左下キャンセルボタンも消す（回復中はそちらが残る） */
   if(performance.now()>=Raid.healUntil){
     var b=$("btn-action-cancel");if(b)b.style.display="none";
@@ -12506,7 +12931,7 @@ function startReload(){
      逆順でも重ねられないようにする） */
   if(Raid.lootTarget){centerMsg("漁り中はリロードできない",1200);return;}
   if(now<Raid.reloadUntil||me.mag>=w.mag||(!Raid.range&&reserveAmmo()<=0))return;
-  Raid.reloadUntil=now+w.reload;
+  Raid.reloadUntil=now+w.reload;Raid.reloadTotal=w.reload; /* 残り時間ゲージ用（β26.12.136） */
   Raid.reloadSoundTimers=playReload(true,me.x,me.y,me.floor||0,me.weapon);
   sendEv({t:"reload",w:me.weapon,x:Math.round(me.x),y:Math.round(me.y),f:me.floor||0});
   var reloadWid=me.weapon;
@@ -12566,7 +12991,7 @@ function useHealKind(kind){
      使用中は射撃・ナイフ不可（healUntil で判定）で、移動も遅くなる
      （raidLoop の healSlow：通常の45%） */
   var useMs=ITEMS[kind].useMs||4000;
-  Raid.healUntil=now+useMs;
+  Raid.healUntil=now+useMs;Raid.healTotal=useMs; /* 残り時間ゲージ用（β26.12.136） */
   Raid.healKind=kind;
   centerMsg(gridSpec(kind).icon+" "+itemName(kind)+"を使用中…（"+
     Math.round(useMs/1000)+"秒・HP+"+ITEMS[kind].heal+"）"+
@@ -12610,7 +13035,7 @@ function useArmorPlate(){
     bagRec();
   }
   var useMs=itemUseMs("armor_plate")||6000;
-  Raid.healUntil=now+useMs;
+  Raid.healUntil=now+useMs;Raid.healTotal=useMs; /* 残り時間ゲージ用（β26.12.136） */
   Raid.healKind="armor_plate";
   centerMsg("🛡️ アーマープレートを使用中…（"+Math.round(useMs/1000)+
     "秒・アーマー値全回復）"+
@@ -12656,7 +13081,7 @@ function useAdrenaline(){
     bagRec();
   }
   var useMs=ITEMS.adrenaline.useMs||10000;
-  Raid.healUntil=now+useMs;
+  Raid.healUntil=now+useMs;Raid.healTotal=useMs; /* 残り時間ゲージ用（β26.12.136） */
   Raid.healKind="adrenaline";
   centerMsg("💉 アドレナリンを使用中…（"+Math.round(useMs/1000)+
     "秒・出血抑制＋自動回復）"+
@@ -12691,7 +13116,7 @@ function cancelHeal(){
   var kind=Raid.healKind;
   Raid.healDone=null;
   if(Raid.healTimer){clearTimeout(Raid.healTimer);Raid.healTimer=null;}
-  Raid.healUntil=0;Raid.healKind=null;
+  Raid.healUntil=0;Raid.healKind=null;Raid.healTotal=0;
   $("btn-action-cancel").style.display="none";Raid._cancelMode=null;
   if(kind&&!Raid.range){
     me.backpack[kind]=(me.backpack[kind]||0)+1;
@@ -13263,7 +13688,9 @@ function renderLootItems(){
     " ・ 売却額目安 "+fmtMoney(backpackValue());
   renderGridBoard($("loot-bag-board"),{
     cols:d.cols,rows:d.rows,placed:rec.placed,overflow:rec.overflow,
-    editable:true,selectedKey:lootBagSelKey,
+    /* β26.12.137: タップは選択のみ（続けてタップで交換されない。
+       移動・交換はドラッグだけ。スタッシュ画面と同じ） */
+    editable:true,swipeOnly:true,selectedKey:lootBagSelKey,
     maxWidth:lootBoardMaxW(d.cols,d.rows,rec.overflow.length),
     onLongPress:function(key,tile){showItemDetail(tile);},
     onLongPressEnd:hideItemDetail,
@@ -13685,7 +14112,9 @@ function renderInv(){
   renderGridBoard($("inv-board"),{
     cols:d.cols,rows:d.rows,
     placed:rec.placed,overflow:rec.overflow,
-    editable:true,selectedKey:invSelKey,
+    /* β26.12.137: タップは選択のみ（続けてタップで交換されない。
+       移動・交換はドラッグだけ。スタッシュ画面と同じ） */
+    editable:true,swipeOnly:true,selectedKey:invSelKey,
     maxWidth:Math.max(120,Math.floor(cell*d.cols)),
     /* 長押しで詳細（金額など）。離すと消える */
     onLongPress:function(key,tile){showItemDetail(tile);},
@@ -14599,10 +15028,44 @@ function raidStep(now,dt,isLast){
     }
   }
 }
+/* β26.12.136: 回復・アーマープレート・アドレナリン使用中と
+   リロード中の残り時間ゲージ（画面下中央）。グレ長押しゲージと
+   同じく残り時間に合わせて減り、あと何秒かも数字で出す。
+   updateHud（約20回/秒＋開始・キャンセル時の直接呼び出し）から
+   更新する。死亡・レイド終了・完了・キャンセルで消える */
+function updateActionGauge(){
+  var el=$("action-gauge");if(!el)return;
+  var me=Raid.me,now=performance.now();
+  var kind=null,until=0,total=0,label="";
+  if(me&&me.alive&&!Raid.ended&&now<Raid.healUntil){
+    kind=Raid.healKind||"heal";until=Raid.healUntil;total=Raid.healTotal;
+    label=(Raid.healKind?gridSpec(kind).icon+" "+itemName(kind):"🩹 回復")+" あと ";
+  }else if(me&&me.alive&&!Raid.ended&&now<Raid.reloadUntil){
+    kind="reload";until=Raid.reloadUntil;total=Raid.reloadTotal;
+    label="🔫 リロード あと ";
+  }
+  var scr=$("scr-raid");
+  if(!kind){
+    setDisplayIfChanged(el,"none");
+    if(scr)scr.classList.remove("action-gauge-on");
+    return;
+  }
+  var rem=Math.max(0,until-now);
+  if(!(total>0))total=rem; /* 全体時間が無い場合は満タンから */
+  var cls=kind==="reload"?"reload":
+    (kind==="armor_plate"?"plate":(kind==="adrenaline"?"adrenaline":"heal"));
+  if(el.className!=="hud "+cls)el.className="hud "+cls;
+  setDisplayIfChanged(el,"block");
+  if(scr&&!scr.classList.contains("action-gauge-on"))
+    scr.classList.add("action-gauge-on");
+  if(!el._lbl){el._lbl=el.querySelector(".lbl");el._fill=el.querySelector(".bar i");}
+  setTextIfChanged(el._lbl,label+(rem/1000).toFixed(1)+"秒");
+  el._fill.style.width=clamp(rem/total*100,0,100)+"%";
+}
 function updateHud(remain){
   var me=Raid.me;
   if(!me)return;
-  updateScopeButton();
+  updateActionGauge();
   if(remain==null)remain=Raid.deadline-Date.now();
   /* β26.12.100: 変わっていない表示は書き直さず、持ち物の
      金額・使用マス（配置の再計算が要る）は0.25秒に1回だけ
@@ -14730,7 +15193,9 @@ function baseScale(){return Math.max(gameW()/VIEW_WORLD_W,gameH()/VIEW_WORLD_H);
 /* スナイパーのスコープ: 引き（ズームアウト）で遠くまで見えるが幅は1/4円の扇型。
    見える距離はβ26.12.40で今までの2倍（1050→2100）。倍率は通常時の1/4まで
    引いて、視点も狙う方向へ寄せる（render参照）ので実際に約2100先まで見える。
-   通常時は円形視野で、スコープボタンで切り替える（出入りは滑らかに遷移）。
+   通常時は円形視野。PC版はVキーでスコープに切り替える（出入りは
+   滑らかに遷移）。スマホ版に切替ボタンはなく（β26.12.133）、
+   長押し照準中だけ下のaimHold分岐で遠くまで見える。
    長押し照準中は、押した時点の視野から溜めに応じて1/6円まで縮小し、
    射程・引きもスコープ値へ寄っていく（スコープ中だけ遠くまで見える）。
    β26.12.88: 遠くが見えすぎて対象が小さく狙いにくいため、PC・スマホとも
@@ -14754,21 +15219,12 @@ function viewTarget(now){
   return scoped?{fov:SCOPE_FOV,range:scopeRange(),scale:scopeScale()}
                :{fov:FOV,range:VIEW_RANGE,scale:baseScale()};
 }
+/* スコープ切替はPC版（Vキー）専用（β26.12.133）。スマホ版は
+   ボタン廃止につき、長押し照準中だけ視野が遠くまで伸びる */
 function toggleScope(){
+  if(!Input.isPC)return;
   if(!Raid.me||Raid.me.melee||Raid.me.weapon!=="sniper")return;
   Raid.scope=!Raid.scope;
-  updateScopeButton();
-}
-var scopeBtnState="";
-function updateScopeButton(){
-  var b=$("btn-scope");if(!b)return;
-  var show=Raid.active&&Raid.me&&!Raid.me.melee&&Raid.me.weapon==="sniper";
-  var state=(show?"1":"0")+(Raid.scope?"1":"0");
-  if(state===scopeBtnState)return;
-  scopeBtnState=state;
-  b.style.display=show?"flex":"none";
-  b.classList.toggle("on",!!Raid.scope);
-  b.textContent=Raid.scope?"🔭 スコープON":"🔭 スコープ";
 }
 function isVisible(x,y,floor){
   var me=Raid.me;
@@ -15405,6 +15861,7 @@ function render(now){
     }
     var mark=(b.floor||0)!==(me.floor||0)?" ▼1階":"";
     if(b.bleeding)mark+=" 🩸";
+    if(b.healKind||b.healing)mark+=" 🩹回復中"; /* β26.12.137 */
     /* 精鋭スカブは紫の服（通常スカブの茶色と見分けられるように）。
        装備中の武器・アーマー・ヘルメットも見た目に反映する */
     var bGear={armor:b.armorDur>0?b.armor:null,helmet:b.helmetDur>0?b.helmet:null};
@@ -16183,7 +16640,7 @@ function openRaidMenu(){
    （誤操作で装備を失わないように）。PCのマウス操作は今まで通り */
 function setupFastButtons(){
   var suppress=[];
-  var ownPointer={"btn-scope":1,"btn-reload":1,"btn-knife":1,
+  var ownPointer={"btn-reload":1,"btn-knife":1,
     "btn-nade":1,"btn-loot":1,"btn-window":1,"btn-action-cancel":1};
   document.addEventListener("pointerdown",function(e){
     if(e.pointerType==="mouse"||e.isPrimary===false||e.button>0)return;
