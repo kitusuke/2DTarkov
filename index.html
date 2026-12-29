@@ -657,6 +657,89 @@ body.low-h .raid-hints .explain li:last-child{display:none}
    種類色（k-valuable/k-key等）や選択色が残ると中身の格が分かってしまうため、
    レア度・選択のルールより後で上書きする */
 .tile.hidden-item{border-color:#fff;box-shadow:none}
+/* β26.12.144: 検索で判明したエピック以上の演出。判明の瞬間に
+   レア度色に光って跳ね、光の帯が走り、レア度名と✦が出る。
+   強さはエピック＜レジェンダリー＜ミシック（跳ね・発光・長さ・
+   ✦の数と大きさ・ラベルの大きさで段階を付ける）。
+   再描画で最初から再生されないよう、JSが --fx-delay に
+   経過分の負の遅延を入れて途中から再生する */
+.tile.reveal-fx{z-index:6;border-color:var(--fx);
+  animation:loot-fx-pop var(--fx-dur,.1s) ease-out both;
+  animation-delay:var(--fx-delay,0ms)}
+.tile.reveal-fx.fx-r3{--fx:#b07fe8;--fx-border:#8a5fc0;--fx-glow:rgba(176,127,232,.55);
+  --fx-dur:.1s;--fx-pop:1.06;--fx-pop2:1.03;--fx-spark-dur:.07s;--fx-bright:1.7;--fx-blur:18px;--fx-spread:4px;
+  --fx-ring:1.16;--fx-spark:11px;--fx-label:10px}
+.tile.reveal-fx.fx-r4{--fx:#e8a33c;--fx-border:#c47f24;--fx-glow:rgba(232,163,60,.6);
+  --fx-dur:.2s;--fx-pop:1.11;--fx-pop2:1.055;--fx-spark-dur:.13s;--fx-bright:2;--fx-blur:27px;--fx-spread:7px;
+  --fx-ring:1.27;--fx-spark:13px;--fx-label:10.5px}
+.tile.reveal-fx.fx-r5{--fx:#ff5a6e;--fx-border:#d63a4e;--fx-glow:rgba(255,90,110,.65);
+  --fx-dur:.4s;--fx-pop:1.17;--fx-pop2:1.085;--fx-spark-dur:.24s;--fx-bright:2.4;--fx-blur:38px;--fx-spread:11px;
+  --fx-ring:1.45;--fx-spark:16px;--fx-label:12px}
+@keyframes loot-fx-pop{
+  0%{transform:scale(.8);filter:brightness(var(--fx-bright)) saturate(1.6);
+    border-color:var(--fx);
+    box-shadow:inset 0 0 0 2px var(--fx),inset 0 0 22px var(--fx-glow),
+      0 0 var(--fx-blur) var(--fx-spread) var(--fx-glow)}
+  22%{transform:scale(var(--fx-pop));filter:brightness(1.45) saturate(1.35)}
+  42%{transform:scale(.98)}
+  60%{transform:scale(var(--fx-pop2));filter:brightness(1.2)}
+  100%{transform:scale(1);filter:brightness(1);border-color:var(--fx-border);
+    box-shadow:inset 0 3px 0 var(--fx),0 0 0 0 rgba(0,0,0,0)}}
+/* 光の帯が斜めに走る */
+.tile.reveal-fx::before{content:"";position:absolute;inset:0;z-index:2;
+  pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);
+  transform:translateX(-130%);
+  animation:loot-fx-shine var(--fx-dur,.1s) ease-out both;
+  animation-delay:var(--fx-delay,0ms)}
+@keyframes loot-fx-shine{
+  0%{transform:translateX(-130%);opacity:0}
+  15%{opacity:1}
+  55%{transform:translateX(130%);opacity:1}
+  100%{transform:translateX(130%);opacity:0}}
+/* 外へ広がる輪 */
+.tile.reveal-fx::after{content:"";position:absolute;inset:0;z-index:2;
+  pointer-events:none;border:2px solid var(--fx);border-radius:6px;opacity:0;
+  animation:loot-fx-ring var(--fx-dur,.1s) ease-out both;
+  animation-delay:var(--fx-delay,0ms)}
+@keyframes loot-fx-ring{
+  0%{transform:scale(1);opacity:.9}
+  60%{transform:scale(var(--fx-ring));opacity:0}
+  100%{transform:scale(var(--fx-ring));opacity:0}}
+.tile.reveal-fx .fx-label{position:absolute;top:2px;left:50%;z-index:3;
+  transform:translateX(-50%);background:var(--fx);color:#fff;
+  font-size:var(--fx-label);font-weight:900;line-height:1.3;
+  padding:1px 8px;border-radius:99px;white-space:nowrap;pointer-events:none;
+  text-shadow:0 1px 2px rgba(0,0,0,.45);
+  box-shadow:0 0 10px var(--fx-glow);
+  animation:loot-fx-label var(--fx-dur,.1s) ease-out both;
+  animation-delay:var(--fx-delay,0ms)}
+@keyframes loot-fx-label{
+  0%{opacity:0;transform:translate(-50%,7px) scale(.6)}
+  18%{opacity:1;transform:translate(-50%,-2px) scale(1.14)}
+  32%{transform:translate(-50%,0) scale(1)}
+  75%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-9px) scale(1)}}
+.tile.reveal-fx .fx-spark{position:absolute;z-index:3;color:var(--fx);
+  font-size:var(--fx-spark);line-height:1;opacity:0;pointer-events:none;
+  text-shadow:0 0 7px var(--fx-glow);
+  animation:loot-fx-spark var(--fx-spark-dur,.07s) ease-out both}
+.tile.reveal-fx .fx-spark.s1{top:2px;left:4px;animation-delay:calc(var(--fx-delay,0ms) + 0ms)}
+.tile.reveal-fx .fx-spark.s2{top:2px;right:4px;animation-delay:calc(var(--fx-delay,0ms) + 15ms)}
+.tile.reveal-fx .fx-spark.s3{bottom:2px;left:5px;animation-delay:calc(var(--fx-delay,0ms) + 35ms)}
+.tile.reveal-fx .fx-spark.s4{bottom:2px;right:5px;animation-delay:calc(var(--fx-delay,0ms) + 55ms)}
+.tile.reveal-fx .fx-spark.s5{top:42%;left:3px;animation-delay:calc(var(--fx-delay,0ms) + 80ms)}
+.tile.reveal-fx .fx-spark.s6{top:42%;right:3px;animation-delay:calc(var(--fx-delay,0ms) + 105ms)}
+@keyframes loot-fx-spark{
+  0%{opacity:0;transform:scale(.3) rotate(0)}
+  35%{opacity:1;transform:scale(1.3) rotate(45deg)}
+  100%{opacity:0;transform:scale(.6) translateY(-7px) rotate(95deg)}}
+@media (prefers-reduced-motion:reduce){
+  .tile.reveal-fx,.tile.reveal-fx::before,.tile.reveal-fx::after,
+  .tile.reveal-fx .fx-label,.tile.reveal-fx .fx-spark{animation:none}
+  .tile.reveal-fx{box-shadow:inset 0 0 0 2px var(--fx),0 0 14px 2px var(--fx-glow)}
+  .tile.reveal-fx::before,.tile.reveal-fx::after,.tile.reveal-fx .fx-spark{display:none}
+}
 /* ===== インベントリ（1画面） =====
    グリッドは装備中リュックの実寸だけ表示し、マスを大きくする
    （β26.12.72。以前は最大8×7枠を常時表示していた） */
@@ -1268,8 +1351,11 @@ body:not(.pc) .stash-side .detail-btns .btn.insure-btn{grid-column:1/-1}
 body:not(.pc) .stash-side .detail-btns .btn.armed{grid-column:1/-1}
 /* 修理は素材・費用の区切りでだけ折り返す（途中で切らない） */
 body:not(.pc) .stash-side .detail-btns .btn.repair-btn{white-space:normal;
-  font-size:clamp(9px,calc(var(--gw)*.015),10px);line-height:1.25}
-.detail-btns .btn.repair-btn span{white-space:nowrap}
+  min-height:36px;
+  font-size:clamp(10px,calc(var(--gw)*.016),11px);line-height:1.25}
+.detail-btns .btn.repair-btn span{white-space:nowrap;pointer-events:none}
+/* β26.12.141: 修理ボタンは押しやすいよう少し高くする（PC・スマホ共通） */
+.detail-btns .btn.repair-btn{min-height:38px}
 body:not(.pc) .stash-side .detail-btns .hint{font-size:10px;line-height:1.3}
 /* 低い画面（スマホ横画面）: 詳細文・注記を畳んでボタンを全部
    出し、収まらない分は重ねずに詳細欄の中だけスクロールする。
@@ -1296,8 +1382,13 @@ body:not(.pc).low-h .stash-side .detail-btns .hint{display:none}
    index.html書き出し版: この false を true に置換すると、PCは全画面表示
    （スマホは上記の縮小・右寄せ）になり、縦画面で「横画面にしてください」
    警告が全面に出てプレイできない（回転はしない）。
-   置換箇所はこの1か所だけ（下の代入文の false を true に）。 */
-var PORTRAIT_CHECK=false;
+   置換箇所はこの1か所だけ（下の代入文の false を true に）。
+   β26.12.139: 書き出し時に置換が漏れると、サイト版のPCでも
+   URL版の余白付き表示になって画面が小さくなっていた。単体で
+   開かれた時（Museの画面内表示でない時）は自動でindex版の
+   表示に切り替え、置換漏れでもPCは全画面になるようにした。 */
+var PORTRAIT_CHECK=true;
+try{if(window.top===window.self)PORTRAIT_CHECK=true;}catch(e){}
 /* スマホ判定: タッチ主体で短辺が小さい画面（タブレット・PCは除く） */
 function isPhoneLayout(){
   var coarse=window.matchMedia&&window.matchMedia("(pointer:coarse)").matches;
@@ -1359,6 +1450,59 @@ function isPhoneLayout(){
         <li id="li-reset-login">マップリセット：A :00/:10/:20…／B :05/:15/:25…（出撃時は残り時間の長い方へ）</li>
         <li id="li-reset-lose">脱出すれば戦利品を持ち帰れる</li>
         <li>ワイプ：月曜9:00（跨いで開いたままの場合は、再読み込みしないとレイドに参加できません）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.146</b>
+      <ul>
+        <li>分解台で、耐久が減っていても耐久MAXの時と同じ素材が得られるようになった。耐久0の破損品でも同じで、修理してから分解しても素材は増えない（今まではLv1・Lv2で耐久が減るほど素材が減っていた）</li>
+        <li>分解台のレベル差を大きくした。素材回収率はLv1 80%→50%、Lv2 100%→70%、Lv3 100%→90%になった（端数切り上げ）。例えばアサルトライフルはLv1で金属片5・電子部品2・火薬1、Lv2で金属片7・電子部品3・火薬2、Lv3で金属片9・電子部品4・火薬2＋貴金属1</li>
+        <li>貴金属ボーナス（Lv2／Lv3で大）、分解台の強化費用、売値や修理費用は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.145</b>
+      <ul>
+        <li>エピック以上の判明演出の時間を短くした。ミシック1.7秒→0.4秒、レジェンダリー1.35秒→0.2秒、エピック1.1秒→0.1秒</li>
+        <li>光り方・跳ね方・✦の数・音の数など、演出の強さの順序（エピック＜レジェンダリー＜ミシック）は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.144</b>
+      <ul>
+        <li>漁りの検索でエピック以上のアイテムが判明した瞬間に、演出が出るようになった。レア度色（エピック紫／レジェンダリー橙／ミシック赤）に光って跳ね、光の帯と輪が広がって「エピック！」のようなレア度表示と専用音が出る</li>
+        <li>演出の強さはエピック＜レジェンダリー＜ミシックの順。上のレア度ほど大きく跳ねて強く光り、長く続き、音も増える</li>
+        <li>検索にかかる時間、判明する順番、アイテムの出現率は今まで通り。レア以下が判明した時も今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.143</b>
+      <ul>
+        <li>包帯のまとめ作り（調薬台Lv2で解放）が、布3個で包帯4個 → 布1個で包帯3個になった。軍用救急キットの素材の包帯3個が布1個で揃う</li>
+        <li>通常の包帯レシピ（調薬台Lv1、布2個で包帯2個）と、包帯の効果・使用時間は今まで通り。製作費は新しい素材に合わせて自動で変わる</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.142</b>
+      <ul>
+        <li>アドレナリンのクラフト素材が変わった。布2個＋高級医薬品2個 → 救急キット2個＋高級医薬品1個</li>
+        <li>軍用救急キットのクラフト素材も変わった。布4個＋高級医薬品1個 → 包帯3個＋高級医薬品1個</li>
+        <li>作れる調薬台のレベル（アドレナリンLv4／軍用救急キットLv3）、完成は1個、効果は今まで通り。製作費も新しい素材に合わせて下がる</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.141</b>
+      <ul>
+        <li>修理ボタンが押しにくくなっていたのを直した。素材や費用の文字の上を押しても反応しなかった（ボタンの端の方だけ反応していた）のが、ボタン全体のどこを押しても修理できるようになった</li>
+        <li>PC版・スマホ版の両方で直っている。修理ボタン自体も少し大きくした</li>
+        <li>修理の素材・費用や、ほかのボタンの動きは今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.140</b>
+      <ul>
+        <li>耐久のある物（銃・アーマー・ヘルメット）は、耐久0でも元の売値の半分で売れるようになった（今までは1/4）。例えば耐久0のアサルトライフルは₽5,625→₽11,250、スナイパーライフルは₽8,750→₽17,500</li>
+        <li>途中の耐久も比例して上がる。耐久が半分なら売値の75%、満タンなら満額（満タンの売値は今まで通り）</li>
+        <li>修理の費用と素材は今まで通り。壊れた物をそのまま売ってもそこそこになるので、修理してから売るかどうかは手間と相談で</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.139</b>
+      <ul>
+        <li>PC版の画面サイズが変わって小さく表示されるようになっていたのを直した。サイト版・index版のPCでは、余白なしの全画面表示に戻る</li>
+        <li>スマホ版の表示と操作は今まで通り</li>
       </ul>
     </div>
     <div class="patch-note"><b>β26.12.138</b>
@@ -2742,7 +2886,49 @@ var VERSION="β26.12.88"; /* 旧リセットID用に残す（変更しない） 
    あった）。死亡を観測した周期をdeadCycleに残し、古い状態や
    ホスト交代でaliveに戻っても同じ周期内は死亡のままにする。
    射撃場の的の復活は維持。即時適用 */
-var BUILD=138;
+/* β26.12.139: PC版の画面サイズ修正。β138のindex書き出しで
+   PORTRAIT_CHECK の置換が漏れ、サイト版のPCでもURL版の余白付き
+   表示（上下左右に余白のある小さい画面）になっていた。単体で
+   開かれた時は自動でindex版表示に切り替える（PORTRAIT_CHECKの
+   代入直後参照）ので、置換が漏れてもPCは全画面になる。
+   Muse内のURL版表示は今まで通り。即時適用 */
+/* β26.12.140: 耐久品の売値を引き上げ。耐久0でも元の売値の
+   半分で売れる（旧は1/4）。耐久が半分なら75%、満タンで満額と
+   直線で増える（durSellPrice）。銃・アーマー・ヘルメット共通。
+   修理費用・素材は据え置きなので、修理して売る上乗せはその分
+   小さくなる。即時適用 */
+/* β26.12.141: 修理ボタンが押しにくくなったのを修正。β134で
+   素材・費用の折り返し制御にspanを入れたが、委譲クリックが
+   e.targetのdatasetだけを見ていたため、spanの文字の上（ボタン
+   の大半）を押しても無反応だった。ボタン内の要素を押したら
+   ボタン本体として扱うようにし（PC・スマホ共通）、修理ボタン
+   自体も少し高くした。即時適用 */
+/* β26.12.142: アドレナリンと軍用救急キットのクラフト素材を変更。
+   アドレナリン 布2+高級医薬品2 → 救急キット2+高級医薬品1
+   （調薬台Lv4・完成1個は今まで通り）。
+   軍用救急キット 布4+高級医薬品1 → 包帯3+高級医薬品1
+   （調薬台Lv3・完成1個は今まで通り）。
+   製作費は素材の売値から自動計算されるので合わせて下がる。即時適用 */
+/* β26.12.143: 包帯のまとめ作り（調薬台Lv2）を布3→包帯4から
+   布1→包帯3に変更。通常レシピ（Lv1、布2→包帯2）は据え置き。
+   製作費は素材の売値から自動計算。即時適用 */
+/* β26.12.144: 漁りの検索でエピック以上（tier3+）が判明した瞬間に
+   演出を追加（レア度色に光って跳ねる＋光の帯＋広がる輪＋レア度
+   ラベル＋✦＋専用音）。強さはエピック＜レジェンダリー＜ミシック
+   （跳ね・発光・長さ・✦の数・音数で段階付け）。判明済みを開いた時や
+   落とし物（検索なし）では出ない。検索時間・順番・出現率は不変。
+   即時適用 */
+/* β26.12.145: 判明演出の時間を短縮。ミシック1.7秒→0.4秒、
+   レジェンダリー1.35秒→0.2秒、エピック1.1秒→0.1秒
+   （✦の遅延と専用音も合わせて圧縮。強さの順序はそのまま）。
+   即時適用 */
+/* β26.12.146: 分解台を全レベル耐久無関係に（耐久が減っていても
+   MAX時と同じ素材。修理で素材が増えるのをなくす）し、レベル差を
+   拡大。回収率80/100/100% → 50/70/90%（端数切り上げ、貴金属
+   ボーナスは据え置き）。craftFeeの基準（分解台Lv3の回収素材売値）
+   も自動で追随するので、作って分解のループは生まれない。
+   即時適用 */
+var BUILD=146;
 var UPDATE_APPLY_AT=Date.UTC(2026,11,28,0,0,0); /* 2026-12-28 9:00 JST */
 function updateApplied(){return Date.now()>=UPDATE_APPLY_AT;}
 var updateDetected=false,updateDetectedVer=0;
@@ -3252,10 +3438,15 @@ var CRAFTS=[
      救急キット 布3+高級医薬品1 → 布3のみ／
      軍用救急キット 布4+高級医薬品2 → 布4+高級医薬品1 */
   {out:"medkit",n:1,need:{cloth:3},needPre:{cloth:3,meds_rare:1},fac:"pharmacy",lv:2},
-  {out:"surgkit",n:1,need:{cloth:4,meds_rare:1},needPre:{cloth:4,meds_rare:2},fac:"pharmacy",lv:3},
-  {out:"adrenaline",n:1,need:{cloth:2,meds_rare:2},fac:"pharmacy",lv:4,afterWipe:true},
-  /* β26.12.117（ワイプ後）: 包帯まとめ作りは調薬台Lv2で解放 */
-  {out:"bandage",n:4,need:{cloth:3},fac:"pharmacy",lv:2,lvPre:3},
+  /* β26.12.142: 軍用救急キットの素材を布4+高級医薬品1 →
+     包帯3+高級医薬品1 に変更（needPreはワイプ前の旧レシピ） */
+  {out:"surgkit",n:1,need:{bandage:3,meds_rare:1},needPre:{cloth:4,meds_rare:2},fac:"pharmacy",lv:3},
+  /* β26.12.142: アドレナリンの素材を布2+高級医薬品2 →
+     救急キット2+高級医薬品1 に変更 */
+  {out:"adrenaline",n:1,need:{medkit:2,meds_rare:1},fac:"pharmacy",lv:4,afterWipe:true},
+  /* β26.12.117（ワイプ後）: 包帯まとめ作りは調薬台Lv2で解放。
+     β26.12.143: 布3→包帯4 を 布1→包帯3 に変更 */
+  {out:"bandage",n:3,need:{cloth:1},fac:"pharmacy",lv:2,lvPre:3},
   /* β26.12.117（ワイプ後）: 拳銃弾は火薬不要（金属片2個）。
      ライフル弾・狙撃弾は素材増・製作費減 */
   {out:"ammo_pistol",n:60,need:{metal:2},needPre:{metal:1,powder:1},fac:"workbench",lv:1},
@@ -3551,7 +3742,7 @@ var HIDEOUT={
     costs:[null,{money:20000,need:{cloth:5,meds_rare:1}},
       {money:60000,need:{cloth:8,meds_rare:2,circuit:2}},
       {money:120000,need:{cloth:10,meds_rare:3,circuit:3}}],
-    effect:["包帯（使用4秒・HP+10・止血）を作れる","救急キット（使用6秒・HP+50）＋包帯×4まとめ作り解放","軍用救急キット（使用8秒・HP+100）解放","アドレナリン（使用10秒・出血抑制＋自動回復）解放"],
+    effect:["包帯（使用4秒・HP+10・止血）を作れる","救急キット（使用6秒・HP+50）＋包帯×3まとめ作り解放","軍用救急キット（使用8秒・HP+100）解放","アドレナリン（使用10秒・出血抑制＋自動回復）解放"],
     effectPre:["包帯（使用4秒・HP+10・止血）を作れる","救急キット（使用6秒・HP+50）解放","軍用救急キット（使用8秒・HP+100）解放","アドレナリン（使用10秒・出血抑制＋自動回復）解放"]},
   /* シャワー類はβ26.12.104（ワイプ後）に少しナーフし、Lv4エステを追加。
      自然回復（放置）は現状維持。effectPre / maxPre はワイプ前 */
@@ -3576,7 +3767,7 @@ var HIDEOUT={
   dismantle:{name:"分解台",desc:"不要な装備を素材に分解",base:1,max:3,genReq:[0,1,2],
     costs:[null,{money:25000,need:{metal:5,circuit:1}},
       {money:70000,need:{metal:9,circuit:3,powder:1}}],
-    effect:["素材回収率80%（端数切り上げ・耐久の影響小）","素材回収率100%＋貴金属ボーナス","素材回収率100%（耐久無関係・破損品も満額）＋貴金属ボーナス大"],
+    effect:["素材回収率50%（端数切り上げ・耐久無関係）","素材回収率70%（耐久無関係）＋貴金属ボーナス","素材回収率90%（耐久無関係）＋貴金属ボーナス大"],
     effectPre:["素材回収率50%（耐久で増減）","素材回収率70%","素材回収率90%"]},
   training:{name:"訓練場",desc:"出血しにくくなる",base:0,max:3,
     costs:[{money:15000,need:{cloth:5}},{money:45000,need:{cloth:8,meds_rare:2}},
@@ -3612,12 +3803,13 @@ function hideoutGenReq(key,lv){
   var f=HIDEOUT[key];
   return (f&&f.genReq&&f.genReq[lv])||0;
 }
-/* 耐久に沿った売値（耐久0で1/4） */
+/* 耐久に沿った売値（β26.12.140: 耐久0で元の売値の半分。
+   旧は1/4。耐久が半分なら75%、満タンで満額と直線で増える） */
 function durSellPrice(id,dur){
   var base=sellPrice(id);
   if(!isGear(id))return base;
   var ratio=clamp((dur!=null?dur:gearMaxDur(id))/gearMaxDur(id),0,1);
-  return Math.floor(base*(0.25+0.75*ratio));
+  return Math.floor(base*(0.5+0.5*ratio));
 }
 /* 修理素材（修理台を強化するほど減る。β26.12.85）。
    アーマーは種類・減り具合・破損（アーマー値0）によらず、
@@ -3660,7 +3852,7 @@ function repairCost(id,dur){
 /* 修理費用（β26.12.111、ワイプ後から。ワイプ前は0）。
    耐久が減った分×売値の50%が目安で、修理台の割引
    （素材と同じ -30%/-60%/-85%）がかかる。素材だけだと
-   壊れた高額装備（特級アーマー: 売値₽33,000→修理で₽132,000）を
+   壊れた高額装備（特級アーマー: 売値₽66,000→修理で₽132,000）を
    金属片1個＋布1個で直して売る稼ぎができていたため。
    自分で使う分にはクラフト総額（売値の約105%）より十分安い */
 function repairFee(id,dur){
@@ -3682,7 +3874,9 @@ function costText(cost){
    基準量はクラフト素材と同等。ワイプ前は回収率50/70/90%・切り捨て・
    耐久で増減（破損品は少なくなる）。β26.12.104（ワイプ後）は大幅強化:
    回収率80/100/100%・端数切り上げ、耐久の影響はLv1で小・Lv2で微・
-   Lv3は耐久無関係（破損品も満額）。Lv2以上は値段の高い装備ほど
+   Lv3は耐久無関係（破損品も満額）。β26.12.146で全レベル耐久無関係
+   （破損品も満タン時と同じ素材。修理で素材が増えないように）にし、
+   レベル差拡大のため回収率は50/70/90%に。Lv2以上は値段の高い装備ほど
    貴金属ボーナスが付く（クラフト素材には含まれないので
    クラフト→分解の無限増殖にはならない）。最低でも金属片1個。 */
 var DISMANTLE_YIELD={
@@ -3700,20 +3894,21 @@ var DISMANTLE_YIELD={
 function canDismantle(id){return !!DISMANTLE_YIELD[id];}
 function dismantleRate(){
   var lv=hideoutLv("dismantle");
-  return updateApplied()?([0,0.8,1,1][lv]||0.8):([0,0.5,0.7,0.9][lv]||0.5);
+  return updateApplied()?([0,0.5,0.7,0.9][lv]||0.5):([0,0.5,0.7,0.9][lv]||0.5);
 }
 function dismantleYield(id,dur,lvOverride){
   var base=DISMANTLE_YIELD[id];
   if(!base)return null;
   var lv=lvOverride!=null?lvOverride:hideoutLv("dismantle");
-  var rate=lvOverride!=null?(updateApplied()?([0,0.8,1,1][lv]||0.8)
+  var rate=lvOverride!=null?(updateApplied()?([0,0.5,0.7,0.9][lv]||0.5)
     :([0,0.5,0.7,0.9][lv]||0.5)):dismantleRate();
   var post=updateApplied();
+  /* β26.12.146: ワイプ後は耐久無関係（durは表示側との互換で残す）。
+     耐久が減っていてもMAX時と同じ素材が得られる */
   var factor=1;
-  if(isGear(id)){
+  if(!post&&isGear(id)){
     var ratio=clamp((dur!=null?dur:gearMaxDur(id))/gearMaxDur(id),0,1);
-    factor=post?(lv>=3?1:lv>=2?0.85+0.15*ratio:0.7+0.3*ratio)
-               :(0.4+0.6*ratio);
+    factor=0.4+0.6*ratio;
   }
   var out={};
   Object.keys(base).forEach(function(mid){
@@ -3900,6 +4095,9 @@ function tryAddLayout(counts,layout,cols,rows,id,n){
   if(!packed.overflow.length)return packed.placed;
   return null;
 }
+/* 判明演出の長さ（β26.12.144追加、β26.12.145で短縮）。
+   エピック0.1秒＜レジェンダリー0.2秒＜ミシック0.4秒 */
+function lootFxDur(tier){return tier>=5?400:tier>=4?200:100;}
 function tileHTML(p,opts){
   opts=opts||{};
   var s=tileSize(p),it=ITEMS[p.id],spec=gridSpec(p.id);
@@ -3909,10 +4107,17 @@ function tileHTML(p,opts){
   var rar=itemRarity(p.id);
   /* 一括売却の複数選択（selectedKeys） */
   var multi=!!(opts.selectedKeys&&opts.selectedKeys[p.key]);
+  /* 検索で判明した直後のエピック以上だけ演出クラスを付ける
+     （β26.12.144）。再描画でアニメーションが最初からにならないよう、
+     経過分だけ --fx-delay（負のanimation-delay）で途中から再生する */
+  var fx=(!hidden&&opts.revealFx)?opts.revealFx[p.key]:null;
+  var fxElapsed=fx?performance.now()-fx.at:0;
+  if(fx&&fxElapsed>lootFxDur(fx.tier))fx=null;
+  if(fx)style+=";--fx-delay:-"+Math.round(fxElapsed)+"ms";
   /* 検索中の物は種類・レア度・選択の色を一切付けない（β26.12.124。
      点線の枠は全部白で、中身の格が色で分からないようにする） */
   var cls=hidden?"tile hidden-item":
-    ("tile k-"+(it?it.kind:"misc")+" r"+rar.tier+(opts.selectedKey===p.key||multi?" sel":"")+(multi?" multi-sel":""));
+    ("tile k-"+(it?it.kind:"misc")+" r"+rar.tier+(opts.selectedKey===p.key||multi?" sel":"")+(multi?" multi-sel":"")+(fx?" reveal-fx fx-r"+fx.tier:""));
   if(hidden)return '<div class="'+cls+'" data-key="'+p.key+'" style="'+style+'">'+
     '<span class="ic">🔍</span><span class="tn">検索中…</span></div>';
   var durNow=isGear(p.id)?gearDurClamp(p.id,p.dur):null;
@@ -3932,7 +4137,12 @@ function tileHTML(p,opts){
       Math.ceil(durNow)+"/"+gearMaxDur(p.id)+'</span>'+
       '<span class="durbar"><i style="width:'+
       clamp(durNow/gearMaxDur(p.id)*100,0,100)+'%;background:'+
-      (durNow/gearMaxDur(p.id)<=0.3?"#e05a3a":"#7fae5a")+'"></i></span>':"")+'</div>';
+      (durNow/gearMaxDur(p.id)<=0.3?"#e05a3a":"#7fae5a")+'"></i></span>':"")+
+    /* 判明演出のレア度ラベルと✦（数はエピック2・レジェンダリー4・ミシック6） */
+    (fx?'<span class="fx-label">'+rar.name+'！</span>'+
+      [1,2,3,4,5,6].slice(0,fx.tier>=5?6:fx.tier>=4?4:2).map(function(i){
+        return '<span class="fx-spark s'+i+'">✦</span>';}).join(""):"")+
+    '</div>';
 }
 /* グリッド描画＋ドラッグ/タップ移動。
    opts:{cols,rows,placed,overflow,editable,selectedKey,hiddenKeys,maxWidth,
@@ -4006,7 +4216,7 @@ function renderGridBoard(el,opts){
   if(opts.overflow&&opts.overflow.length){
     trayHTML='<div class="overflow-label">未配置（入らない分・消えていません）</div>'+
       '<div class="overflow-tray" style="--tray:'+trayTilePx(opts.overflow.length)+'px">'+opts.overflow.map(function(p){
-        return tileHTML(p,{inTray:true,selectedKey:opts.selectedKey,selectedKeys:opts.selectedKeys});
+        return tileHTML(p,{inTray:true,selectedKey:opts.selectedKey,selectedKeys:opts.selectedKeys,revealFx:opts.revealFx});
       }).join("")+'</div>';
   }
   el.innerHTML=boardHTML+trayHTML;
@@ -4699,7 +4909,7 @@ var MISSION_POOLS={
  {id:"L6-craft",t:"職人V",d:"クラフトを22回行う",type:"craft",target:22,reward:40000},
  {id:"L6-sell",t:"大商人",d:"累計30万₽分を売却する",type:"sellValue",target:300000,reward:45000},
  {id:"L6-repair",t:"修理台完成",d:"修理台をLv3にする（アーマー修理無料）",type:"upgrade",fac:"repair",target:3,reward:50000},
- {id:"L6-dismantle",t:"分解台完成",d:"分解台をLv3にする（回収率100%・耐久無関係＋貴金属ボーナス大）",type:"upgrade",fac:"dismantle",target:3,reward:48000},
+ {id:"L6-dismantle",t:"分解台完成",d:"分解台をLv3にする（回収率90%・耐久無関係＋貴金属ボーナス大）",type:"upgrade",fac:"dismantle",target:3,reward:48000},
  {id:"L6-training",t:"訓練場完成",d:"訓練場をLv3にする（出血確率-45%）",type:"upgrade",fac:"training",target:3,reward:48000},
  {id:"L6-value",t:"伝説のレイダー",d:"売却額9万₽以上の戦利品を持って脱出する",type:"extractValue",target:90000,reward:60000},
  {id:"L6-raidkills",t:"1レイド9キル",d:"1度のレイドで合計9体倒す（スカブ＋プレイヤー）",type:"raidKills",target:9,reward:58000},
@@ -5497,6 +5707,18 @@ function playHit(own){
 }
 function playHeal(){AudioSys.noise(0.35,1200,0.15,0,"bandpass");}
 function playPickup(){AudioSys.tone(880,0.09,0.18,0,"sine",1320);}
+/* 検索でエピック以上が判明した時の専用音（β26.12.144）。
+   エピック＜レジェンダリー＜ミシックで音数・音量・長さが増える */
+function playRareReveal(tier){
+  var notes=tier>=5?[659,880,1109,1319,1760]:
+    tier>=4?[659,880,1109,1319]:[784,988,1175];
+  var vol=tier>=5?0.22:tier>=4?0.18:0.15;
+  var dur=tier>=5?0.2:tier>=4?0.12:0.1;
+  notes.forEach(function(f,i){
+    setTimeout(function(){AudioSys.tone(f,dur,vol,0,"sine");},i*30);
+  });
+  AudioSys.noise(0.18,5200,tier>=5?0.09:tier>=4?0.07:0.05,0,"highpass");
+}
 function playExtract(){[523,659,784].forEach(function(f,i){setTimeout(function(){AudioSys.tone(f,0.35,0.25,0);},i*160);});}
 function playDeath(){AudioSys.tone(220,0.9,0.4,0,"sawtooth",55);}
 
@@ -9000,8 +9222,8 @@ function renderDismantleList(){
   var rate=Math.round(dismantleRate()*100);
   $("dismantle-sub").textContent="分解台 Lv"+lv+"（素材回収率"+rate+"%"+
     (updateApplied()
-      ?(lv>=3?"・耐久無関係で破損品も満額・貴金属ボーナス大":
-        lv>=2?"・端数切り上げ・貴金属ボーナス":"・端数切り上げ")
+      ?"・端数切り上げ・耐久無関係で破損品も満タン時と同じ"+
+        (lv>=3?"・貴金属ボーナス大":lv>=2?"・貴金属ボーナス":"")
       :"、耐久が低いほど少なくなる")+
     "）。対象はスタッシュとインベントリの装備で、装備中の物は対象外です。"+
     "分解は元に戻せません。素材はスタッシュへ入ります。";
@@ -9301,6 +9523,12 @@ document.addEventListener("click",function(e){
     charEqSel=ensureChar()[eqChip.dataset.eqChip]?eqChip.dataset.eqChip:null;
     stashSelKey=null;charSelKey=null;renderStash();return;
   }
+  /* β26.12.141: ボタンの中の文字（span等）を押してもボタン本体を
+     押したことにする。修理ボタンはβ134で素材・費用をspanで囲んだ
+     ため、その文字の上（ボタンの大半）を押しても無反応になって
+     いた（PC・スマホ共通）。ほかのボタンも同じく直る */
+  var btnEl=t.closest?t.closest("button"):null;
+  if(btnEl)t=btnEl;
   if(t.dataset.craftCat){
     craftCat=t.dataset.craftCat;renderCraft();
   }else if(t.dataset.hideoutOpen){
@@ -13430,6 +13658,7 @@ function checkDoorRelock(){
    漁り画面を開いている間は移動不可で無防備（被弾・射撃で中断）。
    判明した物はタップで取る。 */
 var LOOT_COLS=6,LOOT_ROWS=5,lootBagSelKey=null,lootSelKey=null;
+var lootRevealFx={}; /* 判明直後のエピック以上演出（key->{tier,at}。β26.12.144） */
 function tryLoot(){
   if(!Raid.active||!Raid.me.alive||Raid.lootTarget||Raid.invOpen||isVaulting())return;
   var t=nearestInteractable();
@@ -13486,6 +13715,7 @@ function mergeNearbyDropPiles(pile){
   return pile;
 }
 function setupLootTarget(t){
+  lootRevealFx={}; /* 前の漁りの演出を持ち越さない */
   if(t.kind==="container"){
     var stored=Raid.containerItems[t.obj.id];
     if(!stored){
@@ -13571,7 +13801,23 @@ function updateLootReveal(now){
   var tile=t.queue.shift();
   if(tile){
     t.revealed[tile.key]=true;
-    AudioSys.tone(980,0.07,0.12,0,"sine",1240);
+    var rar=itemRarity(tile.id);
+    if(rar.tier>=3){
+      /* エピック以上は判明の瞬間に演出（光って跳ねる＋レア度表示＋
+         専用音。強さはエピック＜レジェンダリー＜ミシック） */
+      lootRevealFx[tile.key]={tier:rar.tier,at:now};
+      playRareReveal(rar.tier);
+      var fxKey=tile.key,fxTarget=t;
+      setTimeout(function(){
+        delete lootRevealFx[fxKey];
+        /* ドラッグ中に描き直すとドラッグが切れるので、その時は
+           次の描画に任せる（演出は終わった見た目のまま残るだけ） */
+        if(Raid.lootTarget===fxTarget&&!activeDragCancels.length)
+          renderLootItems();
+      },lootFxDur(rar.tier)+60);
+    }else{
+      AudioSys.tone(980,0.07,0.12,0,"sine",1240);
+    }
   }
   if(t.queue.length){
     t.nextRevealAt=now+revealMs(t.queue[0]);
@@ -13581,7 +13827,7 @@ function updateLootReveal(now){
   renderLootItems();
 }
 function cancelLoot(){
-  lootSelKey=null;lootBagSelKey=null;
+  lootSelKey=null;lootBagSelKey=null;lootRevealFx={};
   qtyParams();
   if(lootQtyParam)lootQtyParam.hide();
   var subEl=$("loot-sub");if(subEl)subEl.style.display="";
@@ -13622,7 +13868,7 @@ function renderLootItems(){
   tiles.forEach(function(p){if(!t.revealed[p.key])hidden[p.key]=true;});
   renderGridBoard($("loot-board"),{
     cols:LOOT_COLS,rows:LOOT_ROWS,placed:t.placed,overflow:t.overflow,
-    editable:false,hiddenKeys:hidden,selectedKey:lootSelKey,
+    editable:false,hiddenKeys:hidden,selectedKey:lootSelKey,revealFx:lootRevealFx,
     maxWidth:lootBoardMaxW(LOOT_COLS,LOOT_ROWS,t.overflow.length),
     /* 長押しで詳細（金額など）。離すと消え、取る操作にはならない */
     onLongPress:function(key,tile){showItemDetail(tile);},
