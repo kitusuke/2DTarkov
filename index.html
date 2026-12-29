@@ -1361,6 +1361,13 @@ function isPhoneLayout(){
         <li>ワイプ：月曜9:00（跨いで開いたままの場合は、再読み込みしないとレイドに参加できません）</li>
       </ul>
     </div>
+    <div class="patch-note"><b>β26.12.138</b>
+      <ul>
+        <li>スカブが復活しなくなった。倒したスカブは、そのマップがリセットされるまで湧き直さない（銀行の精鋭スカブも同じ）</li>
+        <li>ホストが交代したり、古い状態が遅れて届いたりしても、倒したスカブが生き返らないようになった</li>
+        <li>マップリセットで新しいスカブが配置されるのは今まで通り。射撃場の的が復活するのも今まで通り</li>
+      </ul>
+    </div>
     <div class="patch-note"><b>β26.12.137</b>
       <ul>
         <li>スカブの撃ち方を直した。交戦すると近くの壁の角・出入口・岩・車の陰に隠れて、少し待ってから顔を出してバースト射撃し、また陰へ引っ込むようになった（引っ込む間は撃たない）。遠くの遮蔽まで走っていくことも減った</li>
@@ -2729,7 +2736,13 @@ var VERSION="β26.12.88"; /* 旧リセットID用に残す（変更しない） 
    回復ドロップは残っていた分）。レイド中の持ち物・漁り画面で
    アイテムを続けてクリックすると交換されてしまうバグを修正
    （タップは選択のみ、移動・交換はドラッグだけ）。即時適用 */
-var BUILD=137;
+/* β26.12.138: スカブの復活を削除。倒したスカブはマップリセット
+   まで湧き直さない（旧: 90秒後に別場所／銀行固定は同じ場所に
+   リスポーン。ホスト交代時にrespawnAt未同期で即復活することも
+   あった）。死亡を観測した周期をdeadCycleに残し、古い状態や
+   ホスト交代でaliveに戻っても同じ周期内は死亡のままにする。
+   射撃場の的の復活は維持。即時適用 */
+var BUILD=138;
 var UPDATE_APPLY_AT=Date.UTC(2026,11,28,0,0,0); /* 2026-12-28 9:00 JST */
 function updateApplied(){return Date.now()>=UPDATE_APPLY_AT;}
 var updateDetected=false,updateDetectedVer=0;
@@ -5019,19 +5032,19 @@ var SPAWNS=[
 /* ボット配置は固定しない。銀行の精鋭2体だけ現状の位置に固定し、
    それ以外はマップのリセット周期ごとにランダム配置する
    （周期で決まるので全プレイヤーで同じ配置になる。
-   リスポーン時も固定の2体以外は別の場所に湧く）。
+   倒したスカブはリセットまで湧き直さない。β26.12.138）。
    精鋭スカブはマップ全体で最低2体（銀行の固定2体）・最大4体。
    ランダム配置の精鋭は0〜2体で周期ごとに決まり（合計2・3・4体が
    それぞれ約1/3）、増減分は中堅（tier2）で調整してスカブの総数は
    12体のまま変えない（initBots）。
    2階建ての建物（病院・事務所・商店）の中に湧く時は2階に湧くこともあり、
    初期配置ではランダム配置のうち少なくとも2体が2階に湧く（initBots）。
-   各建物のスカブは最大3体（β26.12.99。1階+2階合計。初期配置・
-   リスポーンとも上限を超えず、屋外持ち場の巡回でも満員の建物には
+   各建物のスカブは最大3体（β26.12.99。1階+2階合計。初期配置で
+   上限を超えず、屋外持ち場の巡回でも満員の建物には
    入らない。追跡・調査で集まる分は制限しない）。
    各建物の精鋭スカブは最大1体（β26.12.102。1階+2階合計。銀行だけ
-   例外で固定精鋭2体のまま。初期配置・リスポーン・屋外持ち場の
-   精鋭の巡回とも上限を超えない。追跡・調査で集まる分は制限しない）。
+   例外で固定精鋭2体のまま。初期配置・屋外持ち場の精鋭の巡回とも
+   上限を超えない。追跡・調査で集まる分は制限しない）。
    スカブは階段で階移動できる（巡回・追跡・調査とも。botNavPoint参照） */
 /* 銀行の固定精鋭は1階に1体・2階に1体（巡回も持ち場の階。randomWaypoint） */
 var BOT_FIXED_HOMES=[
@@ -9804,7 +9817,7 @@ function startRaid(){
     if(b.stepTimer==null)b.stepTimer=0;
     if(b.shootCd==null)b.shootCd=800;
     if(b.burst==null)b.burst=0;
-    if(!b.alive&&!b.respawnAt)b.respawnAt=startNow+30000;
+    if(!b.alive)b.deadCycle=cycle; /* 同じ周期では復活しない（β26.12.138） */
     b.state="patrol";b.targetId=null;b.lastKnown=null;b.waypoint=null;
     b.peek=null;b.peekCdUntil=0;b.peekSearchAt=0;b.peekLastKey=null;
   });
@@ -10413,9 +10426,11 @@ function onStateMsg(m){
   if(p.x==null){p.x=m.x;p.y=m.y;p.stepTimer=0;p.lootTimer=0;}
   /* ホストからのボット/コンテナ状態 */
   if(m.bots&&m.id===Raid.hostId&&!Raid.isHost){
+    var botCycle=mapCycleAt(Date.now());
     m.bots.forEach(function(bm){
       var b=Raid.bots.filter(function(x){return x.id===bm.id;})[0];
       if(!b){b={id:bm.id,x:bm.x,y:bm.y};Raid.bots.push(b);}
+      /* 死亡を観測した周期を覚える（β26.12.138） */
       b.tx=bm.x;b.ty=bm.y;b.angle=bm.a;b.hp=bm.hp;b.weapon=bm.w;b.alive=bm.alive;
       if(bm.maxHp!=null)b.maxHp=bm.maxHp;
       if(bm.wd!==undefined)b.weaponDur=bm.wd;
@@ -10432,6 +10447,12 @@ function onStateMsg(m){
         floor:bm.hf||0,fixed:!!bm.fx,building:bm.hb||null};
       b.building=bm.hb||null;
       if(!b.name)b.name=(b.tier>=3?"精鋭スカブ":"スカブ");
+      if(!bm.alive||bm.hp<=0)b.deadCycle=botCycle;
+      /* 古い状態・ホスト交代・旧版ホストのリスポーンでaliveに
+         戻っても、同じ周期で倒したスカブは復活させない */
+      if(b.deadCycle===botCycle){
+        b.alive=false;b.hp=0;b.bleeding=false;b.healing=false;
+      }
     });
     if(m.cont)Raid.containersLooted=m.cont;
     if(m.doors){
@@ -10538,6 +10559,13 @@ function onEventMsg(m){
       if(Raid.players[m.from])Raid.players[m.from].alive=false;
       break;
     case "botdeath":
+      /* 状態同期を待たず死亡を確定する（β26.12.138。ホストが
+         そのまま離脱・交代しても生き返らない） */
+      if(m.botId){
+        var db=Raid.bots.filter(function(b){return b.id===m.botId;})[0];
+        if(db){db.alive=false;db.hp=0;db.bleeding=false;db.healing=false;
+          db.deadCycle=mapCycleAt(Date.now());}
+      }
       killfeed(m.killerName+" ☠ "+(m.botName||"スカブ"));
       if(m.killerId===Raid.sessionId){
         Raid.stats.killBot++;
@@ -10571,8 +10599,8 @@ function applyDoors(){
 
 /* ================= ボット ================= */
 /* その建物に割り当て済みのスカブ数（β26.12.99）。
-   placedは初期配置では持ち場の一覧、リスポーンでは生存中の
-   他スカブ（持ち場の建物=building、今いる建物=currentBuilding）。
+   placedは初期配置の持ち場の一覧（持ち場の建物=building、
+   今いる建物=currentBuilding）。
    どちらか一方でもその建物なら1体と数える（両方でも1体）ので、
    持ち場が別でも今その建物にいる分まで含めて上限3体を守る */
 function botBuildingCount(placed,buildingId,exclude){
@@ -10587,8 +10615,7 @@ function botBuildingCount(placed,buildingId,exclude){
 /* その建物に割り当て済みの精鋭スカブ数（β26.12.102）。
    数え方はbotBuildingCountと同じで、持ち場か今いる建物の
    どちらか一方でもその建物なら精鋭1体と数える。
-   placedの各要素にはtierが必要（初期配置の持ち場・リスポーン時の
-   生存中スカブとも持たせる） */
+   placedの各要素にはtierが必要（初期配置の持ち場に持たせる） */
 function botBuildingEliteCount(placed,buildingId,exclude){
   var n=0;
   for(var i=0;i<placed.length;i++){
@@ -10834,7 +10861,7 @@ function initBots(){
   var randomHomes=[];
   /* 精鋭は合計2〜4体。銀行の固定2体が最低で、ランダム配置の精鋭は
      0〜（上限−固定分）体。増減分は中堅（tier2）で調整し、総数は不変。
-     リスポーンは同じtierで湧き直すので、周期中は精鋭の数が変わらない */
+     倒したスカブは周期中湧き直さない（β26.12.138） */
   var fixedElites=BOT_FIXED_HOMES.filter(function(h){
     return h.tier>=3;}).length;
   var randomElites=Math.floor(rng()*(BOT_ELITE_MAX-fixedElites+1));
@@ -10888,7 +10915,7 @@ function initBots(){
   });
 }
 function makeBot(i,home,salt){
-  /* 初期配置はリセット周期ごとに決まる（全員同じ）。リスポーン時はsaltで変える */
+  /* 初期配置はリセット周期ごとに決まる（全員同じ） */
   var rng=seedRng(hashStr("bot"+i+":"+(salt!=null?salt:mapCycleAt(Date.now()))));
   function randR(a,b){return a+rng()*(b-a);}
   var loadout=rollBotLoadout(home.tier,rng);
@@ -11851,34 +11878,11 @@ function updateBots(dt,now){
     if(!bot.home)bot.home={x:bot.x,y:bot.y,tier:bot.tier||1,
       floor:bot.floor||0,building:bot.building||null};
     if(bot.building===undefined)bot.building=bot.home.building||null;
-    if(!bot.alive){
-      if(now>bot.respawnAt){
-        /* 銀行の固定精鋭は同じ場所、それ以外は別のランダムな場所に湧く */
-        var home=bot.home;
-        if(!home.fixed){
-          /* 上限3体・精鋭1体のため、生存中の他スカブの持ち場の建物と
-             今いる建物の両方を数える（botBuildingCount／
-             botBuildingEliteCount。精鋭判定にtierも渡す） */
-          var placed=Raid.bots.filter(function(b){
-            return b!==bot&&b.alive;
-          }).map(function(b){
-            var cur=buildingAt(b.x,b.y);
-            return{x:b.x,y:b.y,floor:b.floor||0,tier:b.tier||1,
-              building:b.home?b.home.building:(b.building||null),
-              currentBuilding:cur?cur.id:null};
-          });
-          home=randomBotHome(
-            seedRng(hashStr("botrespawn:"+bot.id+":"+Date.now())),
-            bot.tier,placed);
-        }
-        var fresh=makeBot(parseInt(bot.id.slice(3)),home,"r"+Date.now());
-        /* プレイヤーの近くには湧かない（自分が1階で相手が2階なら
-           見えないので少し近くてもよい。逆は地上が見えるので従来通り） */
-        var nearLimit=((Raid.me.floor||0)===0&&(fresh.floor||0)===1)?220:500;
-        if(dist(fresh.x,fresh.y,Raid.me.x,Raid.me.y)>nearLimit){
-          Object.assign(bot,fresh);
-        }else bot.respawnAt=now+15000;
-      }
+    /* 倒したスカブはマップリセットまで復活しない（β26.12.138。
+       射撃場の的だけ上の分岐で復活する） */
+    if(!bot.alive){bot.curSpeed=0;return;}
+    if(bot.hp<=0){ /* 同期のずれでHP0のまま生きている分も死亡扱い */
+      killBot(bot,bot.lastHitId,bot.lastHitName,bot.lastHitWeapon);
       return;
     }
     ensureBotLoadout(bot);
@@ -12180,7 +12184,7 @@ function killBot(bot,fromId,fromName,weaponId){
     updateHud();
     return;
   }
-  bot.respawnAt=Date.now()+90000;
+  bot.respawnAt=0;bot.deadCycle=Raid.mapCycle;
   var loot=genBotLoot(bot);
   var corpse={id:"corpse-"+bot.id+"-"+Date.now(),x:Math.round(bot.x),y:Math.round(bot.y),
     name:bot.name,items:loot.items,gearDur:loot.gearDur,gearMag:loot.gearMag,
@@ -12188,7 +12192,7 @@ function killBot(bot,fromId,fromName,weaponId){
     expire:Math.min(Date.now()+8*60*1000,nextMapResetAt(Date.now()))};
   Raid.corpses[corpse.id]=corpse;
   Net.publish(TOPIC+"corpse/"+corpse.id,corpse,true);
-  sendEv({t:"botdeath",killerId:fromId,killerName:fromName||"?",weapon:weaponId||"",botName:bot.name,elite:bot.tier>=3?1:0});
+  sendEv({t:"botdeath",botId:bot.id,killerId:fromId,killerName:fromName||"?",weapon:weaponId||"",botName:bot.name,elite:bot.tier>=3?1:0});
   if(fromId===Raid.sessionId){
     Raid.stats.killBot++;
     missionEvent("killBot",1);
