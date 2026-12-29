@@ -249,8 +249,8 @@ body.low-h #bs-cancel{min-height:36px}
 #portrait .phone::after{content:"";position:absolute;left:50%;bottom:6px;width:16px;height:3px;border-radius:2px;background:#c8a44a;transform:translateX(-50%)}
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 @media (prefers-reduced-motion:reduce){#portrait .phone{animation:none;transform:rotate(90deg)}}
-@media (orientation:portrait){body.portrait-check #portrait{display:flex}}
-@media (max-aspect-ratio:1/1){body.portrait-check #portrait{display:flex}}
+@media (orientation:portrait){body.portrait-check:not(.phone) #portrait{display:flex}}
+@media (max-aspect-ratio:1/1){body.portrait-check:not(.phone) #portrait{display:flex}}
 /* 縦画面（URL版）でも押しやすいよう少し小さく */
 @media (orientation:portrait){
   body:not(.rotated) #stick-base{width:112px;height:112px;left:var(--raid-edge)}
@@ -1028,7 +1028,7 @@ body:not(.pc) .tabs{gap:4px;padding:6px 8px 0}
 body:not(.pc) .tab{position:relative;
   min-height:clamp(44px,calc(var(--gh)*.135),52px);
   padding:11px 2px;border-radius:12px 12px 0 0;
-  font-size:clamp(13px,calc(var(--gw)*.021),15.5px)}
+  font-size:clamp(12px,calc(var(--gw)*.019),14.5px)}
 body:not(.pc) .tab::after{content:"";position:absolute;
   left:-2px;right:-2px;top:-6px;bottom:-6px}
 body:not(.pc) .tab:active{background:#3a4630}
@@ -1367,26 +1367,70 @@ body:not(.pc).low-h #stash-detail::-webkit-scrollbar{display:none}
 body:not(.pc).low-h #stash-detail:has(.detail-btns) .detail-text{display:none}
 body:not(.pc).low-h #stash-detail .detail-btns{margin-top:auto}
 body:not(.pc).low-h .stash-side .detail-btns .hint{display:none}
+
+/* ===== β26.12.148 設定タブ・スマホ縦画面回転・ボタン配置 ===== */
+/* 起動直後3秒の回転ロック警告（スマホのみ。実画面の向きで読めるよう
+   #stage の外に置く） */
+#rotate-warn{position:fixed;inset:0;background:rgba(10,12,8,.9);z-index:9998;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;touch-action:none}
+#rotate-warn.on{display:flex}
+#rotate-warn .inner{font-size:clamp(15px,4.8vw,20px);font-weight:800;line-height:1.9;color:#f3ecd4;white-space:nowrap}
+/* 縦画面回転で画面の右側を下にする場合（既定は左側が下） */
+body.rotated.rot-right #stage{transform:rotate(-90deg) translateX(-100%)}
+body.stage-inset.rotated.rot-right #stage{left:calc(var(--inset-t) + ((var(--vw,100dvw) - var(--inset-t) - var(--inset-b)) - (var(--vh,100dvh) - var(--inset-l) - var(--inset-r)))/2);top:calc(var(--inset-r) + ((var(--vh,100dvh) - var(--inset-l) - var(--inset-r)) - (var(--vw,100dvw) - var(--inset-t) - var(--inset-b)))/2);transform:rotate(-90deg)}
+/* レイド中UI・持ち物UIの不透明度（設定タブ） */
+#scr-raid .hud,#scr-raid .tbtn,#stick-base,#stick-boundary{opacity:var(--raid-ui-opacity,1)}
+#ov-inv{opacity:var(--inv-ui-opacity,1)}
+/* マップボタン（左上、持ち物・メニューの右） */
+#btn-map-raid{position:absolute;z-index:12;touch-action:none;top:calc(var(--raid-edge) + env(safe-area-inset-top,0px));left:calc(var(--raid-edge) + 164px);width:84px;height:48px;border-radius:12px;padding:0 6px;font-size:14px}
+/* 設定で非表示にしたレイドボタン */
+body.hide-btn-inv #btn-inv,body.hide-btn-menu-raid #btn-menu-raid,body.hide-btn-map-raid #btn-map-raid,body.hide-btn-reload #btn-reload,body.hide-btn-knife #btn-knife,body.hide-btn-nade #btn-nade,body.hide-btn-loot #btn-loot,body.hide-btn-window #btn-window,body.hide-btn-action-cancel #btn-action-cancel{display:none!important}
+/* 設定タブ */
+#tab-settings .settings-panel{height:100%;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none}
+#tab-settings .settings-panel::-webkit-scrollbar{display:none}
+.set-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;align-items:start}
+@container (max-width:820px){.set-cols{grid-template-columns:1fr}}
+.set-sec{border-top:1px solid #333b29;padding:10px 0 4px;margin-top:8px}
+.set-sec:first-child{border-top:none;margin-top:0;padding-top:2px}
+.set-sec h4{margin:0 0 8px;font-size:14.5px;color:#d8dcc6}
+.set-row{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13.5px}
+.set-row label{flex:none;min-width:118px;color:#cfd6bd;font-weight:700}
+.set-row input[type=range]{flex:1;min-width:0;min-height:36px}
+.set-row .set-val{flex:none;min-width:46px;text-align:right;font-weight:800;color:#e8c96a;font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:6px;flex:1}
+.seg button{flex:1;min-height:42px;border:1px solid #55624a;background:#20261a;color:#cfd6bd;border-radius:10px;font-size:14px;font-weight:800;padding:6px 4px}
+.seg button.on{background:#c8a44a;border-color:#c8a44a;color:#1c1a10}
+.keybind-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+@container (max-width:520px){.keybind-grid{grid-template-columns:1fr}}
+.kb-row{display:flex;align-items:center;gap:8px;font-size:13px}
+.kb-row span{flex:1;min-width:0;color:#cfd6bd;font-weight:700}
+.kb-row button{flex:none;min-width:86px;min-height:38px;border:1px solid #55624a;background:#171c12;color:#f3ecd4;border-radius:9px;font-size:14px;font-weight:900;padding:4px 10px}
+.kb-row button.capturing{border-color:#c8a44a;color:#e8c96a}
+#btn-layout-preview{position:relative;width:100%;aspect-ratio:2/1;border:1px solid #55624a;border-radius:12px;overflow:hidden;touch-action:none;background:linear-gradient(to right,rgba(200,164,74,.13) 0 20%,rgba(0,0,0,0) 20%),radial-gradient(120% 130% at 50% 0%,#2c3524 0%,#141810 70%)}
+#btn-layout-preview .pv-stick{position:absolute;left:10%;bottom:16%;transform:translate(-50%,50%);width:52px;height:52px;border-radius:50%;border:2px dashed rgba(255,255,255,.3);color:#9aa48c;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.pv-chip{position:absolute;transform:translate(-50%,-50%);min-width:46px;min-height:38px;padding:4px 9px;border-radius:999px;border:2px solid rgba(255,255,255,.45);background:rgba(28,34,22,.88);color:#f0eedd;font-size:12.5px;font-weight:800;white-space:nowrap;touch-action:none;cursor:grab;z-index:2}
+.pv-chip:active{cursor:grabbing;background:rgba(200,164,74,.85);color:#1c1a10}
+.pv-chip.hidden-chip{opacity:.38;border-style:dashed;text-decoration:line-through}
+.btn-vis-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:8px}
+@container (max-width:520px){.btn-vis-grid{grid-template-columns:1fr}}
+.vis-row{display:flex;align-items:center;gap:8px;font-size:13px}
+.vis-row span{flex:1;min-width:0;color:#cfd6bd;font-weight:700}
+.vis-row button{flex:none;min-width:76px;min-height:36px;border:1px solid #55624a;background:#2c3524;color:#eef0e2;border-radius:9px;font-size:13px;font-weight:800;padding:4px 10px}
+.vis-row button.off{background:#20261a;color:#8b947c}
+.set-reset{margin-top:10px}
 </style>
 </head>
 <body>
+<div id="rotate-warn" role="alert"><div class="inner">横画面で表示されます。<br>画面回転ロックを有効にしてください。</div></div>
 <div id="portrait" role="alert" aria-live="polite"><div class="inner"><span class="phone" aria-hidden="true"></span>横画面にしてください<br><span style="font-size:13px;color:#9aa48c;font-weight:400">2Dタルコフは横画面専用です。端末を横向きにするとそのまま遊べます。</span></div></div>
 <script>
-/* 縦画面の出し分け。
-   URL版（プレビュー）: false = 縦画面ではゲーム全体を90度回転して
-   横画面として表示し、画面を一回り小さくしてスペースのUIと
-   被らないようにする（タッチ座標も回転・余白対応）。
-   スマホではURL版・index版とも画面を少し縮小して右側に寄せる
-   （β26.12.61。β26.12.74でURL版だけ右寄せをやめた。
-   余白の実寸は layoutInsets が決める）。
-   index.html書き出し版: この false を true に置換すると、PCは全画面表示
-   （スマホは上記の縮小・右寄せ）になり、縦画面で「横画面にしてください」
-   警告が全面に出てプレイできない（回転はしない）。
-   置換箇所はこの1か所だけ（下の代入文の false を true に）。
-   β26.12.139: 書き出し時に置換が漏れると、サイト版のPCでも
-   URL版の余白付き表示になって画面が小さくなっていた。単体で
-   開かれた時（Museの画面内表示でない時）は自動でindex版の
-   表示に切り替え、置換漏れでもPCは全画面になるようにした。 */
+/* 縦画面の出し分け（β26.12.148）。
+   スマホはURL版・index版とも、縦画面ではゲーム全体を90度回転して
+   横画面として表示する（横画面警告は出さない）。回転方向（画面の
+   左右どちらを下にするか）は設定タブで選べる（SETTINGS.rotSide。
+   既定は左側が下＝従来のURL版と同じ向き）。
+   PCはURL版（プレビュー）では余白付き表示＋縦画面回転、index版
+   （単体で開かれた時）では全画面で、縦長の窓では横画面警告。
+   起動直後はスマホだけ3秒間、回転ロックの警告を出す。 */
 var PORTRAIT_CHECK=true;
 try{if(window.top===window.self)PORTRAIT_CHECK=true;}catch(e){}
 /* スマホ判定: タッチ主体で短辺が小さい画面（タブレット・PCは除く） */
@@ -1394,15 +1438,72 @@ function isPhoneLayout(){
   var coarse=window.matchMedia&&window.matchMedia("(pointer:coarse)").matches;
   return (coarse||"ontouchstart" in window)&&Math.min(window.innerWidth,window.innerHeight)<=520;
 }
+/* 端末ごとの設定（画面の向き・UI不透明度・キーバインド・ボタン配置）。
+   ログイン前から回転方向が要るので、ここで先に読み込む */
+var SETTINGS_KEY="2dtk-settings-v1";
+var DEFAULT_KEYS={up:"w",down:"s",left:"a",right:"d",sprint:"shift",
+  reload:"r",grenade:"c",loot:"f",vault:"space",inv:"i",map:"m",
+  cancel:"x",scope:"v",knife:"q"};
+var SETTINGS={rotSide:"left",raidOpacity:100,invOpacity:100,
+  keys:Object.assign({},DEFAULT_KEYS),buttons:{},hidden:{}};
+try{
+  var savedSettings=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"null");
+  if(savedSettings&&typeof savedSettings==="object"){
+    if(savedSettings.rotSide==="right")SETTINGS.rotSide="right";
+    if(typeof savedSettings.raidOpacity==="number")
+      SETTINGS.raidOpacity=Math.min(100,Math.max(20,savedSettings.raidOpacity));
+    if(typeof savedSettings.invOpacity==="number")
+      SETTINGS.invOpacity=Math.min(100,Math.max(20,savedSettings.invOpacity));
+    if(savedSettings.keys&&typeof savedSettings.keys==="object")
+      Object.keys(DEFAULT_KEYS).forEach(function(k){
+        if(typeof savedSettings.keys[k]==="string"&&savedSettings.keys[k])
+          SETTINGS.keys[k]=savedSettings.keys[k];
+      });
+    if(savedSettings.buttons&&typeof savedSettings.buttons==="object")
+      SETTINGS.buttons=savedSettings.buttons;
+    if(savedSettings.hidden&&typeof savedSettings.hidden==="object")
+      SETTINGS.hidden=savedSettings.hidden;
+  }
+}catch(e){}
+function saveSettings(){
+  try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(SETTINGS));}catch(e){}
+}
+/* キー名の正規化と表示（キーバインド用） */
+function normKeyName(e){
+  if(!e||e.key==null)return "";
+  if(e.key===" ")return "space";
+  return String(e.key).toLowerCase();
+}
+function keyDisplayName(k){
+  var names={space:"Space",shift:"Shift",control:"Ctrl",alt:"Alt",
+    arrowup:"↑",arrowdown:"↓",arrowleft:"←",arrowright:"→",
+    escape:"Esc",tab:"Tab",enter:"Enter"};
+  if(names[k])return names[k];
+  return k.length===1?k.toUpperCase():k;
+}
 (function(){
-  if(!PORTRAIT_CHECK||isPhoneLayout()){
+  var phone=isPhoneLayout();
+  document.body.classList.toggle("phone",phone);
+  document.body.classList.toggle("rot-right",SETTINGS.rotSide==="right");
+  document.body.style.setProperty("--raid-ui-opacity",SETTINGS.raidOpacity/100);
+  document.body.style.setProperty("--inv-ui-opacity",SETTINGS.invOpacity/100);
+  if(!PORTRAIT_CHECK||phone){
     /* スペース版、またはスマホ: 画面を小さくする（index版PCは全画面） */
     document.body.classList.add("stage-inset");
+  }
+  /* スマホは起動直後の3秒間だけ回転ロックの警告を出す */
+  if(phone){
+    var warn=document.getElementById("rotate-warn");
+    if(warn){
+      warn.classList.add("on");
+      setTimeout(function(){warn.classList.remove("on");},3000);
+    }
   }
   if(!PORTRAIT_CHECK)return;
   document.body.classList.add("portrait-check");
   function checkPortrait(){
-    var portrait=window.innerHeight>=window.innerWidth;
+    /* スマホは回転表示するので警告は出さない（PCの縦長窓だけ） */
+    var portrait=window.innerHeight>=window.innerWidth&&!isPhoneLayout();
     var el=document.getElementById("portrait");
     if(el)el.classList.toggle("on",portrait);
     document.documentElement.classList.toggle("portrait-lock",portrait);
@@ -1450,6 +1551,22 @@ function isPhoneLayout(){
         <li id="li-reset-login">マップリセット：A :00/:10/:20…／B :05/:15/:25…（出撃時は残り時間の長い方へ）</li>
         <li id="li-reset-lose">脱出すれば戦利品を持ち帰れる</li>
         <li>ワイプ：月曜9:00（跨いで開いたままの場合は、再読み込みしないとレイドに参加できません）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.148</b>
+      <ul>
+        <li>スマホ版も「横画面にしてください」の警告を出さず、縦画面のまま横画面表示するようになった。起動直後の3秒間だけ「横画面で表示されます。画面回転ロックを有効にしてください。」と出るので、回転ロックを有効にして端末を横向きに持って遊んでほしい</li>
+        <li>メニューに「設定」タブが増えた。スマホの縦画面で画面の左右どちらを下にするか、レイド中UIの不透明度、持ち物UIの不透明度を選べる</li>
+        <li>設定タブでPCのキーバインド変更と、スマホのレイドボタンの配置変更・非表示もできるようになった（ボタンはプレビュー画面でドラッグして動かす）</li>
+        <li>レイド画面の左上にマップボタンが増えた。PCでは持ち物を開いていなくてもMキーでマップが開く（もう一度押すと閉じる）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.147</b>
+      <ul>
+        <li>アップデート検知が一人でも働くようになった（このβ26.12.147以降の版から）。今までは新しいバージョンで遊んでいる人がオンラインにいないと検知できなかったが、これからは最新バージョンの記録が残るので、その版を開いた人が閉じた後でも、古い版（β147以降）の人は検知して、再読み込み（リログ）しないとレイドに参加できなくなる</li>
+        <li>サイト版では、新しい版がアップロードされただけでも（誰も開いていなくても）β147以降の古いページが自分で気づく。開いた時と2分ごと、タブに戻った時に確認する</li>
+        <li>β146以前の古いページには遡って効かない。その場合は今まで通り、新しい版で遊んでいる人がオンラインにいる時だけ検知する。一度再読み込みしてβ147以降になれば、以後は一人でも検知できる</li>
+        <li>検知のされ方は今まで通り。今のレイドはそのまま続けられ、次の出撃から止まる。ファイル版は、誰か一度新しい版を開けば、以後は一人でも検知できる</li>
       </ul>
     </div>
     <div class="patch-note"><b>β26.12.146</b>
@@ -2369,6 +2486,7 @@ function isPhoneLayout(){
     <button class="tab" data-tab="craft">クラフト</button>
     <button class="tab" data-tab="mission">ミッション</button>
     <button class="tab" data-tab="hideout">ハイドアウト</button>
+    <button class="tab" data-tab="settings">設定</button>
   </div>
   <div class="tab-body">
     <div id="tab-raid">
@@ -2387,7 +2505,7 @@ function isPhoneLayout(){
           <li class="warn-note">💻 PCの方が操作しやすいです</li>
           <li id="li-reset-extract">リセットまでの時間が長いマップに入る。緑の円で5秒待って脱出</li>
           <li>漁り中は動けず無防備（閉じるまで移動不可）。タブ閉じ／リロードは死亡判定</li>
-          <li>PC：WASD＋マウス／Rリロード／Cグレ（長押しで爆発時間短縮・離して投げる。マウスが遠いほど遠くへ）／F漁る／Space窓を乗り越える／X回復／リロードキャンセル／I持ち物／Mマップ／Vスコープ／Qナイフ／Escメニュー</li>
+          <li id="pc-keys-hint">PC：WASD＋マウス／Rリロード／Cグレ（長押しで爆発時間短縮・離して投げる。マウスが遠いほど遠くへ）／F漁る／Space窓を乗り越える／X回復／リロードキャンセル／I持ち物／Mマップ／Vスコープ／Qナイフ／Escメニュー</li>
         </ul>
         </div>
         <button class="raid-start" id="btn-raid">レイドに出撃</button>
@@ -2456,6 +2574,43 @@ function isPhoneLayout(){
       <button class="btn primary range-enter" id="btn-range-enter">🎯 射撃場へ移動</button>
       <p class="hint" id="range-stats">弾・装備は減りません。☰メニューで武器変更／ボット追加。</p></div>
     </div>
+
+    <div id="tab-settings" style="display:none"><div class="panel settings-panel">
+      <div class="set-cols">
+       <div>
+        <div class="set-sec"><h4>📱 画面の向き（スマホ）</h4>
+          <div class="set-row"><label>縦画面のとき</label>
+            <div class="seg">
+              <button type="button" id="set-rot-left">左側を下にする</button>
+              <button type="button" id="set-rot-right">右側を下にする</button>
+            </div></div>
+          <p class="hint">縦画面で横画面表示する時の向き。横画面で持っている時は変わりません。画面回転ロックを有効にして使ってください。</p>
+        </div>
+        <div class="set-sec"><h4>👁 UIの不透明度</h4>
+          <div class="set-row"><label for="set-raid-opacity">レイド中のUI</label>
+            <input type="range" id="set-raid-opacity" min="20" max="100" step="5" value="100">
+            <span class="set-val" id="set-raid-opacity-val">100%</span></div>
+          <div class="set-row"><label for="set-inv-opacity">持ち物UI</label>
+            <input type="range" id="set-inv-opacity" min="20" max="100" step="5" value="100">
+            <span class="set-val" id="set-inv-opacity-val">100%</span></div>
+          <p class="hint">下げるほど透けて、後ろの画面が見やすくなります。</p>
+        </div>
+        <div class="set-sec"><h4>⌨️ キーバインド（PC）</h4>
+          <div class="keybind-grid" id="keybind-list"></div>
+          <p class="hint">キーのボタンを押してから、割り当てたいキーを押してください（Escで取消）。持ち物はTabでも開けます。メニューはEsc固定です。</p>
+          <button type="button" class="btn small set-reset" id="set-keys-reset">キーバインドを初期に戻す</button>
+        </div>
+       </div>
+       <div>
+        <div class="set-sec"><h4>🎮 ボタン配置（スマホ）</h4>
+          <div id="btn-layout-preview"><div class="pv-stick">移動<br>スティック</div></div>
+          <p class="hint">ボタンをドラッグして好きな場所へ動かせます（位置は目安）。窓とキャンセルは同じ場所に出るので、プレビューでは少しずらして表示しています。非表示にしたボタンはレイド中に出ません。</p>
+          <div class="btn-vis-grid" id="btn-vis-list"></div>
+          <button type="button" class="btn small set-reset" id="set-buttons-reset">ボタン配置を初期に戻す</button>
+        </div>
+       </div>
+      </div>
+    </div></div>
     <div id="tab-mission" style="display:none">
       <div class="panel mission-panel"><h3 id="mission-head">ミッション</h3><div id="mission-list"></div>
       <p class="hint">ミッションは同じワイプの間、全員共通（内容・順番とも同じ。進行状況は各自）。情報センターのLvで解放され、Lvの数だけ同時に進行できる（Lv1で1つ／Lv2で2つ／Lv3で3つ）。</p></div>
@@ -2485,6 +2640,7 @@ function isPhoneLayout(){
   <button class="tc tbtn" id="btn-loot">漁る</button>
   <button class="tbtn" id="btn-menu-raid" aria-label="メニューを開く">☰</button>
   <button class="tbtn" id="btn-inv" aria-label="持ち物を開く">🎒 持ち物</button>
+  <button class="tbtn" id="btn-map-raid" aria-label="マップを開く">🗺 マップ</button>
 </section>
 
 <!-- LOOT -->
@@ -2928,13 +3084,38 @@ var VERSION="β26.12.88"; /* 旧リセットID用に残す（変更しない） 
    ボーナスは据え置き）。craftFeeの基準（分解台Lv3の回収素材売値）
    も自動で追随するので、作って分解のループは生まれない。
    即時適用 */
-var BUILD=146;
+/* β26.12.147: アプデ検知を一人でも働くようにした。今までは
+   presence（在席、15秒更新・60秒以内の記録だけ有効）でしか
+   新しいビルドを知れず、新版で遊ぶ人がオンラインにいないと
+   古い版の人は検知できなかった。これからは
+   (1) 最新ビルド番号を retained 記録（update/latest）として
+       全ブローカー＋HTTPS経路に残し、書いた人が閉じた後でも
+       古い版が読んで検知できる（startLatestBuildCheck参照）。
+       古い版が新しい記録を上書きしないよう、知っている最新が
+       自分より新しい間は書かない。
+   (2) サイト版（http/httpsで開いている場合）は、自分のページを
+       キャッシュなしで取り直して BUILD を読み、新版が
+       アップロードされただけでも（誰も開いていなくても）
+       検知できる。ファイル版（file:）では (2) は使えないが、
+       誰か一度新版を開けば (1) で以後一人でも検知できる。
+   検知後の扱い（今のレイドは継続、次の出撃から不可）は不変。
+   即時適用 */
+/* β26.12.148: スマホ版も縦画面で横画面表示（横画面警告廃止、起動直後
+   3秒だけ回転ロック警告）。設定タブ追加（回転方向＝画面の左右どちらを
+   下にするか／レイドUI・持ち物UIの不透明度／キーバインド変更／
+   ボタン配置変更・非表示）。設定は端末ごとに保存（SETTINGS）。
+   左上にマップボタン追加、Mキーは持ち物を開いていなくてもマップ開閉。
+   即時適用 */
+var BUILD=148;
 var UPDATE_APPLY_AT=Date.UTC(2026,11,28,0,0,0); /* 2026-12-28 9:00 JST */
 function updateApplied(){return Date.now()>=UPDATE_APPLY_AT;}
 var updateDetected=false,updateDetectedVer=0;
-/* ワイプ前は検知してもレイドを止めない（記録もしない） */
+var latestKnownBuild=BUILD; /* 知っている最新ビルド（記録の上書き防止用） */
+/* ワイプ前は検知してもレイドを止めない */
 function updateBlocking(){return updateDetected&&updateApplied();}
 function noteSeenBuild(v){
+  v=+v||0;
+  if(v>latestKnownBuild)latestKnownBuild=v;
   if(!updateApplied())return;
   if(!v||v<=BUILD||updateDetected)return;
   updateDetected=true;updateDetectedVer=v;
@@ -3000,16 +3181,25 @@ function layoutInsets(){
   var phone=isPhoneLayout();
   document.body.classList.toggle("stage-inset",!PORTRAIT_CHECK||phone);
   document.body.classList.toggle("phone",phone);
-  if(!PORTRAIT_CHECK&&ROTATED){
-    /* URL版・縦画面回転: 実画面の上=ゲーム左、下=ゲーム右。
-       スマホは実画面の上側にホストUI分の黒余白が入るため、ゲーム左
-       （実画面の上）の余白を小さく、ゲーム右（実画面の下）の余白を
-       大きくして、はっきり実画面の上方向へ寄せる（β26.12.74。
-       β26.12.73で少し左に戻したがまだ下寄りで、下端のログアウトが
-       見切れていた。左右余白の合計は従来通り＝画面サイズ不変） */
-    INSET.l=phone?Math.min(28,H*0.035):Math.min(52,H*0.07);
-    INSET.r=phone?(Math.min(160,H*0.185)-Math.min(28,H*0.035)):Math.min(80,H*0.11);
-    INSET.t=INSET.b=phone?Math.min(20,W*0.045):Math.min(16,W*0.03);
+  document.body.classList.toggle("rot-right",SETTINGS.rotSide==="right");
+  if(ROTATED){
+    /* 縦画面回転: 実画面の上下左右の余白をゲーム座標の余白へ写す。
+       左側を下（既定）: ゲーム左=実画面の上、右=下、上=右、下=左。
+       右側を下: ゲーム左=実画面の下、右=上、上=左、下=右。
+       URL版はホストUI分、実画面の下の余白を大きくして上へ寄せる
+       （β26.12.74。index版スマホはホストUIがないので小さい余白） */
+    var right=SETTINGS.rotSide==="right";
+    var topM,botM,sideM;
+    if(!PORTRAIT_CHECK){
+      topM=phone?Math.min(28,H*0.035):Math.min(52,H*0.07);
+      botM=phone?(Math.min(160,H*0.185)-Math.min(28,H*0.035)):Math.min(80,H*0.11);
+      sideM=phone?Math.min(20,W*0.045):Math.min(16,W*0.03);
+    }else{
+      topM=16;botM=20;sideM=16;
+    }
+    INSET.l=right?botM:topM;
+    INSET.r=right?topM:botM;
+    INSET.t=INSET.b=sideM;
   }else if(!PORTRAIT_CHECK){
     /* URL版・横画面: 上下はスペースのUI分。スマホは右寄せをやめて
        左右中央に置く（β26.12.74。左右余白の合計は従来通りで画面サイズ不変） */
@@ -3043,8 +3233,12 @@ function layoutInsets(){
    回転時: gameX=clientY-ゲーム左余白（実画面の上余白）,
            gameY=(画面幅-ゲーム上余白)-clientX */
 function toGameXY(cx,cy){
-  return ROTATED?{x:cy-INSET.l,y:(VIEW.w-INSET.t)-cx}
-                :{x:cx-INSET.l,y:cy-INSET.t};
+  if(!ROTATED)return{x:cx-INSET.l,y:cy-INSET.t};
+  /* 左側を下: gameX=clientY-上余白, gameY=(画面幅-右余白)-clientX
+     右側を下: gameX=(画面高-下余白)-clientY, gameY=clientX-左余白 */
+  return SETTINGS.rotSide==="right"
+    ?{x:(VIEW.h-INSET.l)-cy,y:cx-INSET.t}
+    :{x:cy-INSET.l,y:(VIEW.w-INSET.t)-cx};
 }
 /* getBoundingClientRect（実画面座標）をゲーム座標の矩形に変換 */
 function rectGame(r){
@@ -3054,8 +3248,11 @@ function rectGame(r){
 }
 function updateRotation(){
   refreshView();
-  ROTATED=!PORTRAIT_CHECK&&VIEW.h>VIEW.w;
+  /* スマホはindex版でも縦画面回転。PCはURL版だけ回転し、
+     index版PCの縦長窓は横画面警告（portrait-check側） */
+  ROTATED=VIEW.h>VIEW.w&&(!PORTRAIT_CHECK||isPhoneLayout());
   document.body.classList.toggle("rotated",ROTATED);
+  document.body.classList.toggle("rot-right",SETTINGS.rotSide==="right");
   layoutInsets();
 }
 updateRotation(); /* 最初の描画から右寄せの固定位置で出す */
@@ -5897,6 +6094,10 @@ var Net={
            しれないので、そのブローカーの記録の新しさは未確認に戻す
            （購読し直したretainedが届いたら記録し直される） */
         if(typeof acctForgetBroker==="function")acctForgetBroker(b.name);
+        /* β26.12.147: つながりたてのブローカーのretained（最新
+           ビルド記録）を受け取る前に自分の版で上書きしないよう、
+           接続時刻を控えて少し待ってから書く */
+        if(typeof noteBrokerConnected==="function")noteBrokerConnected();
         if(typeof publishPresence==="function")publishPresence();
         if(typeof publishSessionLock==="function")publishSessionLock(true);
         /* 購読を張り直す */
@@ -6087,6 +6288,7 @@ function renderOnline(){
 function startPresence(){
   if(presenceStarted)return;
   presenceStarted=true;
+  startLatestBuildCheck(); /* β26.12.147: 一人でもアプデ検知 */
   sessionIdReady.then(function(){
     Net.subscribe(TOPIC+"presence/+",function(topic,m){
       var id=topic.split("/").pop();
@@ -6107,6 +6309,114 @@ function startPresence(){
     setInterval(publishPresence,15000);
     setInterval(renderOnline,5000);
     renderOnline();
+  });
+}
+/* ================= アプデ検知（一人でも働く版・β26.12.147） =================
+   (1) 最新ビルド記録: update/latest に {ver,ts} を retained で残す。
+       presence と違い鮮度は見ないので、書いた人が閉じた後でも
+       古い版が一人で読んで検知できる。MQTT全ブローカーと
+       HTTPS経路（shiftr）の両方へ書き、両方から読む
+       （WebSocketが止まるPCでもHTTPSだけで成立する）。
+       自分より新しい版を知っている間は絶対に書かない
+       （古い版が新しい記録を上書きして消すのを防ぐ）。
+       逆に古い記録が残っていたら自分の版で直す（自己修復）。
+       つながりたてのブローカーでは retained が届く前に書くと
+       上書きしてしまうため、接続後しばらくは書くのを待つ。
+   (2) 自分のページ確認: http/httpsで開いている場合だけ、
+       同じページをキャッシュなしで取り直して var BUILD= を読む。
+       サイト版に新版がアップロードされただけでも、誰も開いて
+       いなくても検知できる。BUILD が見つかった時点で読み込みを
+       打ち切るので、ページ全体はダウンロードしない。
+       file:（ダウンロードしたファイル版）では使えない。
+   限界: 公開ブローカー前提のため、記録自体の偽造・削除は
+   防げない（presence 時代から同じ。友達同士前提）。 */
+var latestBuildStarted=false,latestBuildTimer=null;
+var lastBrokerConnectAt=0,lastOwnPageCheckAt=0;
+function latestBuildTopic(){return TOPIC+"update/latest";}
+function noteBrokerConnected(){
+  lastBrokerConnectAt=Date.now();
+  if(latestBuildStarted)schedulePublishLatestBuild(10000);
+}
+function schedulePublishLatestBuild(delay){
+  if(latestBuildTimer)clearTimeout(latestBuildTimer);
+  latestBuildTimer=setTimeout(function(){
+    latestBuildTimer=null;publishLatestBuild();
+  },delay);
+}
+function publishLatestBuild(){
+  if(latestKnownBuild>BUILD)return; /* 新しい記録を古い版で上書きしない */
+  if(Date.now()-lastBrokerConnectAt<8000){
+    /* つながりたてのブローカーのretainedを受け取るまで待つ */
+    schedulePublishLatestBuild(9000);return;
+  }
+  var rec={ver:BUILD,ts:Date.now()};
+  Net.publish(latestBuildTopic(),rec,true);
+  httpBrokerPut(latestBuildTopic(),rec);
+}
+function onLatestBuildRecord(m){
+  if(!m||!m.ver)return;
+  var v=+m.ver||0;
+  if(v>BUILD){noteSeenBuild(v);return;}
+  if(v&&v<BUILD)schedulePublishLatestBuild(1000); /* 古い記録を直す */
+}
+function checkLatestBuildHttp(){
+  return httpBrokerGet(latestBuildTopic()).then(function(r){
+    if(r.ok)onLatestBuildRecord(r.msg);
+  });
+}
+function checkOwnPageBuild(){
+  if(location.protocol!=="http:"&&location.protocol!=="https:")return;
+  var now=Date.now();
+  if(now-lastOwnPageCheckAt<60000)return; /* 取り直しは最短1分間隔 */
+  lastOwnPageCheckAt=now;
+  fetch("?_upd="+now,{cache:"no-store",credentials:"same-origin"})
+  .then(function(r){
+    if(!r.ok)return 0;
+    var ct=(r.headers&&r.headers.get("content-type"))||"";
+    if(ct&&ct.indexOf("text/html")<0)return 0;
+    if(r.body&&r.body.getReader&&typeof TextDecoder!=="undefined"){
+      var reader=r.body.getReader(),dec=new TextDecoder(),tail="",read=0;
+      var step=function(){
+        return reader.read().then(function(res){
+          if(res.done)return 0;
+          read+=res.value.length;
+          var buf=tail+dec.decode(res.value,{stream:true});
+          var m=buf.match(/var BUILD=(\d+);/);
+          if(m){try{reader.cancel();}catch(e){}return +m[1];}
+          if(read>800000){try{reader.cancel();}catch(e){}return 0;}
+          tail=buf.slice(-32); /* チャンク境界で割れた場合に備える */
+          return step();
+        });
+      };
+      return step();
+    }
+    return r.text().then(function(t){
+      var m=t.match(/var BUILD=(\d+);/);
+      return m?+m[1]:0;
+    });
+  }).then(function(v){
+    if(v)noteSeenBuild(v);
+  }).catch(function(){});
+}
+function startLatestBuildCheck(){
+  if(latestBuildStarted)return;
+  latestBuildStarted=true;
+  Net.subscribe(latestBuildTopic(),function(topic,m){
+    onLatestBuildRecord(m);
+  });
+  checkLatestBuildHttp();
+  checkOwnPageBuild();
+  /* retained（MQTT・HTTPSとも）を受け取る前に自分の版で
+     上書きしないよう、最初の書き込みは少し待つ */
+  schedulePublishLatestBuild(10000);
+  setInterval(function(){
+    /* HTTPS側の記録を先に読んでから書く（新しい記録があったら
+       publishLatestBuild側の判定で書かない） */
+    checkLatestBuildHttp().then(function(){publishLatestBuild();});
+    if(!document.hidden)checkOwnPageBuild();
+  },120000);
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden){checkLatestBuildHttp();checkOwnPageBuild();}
   });
 }
 /* ================= 同時ログイン禁止（セッションロック） =================
@@ -7475,6 +7785,7 @@ function renderMenu(){
   else if(tabName==="craft")renderCraft();
   else if(tabName==="mission")renderMissions();
   else if(tabName==="hideout")renderHideout();
+  else if(tabName==="settings"){if(typeof renderSettings==="function")renderSettings();}
   else renderRaidSummary();
 }
 function bestStashGearDur(id){
@@ -12536,6 +12847,7 @@ function damageMe(dmg,fromId,fromName,weaponId){
   spawnParticles(me.x,me.y,"#c0392b",6);
   if(Raid.lootTarget)cancelLoot();
   if(Raid.invOpen)closeInv(); /* 被弾したら持ち物を閉じて反応できるように */
+  else if(Raid.mapOpen)closeMap(); /* マップ単体表示も同様 */
   updateHud();
   if(me.hp<=0)dieInRaid(fromId,fromName,weaponId);
 }
@@ -12803,33 +13115,40 @@ function setupInput(){
     window.addEventListener("pointercancel",function(e){end(e,false);});
   })();
   document.addEventListener("keydown",function(e){
-    Input.keys[e.key.toLowerCase()]=true;
+    var k=normKeyName(e);
+    Input.keys[k]=true;
     if(!Raid.active)return;
     var tag=e.target&&e.target.tagName;
     var typing=tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT";
-    if(e.key.toLowerCase()==="r")startReload();
-    /* Cグレ（β26.12.106）: 押している間は爆発までの残り時間が
-       減っていき、離した時に投げる（keyup側）。マウスが中心から
-       離れているほど遠くへ（pcGrenadePower、離した時点の位置で判定）。
+    if(typing&&k!=="escape")return;
+    var KB=SETTINGS.keys;
+    /* 割り当てたキーはブラウザ側の動作（スクロール等）を止める */
+    if(Object.keys(KB).some(function(a){return KB[a]===k;}))e.preventDefault();
+    if(k===KB.reload)startReload();
+    /* グレ: 押している間は爆発までの残り時間が減っていき、離した時に
+       投げる（keyup側）。マウスが中心から離れているほど遠くへ
+       （pcGrenadePower、離した時点の位置で判定）。
        押しっぱなしの連投と入力欄での誤爆は防ぐ */
-    if(e.key.toLowerCase()==="c"&&!e.repeat&&!typing&&!e.isComposing)
+    if(k===KB.grenade&&!e.repeat&&!e.isComposing)
       startNadeCook("pc");
-    /* Fは漁る・扉だけ（窓は含めない）。押しっぱなしの連打でも暴発しない */
-    if(e.key.toLowerCase()==="f"&&!e.repeat&&!typing&&!e.isComposing)tryLoot();
-    /* 窓の乗り越えはSpace専用（β26.12.41でFから分離） */
-    if((e.code==="Space"||e.key===" ")&&!typing){
-      e.preventDefault(); /* スクロール・ボタン起動を止める */
-      if(!e.repeat&&!e.isComposing)tryVault();
+    /* 漁る・扉だけ（窓は含めない）。押しっぱなしの連打でも暴発しない */
+    if(k===KB.loot&&!e.repeat&&!e.isComposing)tryLoot();
+    /* 窓の乗り越え。Spaceは割り当てが変わってもスクロール・
+       ボタン起動だけは止める */
+    if(k===KB.vault||k==="space"){
+      e.preventDefault();
+      if(k===KB.vault&&!e.repeat&&!e.isComposing)tryVault();
     }
-    if(e.key.toLowerCase()==="i"||e.key==="Tab"){e.preventDefault();toggleInv();}
-    if(e.key.toLowerCase()==="m"&&Raid.invOpen&&!e.repeat){
+    if(k===KB.inv||e.key==="Tab"){e.preventDefault();toggleInv();}
+    /* マップは持ち物を開いていなくても開閉できる（β26.12.148） */
+    if(k===KB.map&&!e.repeat){
       if(Raid.mapOpen)closeMap();else openMap();
     }
-    /* Xで回復／リロードキャンセル（持ち物を開いている間も有効） */
-    if(e.key.toLowerCase()==="x"&&!e.repeat&&!typing&&!e.isComposing)cancelHealOrReload();
-    if(e.key.toLowerCase()==="v"&&!e.repeat)toggleScope();
-    if(e.key.toLowerCase()==="q"&&!e.repeat)toggleKnife();
-    if(e.key==="Escape"&&!e.repeat){
+    /* 回復／リロードキャンセル（持ち物を開いている間も有効） */
+    if(k===KB.cancel&&!e.repeat&&!e.isComposing)cancelHealOrReload();
+    if(k===KB.scope&&!e.repeat)toggleScope();
+    if(k===KB.knife&&!e.repeat)toggleKnife();
+    if(k==="escape"&&!e.repeat){
       if($("ov-raidmenu").classList.contains("on"))
         $("ov-raidmenu").classList.remove("on");
       else if(Raid.mapOpen)closeMap();
@@ -12840,11 +13159,12 @@ function setupInput(){
     }
   });
   document.addEventListener("keyup",function(e){
-    Input.keys[e.key.toLowerCase()]=false;
-    /* Cグレ: 離したら投げる。手の中で爆発済み／キャンセル済みの
+    var k=normKeyName(e);
+    Input.keys[k]=false;
+    /* グレ: 離したら投げる。手の中で爆発済み／キャンセル済みの
        時は投げない（nadeHoldSpent）。入力欄で押した場合も cook は
        始まっていないので何も起きない */
-    if(e.key.toLowerCase()==="c"&&Raid.active){
+    if(k===SETTINGS.keys.grenade&&Raid.active){
       if(nadeCook&&nadeCook.source==="pc"){
         var fuse=finishNadeCook();
         throwGrenade(Raid.aimAngle,pcGrenadePower(),fuse);
@@ -12852,7 +13172,7 @@ function setupInput(){
     }
     /* Spaceを離した時のボタン起動（フォーカス中のボタン）も止める */
     var tag=e.target&&e.target.tagName;
-    if(Raid.active&&(e.code==="Space"||e.key===" ")&&
+    if(Raid.active&&k==="space"&&
        tag!=="INPUT"&&tag!=="TEXTAREA"&&tag!=="SELECT")e.preventDefault();
   });
 }
@@ -13660,7 +13980,7 @@ function checkDoorRelock(){
 var LOOT_COLS=6,LOOT_ROWS=5,lootBagSelKey=null,lootSelKey=null;
 var lootRevealFx={}; /* 判明直後のエピック以上演出（key->{tier,at}。β26.12.144） */
 function tryLoot(){
-  if(!Raid.active||!Raid.me.alive||Raid.lootTarget||Raid.invOpen||isVaulting())return;
+  if(!Raid.active||!Raid.me.alive||Raid.lootTarget||Raid.invOpen||Raid.mapOpen||isVaulting())return;
   var t=nearestInteractable();
   if(!t)return;
   if(t.kind==="door"){tryUnlock(t.room);return;} /* 扉はリロード・回復中でも開けられる */
@@ -14116,6 +14436,7 @@ function toggleInv(){
 function openInv(){
   if(!Raid.active||!Raid.me||!Raid.me.alive||isVaulting())return;
   cancelAimHold();
+  closeMap(); /* マップ単体表示から持ち物へ切り替える */
   if(Raid.lootTarget)cancelLoot();
   Raid.invOpen=true;
   renderInv();
@@ -14129,11 +14450,14 @@ function closeInv(){
   if(el)el.classList.remove("on");
   clearDragGhosts(); /* ドラッグ中に閉じても表示を残さない */
 }
-/* マップは持ち物から開く。現在位置と向き、建物・脱出地点・窓だけを表示し、
+/* マップは持ち物からでも、左上のマップボタン／Mキー単体でも開く
+   （β26.12.148）。現在位置と向き、建物・脱出地点・窓だけを表示し、
    敵（ボット／他プレイヤー）の位置は表示しない。開いている間も無防備。 */
 function openMap(){
   if(Raid.range){centerMsg("射撃場ではマップは使えない",1600);return;}
-  if(!Raid.active||!Raid.me||!Raid.me.alive||!Raid.invOpen)return;
+  if(!Raid.active||Raid.ended||!Raid.me||!Raid.me.alive||Raid.lootTarget||isVaulting())return;
+  if($("ov-raidmenu").classList.contains("on"))return;
+  cancelAimHold();
   Raid.mapOpen=true;
   Raid.lastMapDrawAt=performance.now();
   drawMap();
@@ -14931,17 +15255,17 @@ function raidStep(now,dt,isLast){
   /* --- 移動 --- */
   var mx=0,my=0;
   if(Input.isPC){
-    if(Input.keys["w"])my-=1;
-    if(Input.keys["s"])my+=1;
-    if(Input.keys["a"])mx-=1;
-    if(Input.keys["d"])mx+=1;
+    if(Input.keys[SETTINGS.keys.up])my-=1;
+    if(Input.keys[SETTINGS.keys.down])my+=1;
+    if(Input.keys[SETTINGS.keys.left])mx-=1;
+    if(Input.keys[SETTINGS.keys.right])mx+=1;
     var L=Math.hypot(mx,my);
     if(L>0){mx/=L;my/=L;}
     updateAimFromScreen(Input.mouseX,Input.mouseY);
   }else{
     mx=Input.stickX;my=Input.stickY;
   }
-  if(Raid.invOpen){mx=0;my=0;} /* 持ち物／マップを開いている間は無防備（移動・射撃不可） */
+  if(Raid.invOpen||Raid.mapOpen){mx=0;my=0;} /* 持ち物／マップを開いている間は無防備（移動・射撃不可） */
   /* 漁り画面を開いている間は移動不可（β26.12.89。検索中・検索後とも。
      移動入力で漁りは中断されず、その場で止まったままになる） */
   if(Raid.lootTarget){mx=0;my=0;}
@@ -14951,7 +15275,7 @@ function raidStep(now,dt,isLast){
   var mag=Math.min(1,Math.hypot(mx,my));
   /* スティックを強く倒すとダッシュ、通常は歩き（PCはShift）。
      歩き・ダッシュとも従来（272/178/118）の70%（β26.12.51） */
-  var sprint=Input.isPC?(Input.keys["shift"]&&mag>0):mag>0.8;
+  var sprint=Input.isPC?(Input.keys[SETTINGS.keys.sprint]&&mag>0):mag>0.8;
   var tx=0,ty=0;
   if(me.alive&&mag>0.14){
     var speed=sprint?190.4:(mag>0.45?124.6:82.6);
@@ -15054,10 +15378,11 @@ function raidStep(now,dt,isLast){
      DOM更新は描画する最後のステップだけ（追いつき中の
      中間ステップや裏タブでは触らない。β26.12.100） */
   if(!Input.isPC&&isLast&&!document.hidden){
-    var canAct=me.alive&&!Raid.range&&!Raid.lootTarget&&!Raid.invOpen&&!vaulting;
+    var canAct=me.alive&&!Raid.range&&!Raid.lootTarget&&!Raid.invOpen&&!Raid.mapOpen&&!vaulting;
     /* 回復中・リロード中は左下にキャンセルボタン（窓ボタンと同じ位置）を
        優先表示し、ラベルを切り替える（β26.12.121）。持ち物・漁りを
        開いている間も出しておく（閉じればすぐ押せる） */
+    setDisplayIfChanged($("btn-map-raid"),Raid.range?"none":"block");
     var healing=me.alive&&performance.now()<Raid.healUntil;
     var reloading=me.alive&&performance.now()<Raid.reloadUntil;
     var cancelMode=healing?"heal":(reloading?"reload":null);
@@ -15077,7 +15402,8 @@ function raidStep(now,dt,isLast){
     var winNear=canAct&&!cancelMode&&performance.now()>=(Raid.vaultCooldownUntil||0)?
       nearestWindow():null;
     setDisplayIfChanged($("btn-window"),winNear?"block":"none");
-    var winOn=!!winNear||!!cancelMode;
+    var winOn=(!!winNear&&!SETTINGS.buttons.window&&!SETTINGS.hidden.window)||
+      (!!cancelMode&&!SETTINGS.buttons.cancel&&!SETTINGS.hidden.cancel);
     if(Raid._winOn!==winOn||
        $("scr-raid").classList.contains("window-on")!==winOn){
       Raid._winOn=winOn;
@@ -15091,7 +15417,7 @@ function raidStep(now,dt,isLast){
     }
     var btn=$("btn-loot");
     setDisplayIfChanged(btn,near?"block":"none");
-    var lootOn=!!near;
+    var lootOn=!!near&&!SETTINGS.buttons.loot&&!SETTINGS.hidden.loot;
     if(Raid._lootOn!==lootOn||
        $("scr-raid").classList.contains("loot-on")!==lootOn){
       Raid._lootOn=lootOn;
@@ -16870,7 +17196,7 @@ function openRaidMenu(){
       "ボット討伐 "+Raid.stats.killBot+" / プレイヤー討伐 "+Raid.stats.killPlayer+"<br>"+
       "戦利品の売却額目安 "+fmtMoney(backpackValue())+"<br>"+
       "脱出地点はマップ端の緑の円（緑の三角が方向）"+
-      (Input.isPC?"<br>操作: WASD＋マウス / Rリロード / Cグレ（長押しで爆発時間短縮・離して投げる。マウスが遠いほど遠くへ） / F漁る / Space窓 / X回復／リロードキャンセル / I持ち物 / Mマップ / Vスコープ / Qナイフ / Esc閉じる":"");
+      (Input.isPC?"<br>操作: "+pcKeysHintText():"");
     $("raidmenu-missions").style.display="";
     $("raidmenu-missions").innerHTML=raidMenuMissionsHtml();
     $("btn-raidmenu-close").textContent="レイドに戻る";
@@ -16879,6 +17205,199 @@ function openRaidMenu(){
     quitBtn2.className="btn danger";
   }
   $("ov-raidmenu").classList.add("on");
+}
+
+/* ================= 設定（β26.12.148） =================
+   画面の向き・UI不透明度・キーバインド・ボタン配置/非表示。
+   SETTINGS 本体と保存は冒頭スクリプト（ログイン前の回転に必要）。 */
+var KEY_DEFS=[
+  ["up","上へ移動"],["down","下へ移動"],["left","左へ移動"],["right","右へ移動"],
+  ["sprint","ダッシュ"],["reload","リロード"],["grenade","グレネード"],
+  ["loot","漁る／開ける"],["vault","窓を乗り越える"],["inv","持ち物"],
+  ["map","マップ"],["cancel","回復／リロードキャンセル"],
+  ["scope","スコープ"],["knife","ナイフ切替"]
+];
+var BUTTON_DEFS=[
+  {id:"inv",el:"btn-inv",label:"🎒 持ち物",chip:"持ち物",def:{x:7,y:9}},
+  {id:"menu",el:"btn-menu-raid",label:"☰ メニュー",chip:"☰",def:{x:18,y:9}},
+  {id:"map",el:"btn-map-raid",label:"🗺 マップ",chip:"マップ",def:{x:29,y:9}},
+  {id:"reload",el:"btn-reload",label:"リロード",chip:"リロード",def:{x:94,y:30}},
+  {id:"knife",el:"btn-knife",label:"🔪 ナイフ",chip:"ナイフ",def:{x:94,y:48}},
+  {id:"nade",el:"btn-nade",label:"グレネード",chip:"グレ",def:{x:94,y:67}},
+  {id:"loot",el:"btn-loot",label:"漁る",chip:"漁る",def:{x:88,y:91}},
+  {id:"window",el:"btn-window",label:"🪟 窓を乗り越える",chip:"窓",def:{x:10,y:91}},
+  {id:"cancel",el:"btn-action-cancel",label:"✖ 回復／リロードキャンセル",chip:"キャンセル",def:{x:10,y:78}}
+];
+function pcKeysHintText(){
+  var K=SETTINGS.keys;
+  return keyDisplayName(K.up)+keyDisplayName(K.left)+keyDisplayName(K.down)+
+    keyDisplayName(K.right)+"＋マウス／"+keyDisplayName(K.sprint)+"ダッシュ／"+
+    keyDisplayName(K.reload)+"リロード／"+keyDisplayName(K.grenade)+
+    "グレ（長押しで爆発時間短縮・離して投げる。マウスが遠いほど遠くへ）／"+
+    keyDisplayName(K.loot)+"漁る／"+keyDisplayName(K.vault)+"窓を乗り越える／"+
+    keyDisplayName(K.cancel)+"回復／リロードキャンセル／"+
+    keyDisplayName(K.inv)+"持ち物／"+keyDisplayName(K.map)+"マップ／"+
+    keyDisplayName(K.scope)+"スコープ／"+keyDisplayName(K.knife)+
+    "ナイフ／Escメニュー";
+}
+function applyButtonLayout(){
+  BUTTON_DEFS.forEach(function(b){
+    var el=$(b.el);if(!el)return;
+    document.body.classList.toggle("hide-"+b.el,!!SETTINGS.hidden[b.id]);
+    var pos=SETTINGS.buttons[b.id];
+    if(pos&&typeof pos.x==="number"&&typeof pos.y==="number"){
+      el.style.left=pos.x+"%";el.style.top=pos.y+"%";
+      el.style.right="auto";el.style.bottom="auto";
+      el.style.transform="translate(-50%,-50%)";
+      el.style.borderRadius="16px";
+      el.style.borderLeft="";el.style.borderBottom="";
+    }else{
+      el.style.left="";el.style.top="";el.style.right="";el.style.bottom="";
+      el.style.transform="";el.style.borderRadius="";
+      el.style.borderLeft="";el.style.borderBottom="";
+    }
+  });
+}
+function applySettings(){
+  document.body.style.setProperty("--raid-ui-opacity",SETTINGS.raidOpacity/100);
+  document.body.style.setProperty("--inv-ui-opacity",SETTINGS.invOpacity/100);
+  document.body.classList.toggle("rot-right",SETTINGS.rotSide==="right");
+  updateRotation();
+  if(typeof resizeCanvas==="function")resizeCanvas();
+  applyButtonLayout();
+  var hint=$("pc-keys-hint");
+  if(hint)hint.textContent="PC："+pcKeysHintText();
+}
+var capturingKeyAction=null;
+function renderSettings(){
+  $("set-rot-left").classList.toggle("on",SETTINGS.rotSide!=="right");
+  $("set-rot-right").classList.toggle("on",SETTINGS.rotSide==="right");
+  $("set-raid-opacity").value=SETTINGS.raidOpacity;
+  $("set-raid-opacity-val").textContent=SETTINGS.raidOpacity+"%";
+  $("set-inv-opacity").value=SETTINGS.invOpacity;
+  $("set-inv-opacity-val").textContent=SETTINGS.invOpacity+"%";
+  KEY_DEFS.forEach(function(d){
+    var btn=document.querySelector('[data-kb="'+d[0]+'"]');
+    if(!btn)return;
+    btn.classList.toggle("capturing",capturingKeyAction===d[0]);
+    btn.textContent=capturingKeyAction===d[0]?"キーを押して…":
+      keyDisplayName(SETTINGS.keys[d[0]]);
+  });
+  BUTTON_DEFS.forEach(function(b){
+    var chip=document.querySelector('[data-pv-chip="'+b.id+'"]');
+    if(chip){
+      var pos=SETTINGS.buttons[b.id]||b.def;
+      chip.style.left=pos.x+"%";chip.style.top=pos.y+"%";
+      chip.classList.toggle("hidden-chip",!!SETTINGS.hidden[b.id]);
+    }
+    var vis=document.querySelector('[data-vis-btn="'+b.id+'"]');
+    if(vis){
+      var hidden=!!SETTINGS.hidden[b.id];
+      vis.textContent=hidden?"非表示":"表示中";
+      vis.classList.toggle("off",hidden);
+      vis.setAttribute("aria-label",b.label+"を"+(hidden?"表示する":"非表示にする"));
+    }
+  });
+}
+function setupSettings(){
+  /* キーバインド一覧 */
+  $("keybind-list").innerHTML=KEY_DEFS.map(function(d){
+    return '<div class="kb-row"><span>'+d[1]+'</span>'+
+      '<button type="button" data-kb="'+d[0]+'" aria-label="'+d[1]+
+      'のキーを変更"></button></div>';
+  }).join("");
+  document.querySelectorAll("[data-kb]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      capturingKeyAction=capturingKeyAction===btn.dataset.kb?null:btn.dataset.kb;
+      renderSettings();
+    });
+  });
+  document.addEventListener("keydown",function(e){
+    if(!capturingKeyAction)return;
+    e.preventDefault();e.stopPropagation();
+    var k=normKeyName(e);
+    if(k==="escape"||k==="dead"){capturingKeyAction=null;renderSettings();return;}
+    if(!k||e.isComposing)return;
+    /* 既に使われているキーなら入れ替える */
+    var action=capturingKeyAction,old=SETTINGS.keys[action];
+    KEY_DEFS.forEach(function(d){
+      if(d[0]!==action&&SETTINGS.keys[d[0]]===k)SETTINGS.keys[d[0]]=old;
+    });
+    SETTINGS.keys[action]=k;
+    capturingKeyAction=null;
+    saveSettings();applySettings();renderSettings();
+  },true);
+  $("set-keys-reset").addEventListener("click",function(){
+    SETTINGS.keys=Object.assign({},DEFAULT_KEYS);
+    capturingKeyAction=null;
+    saveSettings();applySettings();renderSettings();
+  });
+  /* 画面の向き */
+  $("set-rot-left").addEventListener("click",function(){
+    SETTINGS.rotSide="left";saveSettings();applySettings();renderSettings();
+  });
+  $("set-rot-right").addEventListener("click",function(){
+    SETTINGS.rotSide="right";saveSettings();applySettings();renderSettings();
+  });
+  /* 不透明度 */
+  $("set-raid-opacity").addEventListener("input",function(e){
+    SETTINGS.raidOpacity=+e.target.value;
+    $("set-raid-opacity-val").textContent=SETTINGS.raidOpacity+"%";
+    saveSettings();applySettings();
+  });
+  $("set-inv-opacity").addEventListener("input",function(e){
+    SETTINGS.invOpacity=+e.target.value;
+    $("set-inv-opacity-val").textContent=SETTINGS.invOpacity+"%";
+    saveSettings();applySettings();
+  });
+  /* ボタン配置プレビュー（ドラッグ） */
+  var preview=$("btn-layout-preview");
+  BUTTON_DEFS.forEach(function(b){
+    var chip=document.createElement("button");
+    chip.type="button";chip.className="pv-chip";chip.textContent=b.chip;
+    chip.dataset.pvChip=b.id;
+    chip.setAttribute("aria-label",b.label+"ボタンの位置をドラッグで変更");
+    preview.appendChild(chip);
+    var dragId=null;
+    chip.addEventListener("pointerdown",function(e){
+      e.preventDefault();dragId=e.pointerId;
+      try{chip.setPointerCapture(e.pointerId);}catch(err){}
+    });
+    chip.addEventListener("pointermove",function(e){
+      if(e.pointerId!==dragId)return;
+      var r=rectGame(preview.getBoundingClientRect());
+      var p=toGameXY(e.clientX,e.clientY);
+      var x=clamp((p.x-r.left)/r.width*100,3,97);
+      var y=clamp((p.y-r.top)/r.height*100,5,95);
+      SETTINGS.buttons[b.id]={x:Math.round(x*10)/10,y:Math.round(y*10)/10};
+      chip.style.left=x+"%";chip.style.top=y+"%";
+      applyButtonLayout();
+    });
+    function endDrag(e){
+      if(e.pointerId!==dragId)return;
+      dragId=null;saveSettings();
+    }
+    chip.addEventListener("pointerup",endDrag);
+    chip.addEventListener("pointercancel",endDrag);
+  });
+  /* 表示／非表示 */
+  $("btn-vis-list").innerHTML=BUTTON_DEFS.map(function(b){
+    return '<div class="vis-row"><span>'+b.label+'</span>'+
+      '<button type="button" data-vis-btn="'+b.id+'"></button></div>';
+  }).join("");
+  document.querySelectorAll("[data-vis-btn]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var id=btn.dataset.visBtn;
+      if(SETTINGS.hidden[id])delete SETTINGS.hidden[id];
+      else SETTINGS.hidden[id]=true;
+      saveSettings();applyButtonLayout();renderSettings();
+    });
+  });
+  $("set-buttons-reset").addEventListener("click",function(){
+    SETTINGS.buttons={};SETTINGS.hidden={};
+    saveSettings();applyButtonLayout();renderSettings();
+  });
+  renderSettings();
 }
 /* β26.12.103: ボタンの反応を速くする。
    スマホでは click（指を離した時）まで待たず、触れた瞬間
@@ -16901,7 +17420,7 @@ function setupFastButtons(){
     if(btn.classList.contains("tab")||btn.classList.contains("eq-chip"))return;
     if(ownPointer[btn.id]||btn.id==="btn-raid-quit")return;
     if(btn.closest("#mission-list,#hideout-list,#dismantle-list,"+
-      ".saved-accounts,#ov-admin"))return;
+      ".saved-accounts,#ov-admin,.settings-panel"))return;
     e.preventDefault();
     btn.classList.add("fast-pressed");
     setTimeout(function(){btn.classList.remove("fast-pressed");},180);
@@ -16930,6 +17449,8 @@ function init(){
   detectPC();
   setupFastButtons();
   setupInput();
+  setupSettings();
+  applySettings();
   resizeCanvas();
   function onViewportChange(){
     updateRotation();detectPC();resizeCanvas();
@@ -16966,7 +17487,7 @@ function init(){
   document.querySelectorAll(".tab").forEach(function(tab){
     function activateTab(){
       document.querySelectorAll(".tab").forEach(function(t){t.classList.toggle("on",t===tab);});
-      ["raid","stash","trader","craft","mission","hideout"].forEach(function(name){
+      ["raid","stash","trader","craft","mission","hideout","settings"].forEach(function(name){
         $("tab-"+name).style.display=name===tab.dataset.tab?"":"none";
       });
       renderMenu();
@@ -17017,6 +17538,10 @@ function init(){
   $("btn-inv").addEventListener("click",function(){AudioSys.init();toggleInv();});
   $("btn-inv-close").addEventListener("click",closeInv);
   $("btn-map-open").addEventListener("click",openMap);
+  $("btn-map-raid").addEventListener("click",function(){
+    AudioSys.init();
+    if(Raid.mapOpen)closeMap();else openMap();
+  });
   $("btn-map-close").addEventListener("click",closeMap);
   $("btn-dismantle-close").addEventListener("click",closeDismantle);
   setupAdmin();
