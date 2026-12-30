@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="color-scheme" content="dark">
-<meta name="build" content="160"><!-- β26.12.160: index更新確認用。var BUILD と合わせる -->
+<meta name="build" content="161"><!-- β26.12.161: index更新確認用。var BUILD と合わせる -->
 <link rel="icon" href="data:,">
 <title>2Dタルコフ</title>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -1761,6 +1761,13 @@ function keyDisplayName(k){
         <li id="li-reset-login">マップリセット：A :00/:10/:20…／B :05/:15/:25…（出撃時は残り時間の長い方へ）</li>
         <li id="li-reset-lose">脱出すれば戦利品を持ち帰れる</li>
         <li>ワイプ：月曜9:00（跨いで開いたままの場合は、再読み込みしないとレイドに参加できません）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β26.12.161</b>
+      <ul>
+        <li>精鋭スカブが手持ちのグレネードを使うようになった。グレを1〜2個持っていて、物陰に隠れて見えなくなった相手をあぶり出す時や、少し距離がある時に投げてくることがある。投げる前に一瞬構えて「💣投げる！」と出て、ピンを抜く音もするので、その間に物陰を変えるか距離を取ること</li>
+        <li>投げたグレは手持ちから減る。倒した時に死体から出るグレは、精鋭スカブについては使わずに残っていた分だけになった（通常・中堅スカブは今まで通り）</li>
+        <li>射撃場の精鋭ボットもグレを投げてくる（射撃場では手持ちは減らない）。避け方の練習にどうぞ</li>
       </ul>
     </div>
     <div class="patch-note"><b>β26.12.160</b>
@@ -3629,7 +3636,7 @@ var VERSION="β26.12.88"; /* 旧リセットID用に残す（変更しない） 
    未配置トレイのタイルにも hiddenKeys を渡すよう直した
    （今までは探索前でもトレイだけ中身が見えていた）。即時適用。
    ※バージョンを上げる時は head の meta build も合わせる */
-var BUILD=160; /* headのmeta buildと合わせる */
+var BUILD=161; /* headのmeta buildと合わせる */
 var UPDATE_APPLY_AT=Date.UTC(2026,11,28,0,0,0); /* 2026-12-28 9:00 JST */
 function updateApplied(){return Date.now()>=UPDATE_APPLY_AT;}
 var updateDetected=false,updateDetectedVer=0;
@@ -6497,6 +6504,15 @@ function playBotHealSound(x,y,floor){
   var sp=spatial(x,y,210,floor);
   if(sp.vol<=0)return;
   AudioSys.noise(0.35,1200,0.15*sp.vol,sp.pan,"bandpass","amb");
+}
+/* 精鋭スカブがグレのピンを抜く音（β26.12.161。投げる前の
+   構えの合図。近くなら聞こえる） */
+function playBotNadeSound(x,y,floor){
+  var sp=spatial(x,y,300,floor);
+  if(sp.vol<=0)return;
+  AudioSys.noise(0.05,3200,0.22*sp.vol,sp.pan,"highpass","amb");
+  AudioSys.tone(2100,0.07,0.10*sp.vol,sp.pan,"square",1500,"amb");
+  if(sp.fd)addCue(x,y,"loot",sp.vol,sp.fd,300);
 }
 /* 窓の乗り越え音（ボット分）。方向・距離・壁越しで変わる */
 function playVaultSound(x,y,floor){
@@ -11092,7 +11108,10 @@ function genBotLoot(bot){
   }
   if(Math.random()<0.25)
     items[priceWeightedPick(Math.random,[["can",1],["vodka",1],["watch",1]])]=1;
-  if(Math.random()<0.18)items.grenade=1;
+  /* 精鋭のグレは手持ちに残っていた分だけ（β26.12.161。
+     投げてしまっていたら出ない）。通常・中堅は今まで通り抽選 */
+  if(bot.tier>=3){if(bot.nades>0)items.grenade=bot.nades;}
+  else if(Math.random()<0.18)items.grenade=1;
   if(bot.tier>=3&&Math.random()<0.18)items.precious_metal=1;
   else if(bot.tier>=2&&Math.random()<0.06)items.precious_metal=1;
   /* リュックだけは従来通り抽選（上位ほど落としにくい） */
@@ -11470,6 +11489,7 @@ function spawnRangeBot(tier){
     reserveAmmo:loadout.reserveAmmo,armor:loadout.armor,armorDur:loadout.armorDur,
     helmet:loadout.helmet,helmetDur:loadout.helmetDur,
     meds:loadout.meds,healKind:null,healUntil:0,healCdUntil:0,healCheckAt:0,
+    nades:loadout.nades||0,nadeWindUntil:0,nadeCheckAt:0,
     bleeding:false,bleedAcc:0,lastHitId:null,lastHitName:"",lastHitWeapon:"",
     tier:tier,alive:true,floor:0,building:null,
     name:elite?"精鋭スカブ":"スカブ",state:"combat",waypoint:null,
@@ -11787,6 +11807,9 @@ function publishState(force){
            「🩹回復中」表示のため） */
         md:b.meds?[b.meds.bandage||0,b.meds.medkit||0]:[0,0],
         hl:b.healKind?1:0,
+        /* 手持ちのグレと投擲の構え（β26.12.161。ホスト交代と
+           「💣投げる！」表示のため） */
+        ng:b.nades||0,nw:(b.nadeWindUntil&&b.nadeWindUntil>now)?1:0,
         alive:b.alive,f:b.floor||0,
         tier:b.tier,hx:b.home?Math.round(b.home.x):Math.round(b.x),
         hy:b.home?Math.round(b.home.y):Math.round(b.y),
@@ -11860,6 +11883,8 @@ function onStateMsg(m){
       if(bm.bl!=null)b.bleeding=!!bm.bl;
       if(bm.md)b.meds={bandage:bm.md[0]||0,medkit:bm.md[1]||0};
       if(bm.hl!=null)b.healing=!!bm.hl;
+      if(bm.ng!=null)b.nades=bm.ng;
+      if(bm.nw!=null)b.nadeWinding=!!bm.nw;
       if(bm.f!=null)b.floor=bm.f;
       if(bm.tier!=null)b.tier=bm.tier;
       if(bm.hx!=null)b.home={x:bm.hx,y:bm.hy,tier:bm.tier||b.tier||1,
@@ -11870,7 +11895,7 @@ function onStateMsg(m){
       /* 古い状態・ホスト交代・旧版ホストのリスポーンでaliveに
          戻っても、同じ周期で倒したスカブは復活させない */
       if(b.deadCycle===botCycle){
-        b.alive=false;b.hp=0;b.bleeding=false;b.healing=false;
+        b.alive=false;b.hp=0;b.bleeding=false;b.healing=false;b.nadeWinding=false;
       }
     });
     if(m.cont)Raid.containersLooted=m.cont;
@@ -11943,7 +11968,9 @@ function onEventMsg(m){
       if(m.from!==Raid.sessionId)playReload(false,m.x,m.y,m.f||0,m.w);
       break;
     case "nade":
-      if(m.from!==Raid.sessionId)spawnGrenade(m.x,m.y,m.a,m.power,m.from,m.name,m.f||0,clamp(m.fuse||1500,50,1500));
+      /* kf/kn はスカブが投げた時の投擲者（β26.12.161。ホストの
+         プレイヤーが投げた扱いにしない） */
+      if(m.from!==Raid.sessionId)spawnGrenade(m.x,m.y,m.a,m.power,m.kf||m.from,m.kn||m.name,m.f||0,clamp(m.fuse||1500,50,1500));
       break;
     case "phit":
       /* 2階と地上は交戦できない（階が違う命中は無効） */
@@ -11985,7 +12012,7 @@ function onEventMsg(m){
          そのまま離脱・交代しても生き返らない） */
       if(m.botId){
         var db=Raid.bots.filter(function(b){return b.id===m.botId;})[0];
-        if(db){db.alive=false;db.hp=0;db.bleeding=false;db.healing=false;
+        if(db){db.alive=false;db.hp=0;db.bleeding=false;db.healing=false;db.nadeWinding=false;
           db.deadCycle=mapCycleAt(Date.now());}
       }
       killfeed(m.killerName+" ☠ "+(m.botName||"スカブ"));
@@ -12214,11 +12241,14 @@ function rollBotLoadout(tier,rng){
   if(tier>=3&&rng()<0.3)meds.bandage++;
   if(tier>=3){if(rng()<0.35)meds.medkit=1;}
   else if(tier>=2&&rng()<0.08)meds.medkit=1;
+  /* 手持ちのグレ（β26.12.161）: 精鋭だけが1〜2個持っていて、
+     戦闘中に投げることがある。死体に出る分は残っていた数だけ */
+  var nades=tier>=3?1+(rng()<0.3?1:0):0;
   return{weapon:weapon,
     weaponDur:isGear(weapon)?Math.max(1,Math.round(gearMaxDur(weapon)*(0.55+rng()*0.45))):null,
     mag:WEAPONS[weapon].mag,reserveAmmo:reserveAmmo,
     armor:armor,armorDur:wornDur(armor),
-    helmet:helmet,helmetDur:wornDur(helmet),meds:meds};
+    helmet:helmet,helmetDur:wornDur(helmet),meds:meds,nades:nades};
 }
 /* 旧ホストから引き継いだ／同期で欠けた装備フィールドを補う */
 function ensureBotLoadout(bot){
@@ -12229,6 +12259,7 @@ function ensureBotLoadout(bot){
     bot.reserveAmmo=lo.reserveAmmo;
     if(bot.armor===undefined){bot.armor=lo.armor;bot.armorDur=lo.armorDur;}
     if(bot.helmet===undefined){bot.helmet=lo.helmet;bot.helmetDur=lo.helmetDur;}
+    if(bot.nades===undefined)bot.nades=lo.nades||0;
   }
   if(bot.weaponDur===undefined)
     bot.weaponDur=isGear(bot.weapon)?gearMaxDur(bot.weapon):null;
@@ -12246,6 +12277,10 @@ function ensureBotLoadout(bot){
   if(!bot.meds)bot.meds={bandage:0,medkit:0};
   if(bot.healKind===undefined){bot.healKind=null;bot.healUntil=0;
     bot.healCdUntil=0;bot.healCheckAt=0;}
+  /* 手持ちのグレ（β26.12.161）。旧ホストから引き継いだ分は
+     同期された数（ng）があればそれ、無ければ持っていない扱い */
+  if(bot.nades===undefined)bot.nades=0;
+  if(bot.nadeWindUntil===undefined){bot.nadeWindUntil=0;bot.nadeCheckAt=0;}
   return bot;
 }
 /* スカブの防具計算（プレイヤーと同じ順序）:
@@ -12368,6 +12403,7 @@ function makeBot(i,home,salt){
     reserveAmmo:loadout.reserveAmmo,armor:loadout.armor,armorDur:loadout.armorDur,
     helmet:loadout.helmet,helmetDur:loadout.helmetDur,
     meds:loadout.meds,healKind:null,healUntil:0,healCdUntil:0,healCheckAt:0,
+    nades:loadout.nades||0,nadeWindUntil:0,nadeCheckAt:0,
     bleeding:false,bleedAcc:0,lastHitId:null,lastHitName:"",lastHitWeapon:"",
     tier:home.tier,alive:true,
     floor:floor,building:home.building||null,
@@ -12409,6 +12445,9 @@ function botPerceive(bot,now){
   });
   if(seen){
     if(bot.targetId!==seen.id){bot.seeSince=now;}
+    /* 精鋭のグレは交戦直後には投げない（β26.12.161） */
+    if(bot.state!=="combat"&&(bot.tier||1)>=3)
+      bot.nadeCheckAt=Math.max(bot.nadeCheckAt||0,now+rand(2200,3800));
     bot.targetId=seen.id;
     bot.lastKnown={x:seen.x,y:seen.y,floor:seen.floor||0,t:now};
     bot.state="combat";
@@ -13284,6 +13323,122 @@ function botMaybeHeal(bot,now){
   if(Math.random()>0.55)return false; /* 必ず使うわけではない */
   return botStartHeal(bot,now);
 }
+/* ---- 精鋭スカブのグレ投擲（β26.12.161） ----
+   手持ちのグレ（1〜2個）を、物陰に隠れて見えなくなった相手を
+   あぶり出す時や、少し距離がある時に投げることがある。
+   投げる前に約0.65秒構えて止まり（「💣投げる！」表示＋ピンの
+   音）、その間は撃たないので、見えたら物陰を変える・距離を
+   取る判断ができる。爆発までの時間・威力・範囲はプレイヤーの
+   グレと同じ。壁に当たって跳ね返ってくる投げ方は、着弾位置を
+   先に計算して避ける（自爆・味方スカブへの直撃も避ける）。
+   狙いは最後に見た位置までで、見えていない相手の現在位置は
+   知らない。射撃場では手持ちは減らない */
+function botNadeAim(bot,aim,jitter){
+  var d=dist(bot.x,bot.y,aim.x,aim.y);
+  var angle=Math.atan2(aim.y-bot.y,aim.x-bot.x);
+  /* グレは初速×約0.46進んで爆発し、投げ始めに前方20ずれる
+     （PC版グレの飛距離計算と同じ） */
+  var power=clamp((d-20)/0.46,60,720);
+  if(jitter){
+    angle+=rand(-0.045,0.045);
+    power=clamp(power*rand(0.92,1.08),60,720);
+  }
+  return{angle:angle,power:power};
+}
+/* 投げたグレが爆発する位置を、実際の物理（減速・壁の跳ね返り）
+   と同じ計算で先に求める */
+function botNadeLanding(bot,angle,power){
+  var floor=bot.floor||0;
+  var x=bot.x,y=bot.y;
+  var ox=bot.x+Math.cos(angle)*20,oy=bot.y+Math.sin(angle)*20;
+  if(!pointInWall(ox,oy,4,floor)){x=ox;y=oy;}
+  var vx=Math.cos(angle)*power,vy=Math.sin(angle)*power;
+  var dt=1/30;
+  for(var i=0;i<45;i++){ /* 爆発まで1.5秒 */
+    var nx=x+vx*dt,ny=y+vy*dt;
+    vx*=Math.pow(0.12,dt);vy*=Math.pow(0.12,dt);
+    if(segHitsWall(x,y,nx,y,floor,false)||pointInWall(nx,y,4,floor))vx*=-0.4;
+    else x=nx;
+    if(segHitsWall(x,y,x,ny,floor,false)||pointInWall(x,ny,4,floor))vy*=-0.4;
+    else y=ny;
+  }
+  return{x:x,y:y};
+}
+function botNadeLandingOk(bot,aim,calc){
+  var land=botNadeLanding(bot,calc.angle,calc.power);
+  if(dist(land.x,land.y,aim.x,aim.y)>105)return false; /* 狙いに届かない */
+  if(dist(land.x,land.y,bot.x,bot.y)<145)return false; /* 自爆する */
+  for(var i=0;i<Raid.bots.length;i++){
+    var o=Raid.bots[i];
+    if(o===bot||!o.alive||(o.floor||0)!==(bot.floor||0))continue;
+    if(dist(land.x,land.y,o.x,o.y)<115)return false; /* 味方に当たる */
+  }
+  return true;
+}
+function botNadeWanted(bot,seen,lk,d,now){
+  if((lk.floor||0)!==(bot.floor||0))return false; /* 別階には投げない */
+  if(d<165||d>365)return false; /* 近すぎると自爆、遠すぎると届かない（最大飛距離約357） */
+  if(!bot.seeSince||now-bot.seeSince<1800)return false; /* 交戦直後は投げない */
+  if(seen)return d>=190&&now-bot.seeSince>=2500;
+  /* 見失って少し経った時だけ（最後に見た位置へあぶり出し）。
+     長く見失ったら位置が古いので投げない */
+  var unseen=now-lk.t;
+  return lk.t>bot.seeSince&&unseen>=900&&unseen<=7000;
+}
+function botThrowNade(bot,seen,lk,now){
+  var aim=seen?{x:seen.x,y:seen.y}:{x:lk.x,y:lk.y};
+  var d=dist(bot.x,bot.y,aim.x,aim.y);
+  if(!bot.nades||(lk.floor||0)!==(bot.floor||0)||d<140||d>440){
+    bot.nadeCheckAt=now+2000;return false;
+  }
+  var calc=botNadeAim(bot,aim,true);
+  var land=botNadeLanding(bot,calc.angle,calc.power);
+  if(dist(land.x,land.y,bot.x,bot.y)<140||
+     dist(land.x,land.y,aim.x,aim.y)>135){
+    bot.nadeCheckAt=now+2000;return false; /* 跳ね返り等で危ないのでやめる */
+  }
+  if(!Raid.range)bot.nades--; /* 射撃場では減らない */
+  bot.angle=calc.angle;
+  var sx=bot.x,sy=bot.y;
+  var ox=bot.x+Math.cos(calc.angle)*20,oy=bot.y+Math.sin(calc.angle)*20;
+  if(!pointInWall(ox,oy,4,bot.floor||0)){sx=ox;sy=oy;}
+  spawnGrenade(sx,sy,calc.angle,calc.power,"bot:"+bot.id,bot.name,
+    bot.floor||0,NADE_FUSE_MS);
+  sendEv({t:"nade",x:Math.round(sx),y:Math.round(sy),
+    a:+calc.angle.toFixed(3),power:Math.round(calc.power),
+    f:bot.floor||0,fuse:NADE_FUSE_MS,kf:"bot:"+bot.id,kn:bot.name});
+  bot.burst=0;
+  bot.shootCd=Math.max(bot.shootCd||0,650); /* 投げた直後は撃たない */
+  bot.nadeCheckAt=now+rand(13000,19000); /* 次に投げるまで間を空ける */
+  /* 隠れている所から投げたら、爆発するまで顔を出さない */
+  if(bot.peek&&bot.peek.phase==="hide")
+    bot.peek.until=Math.max(bot.peek.until,now+900);
+  return true;
+}
+/* 構え中・投げた直後のフレームは true（止まって撃たない） */
+function botNadeTick(bot,seen,lk,d,now,fleeG){
+  if((bot.tier||1)<3)return false;
+  if(fleeG){bot.nadeWindUntil=0;return false;}
+  if(bot.nadeWindUntil){
+    if(now<bot.nadeWindUntil)return true;
+    bot.nadeWindUntil=0;
+    botThrowNade(bot,seen,lk,now);
+    return true;
+  }
+  if(bot.healKind||!bot.nades)return false;
+  if(now<(bot.nadeCheckAt||0))return false;
+  if(!botNadeWanted(bot,seen,lk,d,now))return false;
+  bot.nadeCheckAt=now+rand(1800,2800); /* 機会ごとに抽選する */
+  if(Math.random()>(seen?0.30:0.55))return false;
+  var aim=seen?{x:seen.x,y:seen.y}:{x:lk.x,y:lk.y};
+  if(!botNadeLandingOk(bot,aim,botNadeAim(bot,aim,false))){
+    bot.nadeCheckAt=now+rand(1200,2000);return false;
+  }
+  bot.nadeWindUntil=now+650; /* 構え（合図） */
+  bot.burst=0;
+  playBotNadeSound(bot.x,bot.y,bot.floor||0);
+  return true;
+}
 function updateBots(dt,now){
   if(!Raid.isHost)return;
   Raid.bots.forEach(function(bot){
@@ -13337,6 +13492,9 @@ function updateBots(dt,now){
       for(var gi2=0;gi2<Raid.grenades.length;gi2++){
         var gr=Raid.grenades[gi2];
         if((gr.floor||0)!==(bot.floor||0))continue;
+        /* 自分が投げた直後のグレからは逃げない（β26.12.161。
+           跳ね返って戻ってきたら逃げる） */
+        if(gr.fromId==="bot:"+bot.id&&now-(gr.thrownAt||0)<700)continue;
         var gd=dist(bot.x,bot.y,gr.x,gr.y);
         if(gd<fleeD){fleeD=gd;fleeG=gr;}
       }
@@ -13345,24 +13503,30 @@ function updateBots(dt,now){
          ピークの判定より先に決める（隠れ終わりと同時に顔を
          出してしまわないため）。近くで見つかったら中断する */
       if(fleeG&&bot.healKind)botCancelHeal(bot,now);
-      if(!bot.healKind&&!fleeG&&
+      if(fleeG)bot.nadeWindUntil=0; /* グレから逃げる時は構えをやめる */
+      if(!bot.healKind&&!fleeG&&!bot.nadeWindUntil&&
          ((bot.peek&&bot.peek.phase==="hide")||(!seen&&now-lk.t>2500)))
         botMaybeHeal(bot,now);
       if(bot.healKind&&seen&&d<170)botCancelHeal(bot,now);
       /* ピーク（遮蔽から顔を出して撃つ。β26.12.123）。
          ピークが移動を握る間は横移動・追跡より優先し、
          隠れている間は撃たない */
-      var peekMove=fleeG?null:botPeekMove(bot,seen,lk,d,now);
+      /* 精鋭のグレ投擲（β26.12.161）: 構えている間は止まって
+         撃たず、ピークの状態も進めない */
+      var nadeBusy=botNadeTick(bot,seen,lk,d,now,fleeG);
+      var peekMove=(fleeG||nadeBusy)?null:botPeekMove(bot,seen,lk,d,now);
       var canShoot=!!seen;
       if(fleeG){
         bot.peek=null;bot.peekCdUntil=now+1400;
         var fleeA=Math.atan2(bot.y-fleeG.y,bot.x-fleeG.x);
         desiredVx=Math.cos(fleeA)*205;desiredVy=Math.sin(fleeA)*205;
+      }else if(nadeBusy){
+        desiredVx=0;desiredVy=0;canShoot=false;
       }else if(peekMove){
         desiredVx=peekMove.vx;desiredVy=peekMove.vy;
         canShoot=!!seen&&peekMove.shoot;
       }
-      if(fleeG||peekMove){
+      if(fleeG||peekMove||nadeBusy){
         /* 移動は決まった。射撃は下の共通処理 */
       }else if(seen){
         /* 距離を保ちつつストレイフ */
@@ -13436,7 +13600,7 @@ function updateBots(dt,now){
         }
       }
     }else if(bot.state==="investigate"&&bot.lastKnown){
-      bot.peek=null;
+      bot.peek=null;bot.nadeWindUntil=0;
       botMaybeHeal(bot,now); /* 見失っている間に回復することも（β26.12.137） */
       /* 音のした場所へ調べに行く（別階なら階段経由） */
       var lk2=bot.lastKnown;
@@ -13455,7 +13619,7 @@ function updateBots(dt,now){
         moveA=bot.angle;speed=175;
       }
     }else{
-      bot.state="patrol";bot.peek=null;
+      bot.state="patrol";bot.peek=null;bot.nadeWindUntil=0;
       botMaybeHeal(bot,now); /* 巡回中に回復することもある（β26.12.137） */
       /* 巡回先には階もある（2階建ての持ち場なら1階・2階の両方）。
          辿り着けない巡回先は時間で切り替える（詰まり防止） */
@@ -13476,7 +13640,7 @@ function updateBots(dt,now){
     if(navNow&&navNow.vault&&(bot.floor||0)===0&&
        !(bot.unstuckUntil&&now<bot.unstuckUntil)){
       var appD=dist(bot.x,bot.y,navNow.appX,navNow.appY);
-      if(appD<40&&!bot.healKind&&now>=(bot.vaultCooldownUntil||0)){
+      if(appD<40&&!bot.healKind&&!bot.nadeWindUntil&&now>=(bot.vaultCooldownUntil||0)){
         startBotVault(bot,navNow,now);
         return;
       }
@@ -13601,7 +13765,7 @@ function botShoot(bot,target,d){
 function killBot(bot,fromId,fromName,weaponId){
   if(!bot||!bot.alive)return;
   bot.alive=false;bot.hp=0;bot.vault=null;bot.bleeding=false;
-  bot.healKind=null;bot.healUntil=0;
+  bot.healKind=null;bot.healUntil=0;bot.nadeWindUntil=0;bot.nadeWinding=false;
   if(Raid.range){
     bot.respawnAt=Date.now()+(bot.isTarget?2500:0);
     if(fromId===Raid.sessionId){
@@ -14790,6 +14954,7 @@ function throwGrenade(angle,power,fuseMs){
 function spawnGrenade(x,y,angle,power,fromId,fromName,floor,fuseMs){
   Raid.grenades.push({x:x,y:y,vx:Math.cos(angle)*power,vy:Math.sin(angle)*power,
     explodeAt:performance.now()+(fuseMs==null?NADE_FUSE_MS:fuseMs),
+    thrownAt:Date.now(),
     fromId:fromId,fromName:fromName,floor:floor||0});
 }
 function explodeGrenade(g){
@@ -17719,6 +17884,8 @@ function render(now){
     var mark=(b.floor||0)!==(me.floor||0)?" ▼1階":"";
     if(b.bleeding)mark+=" 🩸";
     if(b.healKind||b.healing)mark+=" 🩹回復中"; /* β26.12.137 */
+    if(b.nadeWinding||(b.nadeWindUntil&&b.nadeWindUntil>Date.now()))
+      mark+=" 💣投げる！"; /* β26.12.161 */
     /* 精鋭スカブは紫の服（通常スカブの茶色と見分けられるように）。
        装備中の武器・アーマー・ヘルメットも見た目に反映する */
     var bGear={armor:b.armorDur>0?b.armor:null,helmet:b.helmetDur>0?b.helmet:null};
