@@ -1,11 +1,11 @@
 <!doctype html>
-<!-- 【編集用ソース】β26.12.165。公開用index.htmlはこれをそのままコピーしたもの（β26.12.163で空白を戻した）。編集はこのファイルを直してindex.htmlへコピーすること -->
+<!-- 【編集用ソース】β27.01.11。公開用index.htmlはこれをそのままコピーしたもの（β26.12.163で空白を戻した）。編集はこのファイルを直してindex.htmlへコピーすること。バージョンはβ年.月.その月の更新回数で、月が変わったら回数は1から数え直す -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="color-scheme" content="dark">
-<meta name="build" content="165"><!-- β26.12.165: index更新確認用。var BUILD と合わせる -->
+<meta name="build" content="2701011"><!-- β27.01.11: index更新確認用。var BUILD と合わせる。BUILDは年月＋回数3桁（27年01月011回目=2701011）で、月が変わって回数がリセットされても小さくならない -->
 <link rel="icon" href="data:,">
 <title>2Dタルコフ</title>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -438,6 +438,129 @@ body.low-h .saved-accounts{margin-top:5px}
 .adm-sec{border-top:1px solid #3d4830;padding:10px 0 4px;margin-top:10px}
 .adm-sec h4{margin:0 0 4px;font-size:14px}
 #adm-status{font-size:12.5px;color:#e8c96a;line-height:1.7;white-space:pre-wrap}
+/* ===== メールボックス・管理者メール付与（β27.01.4） ===== */
+#ov-mail{z-index:47;padding:8px}
+#ov-admin{z-index:48;padding:8px}
+.dialog.mail-dialog,.dialog.admin-dialog{max-width:min(920px,calc(var(--gw,100vw) - 16px));max-height:calc(var(--gh,100dvh) - 16px);overflow-y:auto;padding:12px 14px;touch-action:pan-y;overscroll-behavior:contain}
+.mail-btn{flex:none;position:relative}
+.mail-btn .mail-badge{background:#c0392b;color:#fff;border-radius:99px;padding:0 6px;font-size:11px;font-weight:900;margin-left:2px}
+@container (max-width:760px){.mail-btn .mail-label{display:none}}
+.mail-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.mail-head h3{flex:1;margin:0;min-width:120px}
+.mail-filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 9px}
+.mail-filters .btn{min-height:34px;padding:5px 11px;font-size:12.5px}
+.mail-filters .btn.on{background:#c8a44a;border-color:#c8a44a;color:#1c1a10}
+.mail-row{display:flex;gap:9px;align-items:flex-start;background:#252d1c;border:1px solid #3d4830;border-radius:10px;padding:9px 11px;margin-bottom:7px;cursor:pointer}
+.mail-row.unread{border-color:#c8a44a;background:#2c2c1c}
+.mail-row .star-btn{flex:none;background:none;border:none;font-size:20px;line-height:1;padding:4px 2px;color:#8b947c;min-width:34px;min-height:38px}
+.mail-row .star-btn.on{color:#e8c96a}
+.mail-row .main{flex:1;min-width:0}
+.mail-row .t{font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mail-row .meta{font-size:11.5px;color:#9aa48c;line-height:1.55;margin-top:2px;word-break:break-all}
+.mail-row .attach{font-size:12px;color:#e8c96a;font-weight:700;line-height:1.55;word-break:break-all}
+.from-badge{display:inline-block;border-radius:99px;padding:0 7px;font-size:10.5px;font-weight:900;vertical-align:1px;margin-right:5px;background:#39422c;color:#d8dcc6}
+.from-badge.admin{background:#c8a44a;color:#1c1a10}
+.unread-dot{color:#ff5a4e;font-weight:900}
+.mail-detail-meta{font-size:12.5px;color:#b9c2a6;line-height:1.75;background:#171c12;border:1px solid #39422c;border-radius:10px;padding:9px 11px;margin:8px 0}
+.mail-body{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.8;background:#171c12;border:1px solid #39422c;border-radius:10px;padding:11px 12px;margin:8px 0;user-select:text;-webkit-user-select:text}
+.mail-attach-list{margin:8px 0}
+.mail-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.mail-foot .btn{flex:1;min-width:120px}
+.mail-field{margin:9px 0}
+.mail-field label{display:block;font-size:12px;color:#b9c2a6;margin-bottom:4px;font-weight:700}
+.mail-field input,.mail-field textarea,.mail-field select{width:100%;background:#171c12;color:#f0eedd;border:1px solid #454f38;border-radius:9px;padding:9px 11px;min-height:42px;font-family:inherit}
+.mail-field textarea{min-height:104px;line-height:1.65;resize:vertical;user-select:text;-webkit-user-select:text}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip-row .btn{min-height:36px;padding:6px 11px;font-size:12.5px;border-radius:99px}
+.seg-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.seg-row .btn{flex:1;min-width:96px;min-height:40px}
+.seg-row .btn.on{background:#c8a44a;border-color:#c8a44a;color:#1c1a10}
+.pick-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:7px 0}
+.pick-tools input[type=number]{width:76px;background:#10140c;color:#f0eedd;border:1px solid #454f38;border-radius:8px;padding:8px;min-height:40px;text-align:center}
+.pick-tools input[type=search]{flex:1;min-width:130px;background:#171c12;color:#f0eedd;border:1px solid #454f38;border-radius:8px;padding:8px 10px;min-height:40px}
+.pick-tools select{background:#171c12;color:#f0eedd;border:1px solid #454f38;border-radius:8px;padding:8px;min-height:40px}
+.pick-tools .btn{min-height:40px;padding:6px 11px}
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;max-height:300px;overflow-y:auto;overflow-x:hidden;padding:7px;background:#141810;border:1px solid #39422c;border-radius:10px;touch-action:pan-y;overscroll-behavior:contain}
+.pick-tile{position:relative;border:1px solid #55624a;background:#2c3524;color:#e8e6da;border-radius:9px;padding:7px 3px 6px;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pick-tile .ic{font-size:21px;line-height:1.15;pointer-events:none}
+.pick-tile .sn{font-size:11px;font-weight:800;line-height:1.15;pointer-events:none;word-break:break-all}
+.pick-tile .fn{font-size:9.5px;color:#9aa48c;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.pick-tile .have{font-size:10px;color:#cfe3b8;font-weight:700;pointer-events:none}
+.pick-tile.sel{border-color:#c8a44a;box-shadow:inset 0 0 0 2px #c8a44a;background:#3a3520}
+.pick-tile .sel-badge{position:absolute;top:3px;right:3px;background:#c8a44a;color:#1c1a10;border-radius:99px;padding:0 6px;font-size:11px;font-weight:900;pointer-events:none}
+.pick-sel{margin:8px 0}
+.pick-sel-row{display:flex;align-items:center;gap:6px;padding:6px 2px;border-bottom:1px solid #2c3524;font-size:13px}
+.pick-sel-row .tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.pick-sel-row input{width:72px;background:#10140c;color:#f0eedd;border:1px solid #454f38;border-radius:8px;padding:7px;min-height:38px;text-align:center}
+.pick-sel-row .btn{min-width:38px;min-height:38px;padding:4px 8px}
+.pick-summary{font-size:12.5px;color:#e8c96a;font-weight:800;line-height:1.65;margin:6px 0}
+/* 補填アイテム選択（β27.01.10）: 左=スタッシュのマスより少し大きい
+   マスの一覧、右=手持ちみたいな8列マス。スワイプで持っていって選択 */
+.adm-pick-wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;--adm-cell:clamp(32px,calc(var(--gw,100vw)*.055),44px);--cell:var(--adm-cell)}
+.adm-pick-col{min-width:0}
+.adm-pick-src-col{flex:1 1 230px}
+.adm-pick-hand-col{flex:none;width:calc(var(--adm-cell)*8)}
+.adm-pick-cap{font-size:12.5px;font-weight:800;color:#cfd6bd;margin:2px 0 5px;display:flex;justify-content:space-between;gap:6px}
+.adm-pick-cap .n{color:#e8c96a;white-space:nowrap}
+.adm-src-grid{display:grid;grid-template-columns:repeat(auto-fill,var(--adm-cell));grid-auto-rows:var(--adm-cell);grid-auto-flow:dense;gap:3px;max-height:calc(var(--adm-cell)*7 + 20px);overflow-y:auto;overflow-x:hidden;padding:6px;background:#141810;border:1px solid #39422c;border-radius:10px;touch-action:pan-y;overscroll-behavior:contain;align-content:start}
+.adm-src-grid .tile{position:relative;width:auto;height:auto;touch-action:none;font-family:inherit;padding:1px}
+.adm-pick-wrap .tile .ic{font-size:calc(var(--adm-cell)*.42)}
+.adm-pick-wrap .tile .tn{font-size:calc(var(--adm-cell)*.24)}
+.adm-src-grid .tile.sel{border-color:#c8a44a;box-shadow:0 0 0 2px #c8a44a inset;background:#3a3520}
+.adm-hand-scroll{max-height:calc(var(--adm-cell)*7 + 2px);overflow-y:auto;overflow-x:hidden;border-radius:8px;touch-action:pan-y;overscroll-behavior:contain}
+.adm-hand-board{width:100%;margin:0;touch-action:pan-y}
+.adm-hand-board .tile{touch-action:none}
+.adm-hand-board.over{border-color:#7fae5a;box-shadow:0 0 0 2px rgba(127,174,90,.55)}
+.adm-src-grid.over{border-color:#e8a33c;box-shadow:0 0 0 2px rgba(232,163,60,.5)}
+.adm-hand-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8b947c;font-size:12.5px;font-weight:700;pointer-events:none;text-align:center;padding:10px;line-height:1.6}
+.adm-hand-info{font-size:12px;color:#b9c2a6;line-height:1.5;margin-top:5px;min-height:18px;word-break:break-all}
+.recip-chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.recip-chip{display:inline-flex;align-items:center;gap:5px;background:#39422c;border:1px solid #55624a;border-radius:99px;padding:5px 6px 5px 11px;font-size:13px;font-weight:700}
+.recip-chip button{background:#5a2a24;color:#fff;border:none;border-radius:99px;min-width:26px;min-height:26px;font-weight:900}
+.recip-list{max-height:190px;overflow-y:auto;border:1px solid #39422c;border-radius:10px;padding:4px 9px;background:#171c12;touch-action:pan-y;overscroll-behavior:contain}
+.recip-row{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:1px solid #2c3524;font-size:14px;font-weight:700;cursor:pointer}
+.recip-row:last-child{border-bottom:none}
+.recip-row input{width:22px;height:22px;flex:none}
+.recip-row .on{color:#9fd08a;font-size:11.5px;font-weight:800}
+.preset-row{display:flex;gap:8px;align-items:center;background:#252d1c;border:1px solid #3d4830;border-radius:10px;padding:8px 10px;margin-bottom:7px;flex-wrap:wrap}
+.preset-row .main{flex:1;min-width:160px}
+.preset-row .t{font-weight:800;font-size:13.5px}
+.preset-row .meta{font-size:11.5px;color:#9aa48c;line-height:1.55;word-break:break-all}
+/* 管理者画面のタブはハイドアウト（ロビー）のタブみたいな形式（β27.01.5） */
+.adm-tabs{display:flex;gap:5px;margin:8px 0 0;flex-wrap:nowrap}
+.adm-tab{flex:1;min-width:0;border:1px solid #454f38;background:#20261a;color:#cfd6bd;border-radius:10px 10px 0 0;padding:9px 3px;font-size:13px;font-weight:700;min-height:42px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-tab.on{background:#2c3524;color:#fff;border-bottom-color:#2c3524}
+.adm-tab .tab-badge{background:#c8a44a;color:#1c1a10;border-radius:99px;padding:0 6px;font-size:11px;font-weight:900;margin-left:2px}
+.adm-pane{background:#2c3524;border:1px solid #454f38;border-radius:0 10px 10px 10px;padding:10px 12px 12px}
+.adm-pane .adm-sec{border-top-color:#454f38}
+.adm-pane .history-row,.adm-pane .preset-row{background:#252d1c}
+/* オンライン表示は色で（緑=オンライン／灰=オフライン。β27.01.5） */
+.pname-on{color:#8fe388;font-weight:800}
+.pname-off{color:#8b947c;font-weight:700}
+.on-dot{color:#57d95e;font-weight:900}
+.off-dot{color:#5c6650;font-weight:900}
+.on-label{color:#8fe388;font-size:11.5px;font-weight:800}
+.off-label{color:#8b947c;font-size:11.5px;font-weight:700}
+.from-badge.ao{background:#5aa7d6;color:#0d1a24}
+.from-badge.insurance{background:#57b368;color:#0d2012}
+/* 送信前の確認画面（β27.01.5） */
+#ov-adm-confirm{z-index:49;padding:8px}
+.confirm-kv{font-size:13px;line-height:1.8;background:#171c12;border:1px solid #39422c;border-radius:10px;padding:9px 11px;margin:8px 0;word-break:break-all}
+.confirm-kv b{color:#e8c96a}
+.log-row{background:#252d1c;border:1px solid #3d4830;border-radius:10px;padding:8px 10px;margin-bottom:7px;font-size:12.5px;line-height:1.65;word-break:break-all}
+.log-row .t{font-weight:800;font-size:13px}
+.log-row .meta{color:#9aa48c}
+.adm-row input[type=datetime-local]{color-scheme:dark}
+.adm-send{width:100%;min-height:52px;font-size:16px;margin-top:8px}
+.mail-status{font-size:12.5px;color:#e8c96a;line-height:1.7;white-space:pre-wrap;margin:7px 0}
+.mail-row.expiring{border-color:#e8a33c}
+.mail-row.expiring-soon{border-color:#e05a3a;background:#33231c}
+.expiry-warn{color:#ffb35c;font-weight:800}
+.expiry-danger{color:#ff7a5c;font-weight:900}
+.mail-blocked{margin:10px 0}
+.history-row{background:#252d1c;border:1px solid #3d4830;border-radius:10px;padding:8px 10px;margin-bottom:7px;font-size:12.5px;line-height:1.65;word-break:break-all}
+.history-row .t{font-weight:800;font-size:13px}
+.history-row .meta{color:#9aa48c}
 html.portrait-lock,html.portrait-lock body{overflow:hidden}
 .vol-row{display:flex;align-items:center;gap:10px;margin:8px 0}
 .vol-row input[type=range]{flex:1;min-height:36px}
@@ -1584,13 +1707,20 @@ body.pc .set-cols{grid-template-columns:1fr}
   -webkit-overflow-scrolling:touch}
 .login-main,.login-side,#mission-list,#hideout-list,.dialog,
 #tab-settings .settings-panel,#stash-board,#stash-detail,
-#item-detail-pop .item-detail-card{-webkit-overflow-scrolling:touch}
+#item-detail-pop .item-detail-card,
+.recip-list,.pick-grid,.adm-src-grid,.adm-hand-scroll{-webkit-overflow-scrolling:touch}
 body.rotated .login-main,body.rotated .login-side,
 body.rotated #mission-list,body.rotated #hideout-list,
 body.rotated .dialog:not(.loot-dialog):not(.inv-dialog):not(.map-dialog):not(.hideout-dialog),
 body.rotated #tab-settings .settings-panel,body.rotated #stash-detail,
 body.rotated #tab-social,body.rotated .trade-items,
-body.rotated #item-detail-pop .item-detail-card{touch-action:pan-x pan-y}
+body.rotated #item-detail-pop .item-detail-card,
+/* β27.01.10: 管理者画面のプレイヤー選択（宛先チェック一覧）が
+   この対象から漏れていて、回転表示でスクロールできなかった。
+   同じ画面内のアイテム一覧・手持ちマスも合わせて直す */
+body.rotated .recip-list,body.rotated .pick-grid,body.rotated .pick-tile,
+body.rotated .adm-src-grid,body.rotated .adm-hand-scroll,
+body.rotated .adm-hand-board{touch-action:pan-x pan-y}
 /* チュートリアル専用エリアの目標表示（β26.12.157）。
    β26.12.158: 射撃場の表示（画面上のパネル）は出さず、
    この案内もその表示と同じくらいの大きさに小さくした */
@@ -1762,6 +1892,79 @@ function keyDisplayName(k){
         <li id="li-reset-login">マップリセット：A :00/:10/:20…／B :05/:15/:25…（出撃時は残り時間の長い方へ）</li>
         <li id="li-reset-lose">脱出すれば戦利品を持ち帰れる</li>
         <li>ワイプ：月曜9:00（跨いで開いたままの場合は、再読み込みしないとレイドに参加できません）</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β27.01.11</b>
+      <ul>
+        <li>アドレナリンのサイズを1×1マスから2×2マスに変えた。2個まで重なるのは今まで通りで、効果・使用時間・価格・クラフト素材も変わらない</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β27.01.10</b>
+      <ul>
+        <li>分解の貴金属ボーナスを、分解台レベル別の確率で1回だけ抽選する形にした。Lv1で10%・Lv2で30%・Lv3で60%・Lv4で90%で、当たれば装備ごとの個数（1〜3個）の貴金属が追加される。ピストルとサブマシンガンは今まで通りボーナスなしで、固定素材は変わらない</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β27.01.9</b>
+      <ul>
+        <li>分解の回収素材を、回収率の計算から装備ごとの固定表に変えた。今の値を基準に少しずつ増える形で、ピストル・小型リュック・軽量ベスト・軽量ヘルメット以外の装備は、分解台のレベルが上がるたびに回収素材の合計が必ず増える</li>
+        <li>貴金属ボーナスは確定ではなくなった。Lv3／Lv4で今までの個数分だけ80%抽選を行い、当たった分だけ貴金属が追加される（最大個数は今まで通り。ピストルとサブマシンガンはボーナスなし）</li>
+        <li>例えばアサルトライフルはLv1で金属片2個・電子部品1個・火薬1個、Lv4で金属片5個・電子部品2個・火薬1個＋貴金属ボーナス80%×1回。分解画面と装備詳細には固定素材と抽選回数を表示する</li>
+        <li>耐久無関係で破損品も満タン時と同じなのは今まで通り。製作費は貴金属ボーナスが全当たりしても作って分解して儲からない基準のまま</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β27.01.8</b>
+      <ul>
+        <li>バージョン表記を直した。末尾の数字は「その月の更新回数」で、月が変わると1から数え直す</li>
+        <li>1月の更新をβ27.01.166〜172と表示していたが、正しくはβ27.01.1〜7だったので、パッチノートの表記も直した。今回は1月の8回目の更新でβ27.01.8</li>
+        <li>ゲームの内容・セーブデータ・操作方法は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β27.01.7</b>
+      <ul>
+        <li>アーマー修理の素材を直した。修理台Lv0は貴金属1個＋金属片1個＋布1個になった（Lv1は貴金属1個＋金属片1個、Lv2は金属片1個＋布1個、Lv3は布1個）</li>
+        <li>Lv0からLv1へ強化すると布が不要になり、レベルが上がるほど素材が減るようになった</li>
+        <li>修理費用と、ヘルメット・銃の修理素材は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β27.01.6</b>
+      <ul>
+        <li>アーマー修理の素材が変わった。修理台Lv0は金属片1個、Lv1は貴金属1個＋金属片1個、Lv2は金属片1個＋布1個、Lv3は布1個になった</li>
+        <li>Lv0は、アーマープレートのレシピ（貴金属1個＋金属片2個）より修理の方が安くなるように、金属片1個だけにした</li>
+        <li>修理費用と、ヘルメット・銃の修理素材は今まで通り。レイド中にアーマープレートを使ってアーマーを全回復するのも今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β27.01.5</b>
+      <ul>
+        <li>Aoからもゲーム内のメールボックスへメール（贈り物付き）が届くことがある。青い「Ao」バッジが目印</li>
+        <li>設定に「🎁 コード入力」が増えた。コードを入力すると特典がメールボックスに届く（1アカウントにつき1回まで）</li>
+        <li>アーマープレートのクラフト素材が、貴金属1個＋金属片2個になった</li>
+        <li>保険のアイテムは、死んだ時にスタッシュへ直接戻るのではなく、メールボックスに届くようになった。受け取り期限は1ヶ月で、ワイプを跨ぐと添付は消えるので、早めに受け取ってほしい</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β27.01.4</b>
+      <ul>
+        <li>オンライン人数の横にメールボックス（📬 メール）が増えた。未読数がバッジで表示され、プレイヤー同士や運営からのメール・贈り物が届く。送られた日時も分かる</li>
+        <li>メールにはアイテムやお金を添えて送れる（プレイヤー間はフレンドのみ。ブロックもできる）。添付は1件ずつでも「すべて受け取る」でもスタッシュに入る</li>
+        <li>受け取り期限は通常1ヶ月で、期限が近いメールは警告色になる。期限を過ぎると添付は消え、☆のないメールは消える。☆を付けたメールは本文を永久に保存できる（期限切れ表示は☆付きだけ）</li>
+        <li>メール作成では、個数を決めてアイテムをタップ／横スワイプで一つずつ選んで複数まとめて添えられる</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β27.01.3</b>
+      <ul>
+        <li>内部設定を更新した</li>
+        <li>ゲームの内容・セーブデータ・操作方法は今まで通り</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β27.01.2</b>
+      <ul>
+        <li>スカブの視野を広くした。プレイヤーの視野（半径340）の9割、約306まで見えるようになった。今までは通常・中堅スカブが約180、精鋭スカブが約214で、これからは精鋭も含めて全スカブ共通で約306</li>
+        <li>プレイヤーの視野は今まで通り。スカブの視界が壁で遮られるのも今まで通りで、壁越しにこちらの位置を知ることはない</li>
+      </ul>
+    </div>
+    <div class="patch-note"><b>β27.01.1</b>
+      <ul>
+        <li>止血できるのは包帯とアドレナリンだけになった。救急キット・軍用救急キットはHPを回復するだけで、出血は止まらない（スカブも同じ）</li>
+        <li>出血したら、まず包帯で止血してから救急キットで回復する順番が大事になった。HPが満タンで出血している時は、包帯だけ使える（救急・軍用は使えない）</li>
       </ul>
     </div>
     <div class="patch-note"><b>β26.12.165</b>
@@ -2821,6 +3024,7 @@ function keyDisplayName(k){
     <span class="online" id="menu-hp"></span>
     <span class="wipe" id="menu-wipe"></span>
     <span class="online online-toggle" id="online-menu" role="button" tabindex="0" aria-expanded="false" aria-label="オンラインのプレイヤー名一覧を開閉"></span>
+    <button class="btn small mail-btn" id="btn-mailbox" aria-label="メールボックスを開く">📬<span class="mail-label"> メール</span><span class="mail-badge" id="mail-badge" style="display:none"></span></button>
     <span class="spacer"></span>
     <button class="btn small" id="btn-sound-menu" aria-label="音量を25パーセント刻みで切り替える">🔊 音量75%</button>
     <button class="btn small" id="btn-logout">ログアウト</button>
@@ -2927,6 +3131,14 @@ function keyDisplayName(k){
     <div id="tab-settings" style="display:none"><div class="panel settings-panel">
       <div class="set-cols">
        <div>
+        <div class="set-sec"><h4>🎁 コード入力</h4>
+          <div class="set-row">
+            <input id="gift-code-input" type="text" maxlength="40" placeholder="コードを入力" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:0;background:#171c12;color:#f0eedd;border:1px solid #454f38;border-radius:8px;padding:9px 11px;min-height:42px;font-size:16px">
+            <button type="button" class="btn small" id="gift-code-redeem">受け取る</button>
+          </div>
+          <div class="mail-status" id="gift-code-status"></div>
+          <p class="hint">コードを入力すると、特典がメールボックスに届きます（オンライン人数の横の「📬 メール」から受け取ってください）。同じコードは1アカウントにつき1回だけ使えます。受け取り期限を過ぎたりワイプを跨いだりすると、添付は消えます。</p>
+        </div>
         <div class="set-sec"><h4>📖 チュートリアル</h4>
           <button type="button" class="btn primary" id="btn-tutorial-open" style="width:100%">🎯 チュートリアル（専用エリアで練習）</button>
           <p class="hint">専用エリアへ移動して、漁る→的を撃つ→スカブと戦う→回復→脱出を実際に練習できます。装備も弾も減りません。</p>
@@ -3216,8 +3428,76 @@ function keyDisplayName(k){
   <button class="btn danger" id="btn-raid-quit" style="width:100%">離脱する（装備を失う）</button>
 </div></div>
 
+<!-- MAILBOX -->
+<div class="overlay" id="ov-mail" role="dialog" aria-modal="true" aria-labelledby="mail-title"><div class="dialog mail-dialog">
+  <div class="mail-head">
+    <h3 id="mail-title">📬 メールボックス</h3>
+    <button class="btn small" id="mail-compose-open">✉️ メールを書く</button>
+    <button class="btn small" id="mail-close">閉じる</button>
+  </div>
+  <div id="mail-list-view">
+    <div class="mail-filters" id="mail-filters">
+      <button class="btn small on" data-mail-filter="all">すべて</button>
+      <button class="btn small" data-mail-filter="unread">未読</button>
+      <button class="btn small" data-mail-filter="star">☆ スター</button>
+      <button class="btn small" data-mail-filter="admin">運営</button>
+      <span style="flex:1"></span>
+      <button class="btn small" id="mail-claim-all">🎁 すべて受け取る</button>
+    </div>
+    <p class="hint" id="mail-net-hint" style="display:none">接続できていないため、新着メールはMQTT接続時に届きます。届いているメールは今すぐ読めます。</p>
+    <div id="mail-list"></div>
+    <div class="mail-blocked" id="mail-blocked"></div>
+    <p class="hint">プレイヤー間メールはフレンド同士だけ送れます。添付アイテム・お金の受け取り期限は通常1ヶ月で、期限が近いメールは警告色になります。期限を過ぎると添付は消え、☆のないメールは消えます。☆を付けたメールは本文を永久に保存できます。ワイプを跨いだ添付は消えます。</p>
+  </div>
+  <div id="mail-detail" style="display:none"></div>
+  <div id="mail-compose" style="display:none">
+    <div class="mail-field"><label for="cmp-to">宛先（プレイヤー名）</label>
+      <input id="cmp-to" maxlength="24" placeholder="相手の名前" autocomplete="off" list="cmp-to-list">
+      <datalist id="cmp-to-list"></datalist></div>
+    <div class="mail-field"><label for="cmp-title">件名</label>
+      <input id="cmp-title" maxlength="80" placeholder="件名" autocomplete="off"></div>
+    <div class="mail-field"><label for="cmp-body">本文</label>
+      <textarea id="cmp-body" maxlength="2000" placeholder="本文"></textarea></div>
+    <div class="mail-field"><label for="cmp-money">添えるお金 ₽ <span class="hint" id="cmp-have-money"></span></label>
+      <input id="cmp-money" type="number" min="0" step="100" value="0" inputmode="numeric"></div>
+    <div class="mail-field"><label>添えるアイテム（スタッシュから。個数を決めて、タップ／横スワイプで一つずつ選べます）</label>
+      <div class="pick-tools">
+        <span class="hint">1回で</span>
+        <button class="btn small" id="cmp-pick-minus" aria-label="選ぶ個数を減らす">−</button>
+        <input type="number" id="cmp-pick-qty" min="1" max="9999" step="1" value="1" inputmode="numeric" aria-label="1回で選ぶ個数">
+        <span class="hint">個</span>
+        <button class="btn small" id="cmp-pick-plus" aria-label="選ぶ個数を増やす">＋</button>
+        <button class="btn small" data-pick-quick="cmp:1">1</button>
+        <button class="btn small" data-pick-quick="cmp:5">5</button>
+        <button class="btn small" data-pick-quick="cmp:10">10</button>
+        <button class="btn small" data-pick-quick="cmp:60">60</button>
+        <button class="btn small" id="cmp-pick-mode">追加モード</button>
+        <button class="btn small" id="cmp-pick-clear">選択クリア</button>
+      </div>
+      <div class="pick-tools">
+        <input type="search" id="cmp-pick-search" placeholder="アイテム名で検索" autocomplete="off">
+        <select id="cmp-pick-cat" aria-label="アイテムの種類">
+          <option value="all">すべて</option><option value="weapon">武器</option>
+          <option value="ammo">弾薬</option><option value="med">回復・グレ</option>
+          <option value="gear">装備</option><option value="material">素材</option>
+          <option value="valuable">貴重品</option><option value="key">鍵</option>
+        </select>
+      </div>
+      <div class="pick-grid" id="cmp-pick-grid"></div>
+      <div class="pick-sel" id="cmp-pick-sel"></div>
+      <div class="pick-summary" id="cmp-pick-summary"></div>
+      <p class="hint">プレイヤー間メールはフレンドにだけ送れます。保険加入中の銃・装備は添えられません。送るとスタッシュから減り、相手が受け取るまでメールボックスに保管されます（期限1ヶ月・ワイプを跨ぐと消えます）。相手がフレンドを外している／ブロックしている場合は届きません。</p>
+    </div>
+    <div class="mail-status" id="cmp-status"></div>
+    <div class="mail-foot">
+      <button class="btn" id="cmp-cancel">一覧へ戻る</button>
+      <button class="btn primary" id="cmp-send" style="width:auto">✉️ 送信する</button>
+    </div>
+  </div>
+</div></div>
+
 <!-- ADMIN -->
-<div class="overlay" id="ov-admin"><div class="dialog">
+<div class="overlay" id="ov-admin"><div class="dialog admin-dialog">
   <h3>管理者画面</h3>
   <div id="adm-lock">
     <div class="adm-row"><label>管理者コード</label>
@@ -3226,40 +3506,229 @@ function keyDisplayName(k){
     <div class="sub" id="adm-lock-msg"></div>
   </div>
   <div id="adm-panel" style="display:none">
-    <div class="adm-sec"><h4>アカウント一覧</h4>
-      <div class="adm-row"><button class="btn small" id="adm-refresh">一覧を更新</button>
-      <input id="adm-search" placeholder="名前で検索" style="flex:1">
-      <span class="hint" id="adm-self-info"></span></div>
-      <div id="adm-list"></div>
+    <div class="adm-tabs" role="tablist" aria-label="管理者画面のタブ">
+      <button class="adm-tab on" data-adm-tab="mail">📬 メール付与</button>
+      <button class="adm-tab" data-adm-tab="player">👤 プレイヤー</button>
+      <button class="adm-tab" data-adm-tab="template">🗂 テンプレ</button>
+      <button class="adm-tab" data-adm-tab="schedule">⏰ 予約・履歴<span class="tab-badge" id="adm-sched-badge" style="display:none"></span></button>
+      <button class="adm-tab" data-adm-tab="log">🧾 操作ログ</button>
     </div>
-    <div class="adm-sec"><h4>対象プレイヤー</h4>
-      <div class="adm-row"><label>名前</label><input id="adm-target" style="flex:1" placeholder="プレイヤー名"></div>
+    <div id="adm-tab-mail" class="adm-pane">
+      <div class="adm-sec" style="border-top:none;margin-top:0;padding-top:2px"><h4>宛先</h4>
+        <div class="seg-row" id="adm-mail-mode">
+          <button class="btn small on" data-adm-mode="one">1人に送る</button>
+          <button class="btn small" data-adm-mode="multi">複数人に送る</button>
+          <button class="btn small" data-adm-mode="all">全員に送る</button>
+        </div>
+        <div id="adm-mail-one-wrap">
+          <div class="adm-row"><label>名前</label>
+            <input id="adm-mail-to" style="flex:1" placeholder="プレイヤー名" autocomplete="off" list="adm-mail-to-list">
+            <span id="adm-one-online"></span>
+            <datalist id="adm-mail-to-list"></datalist></div>
+          <p class="hint"><span class="on-dot">●</span> <span class="pname-on">緑の名前</span>＝オンライン中　<span class="off-dot">●</span> <span class="pname-off">灰色の名前</span>＝オフライン（次回ログイン時に届きます）</p>
+        </div>
+        <div id="adm-mail-multi-wrap" style="display:none">
+          <div class="recip-chips" id="adm-multi-chips"></div>
+          <div class="adm-row">
+            <input id="adm-multi-search" type="search" placeholder="名前で検索してチェック" style="flex:1" autocomplete="off">
+          </div>
+          <div class="recip-list" id="adm-multi-list"></div>
+          <div class="adm-row">
+            <input id="adm-multi-add-name" placeholder="一覧にない名前を追加" style="flex:1" autocomplete="off">
+            <button class="btn small" id="adm-multi-add-btn">宛先に追加</button>
+          </div>
+        </div>
+        <p class="hint" id="adm-mail-all-note" style="display:none">全プレイヤー（自分を含む）のメールボックスに届きます。あとから登録した人には届きません。</p>
+      </div>
+      <div class="adm-sec"><h4>アイテム（補填）</h4>
+        <div class="pick-tools">
+          <span class="hint">1回で</span>
+          <button class="btn small" id="adm-pick-minus" aria-label="選ぶ個数を減らす">−</button>
+          <input type="number" id="adm-pick-qty" min="1" max="9999" step="1" value="1" inputmode="numeric" aria-label="1回で選ぶ個数">
+          <span class="hint">個</span>
+          <button class="btn small" id="adm-pick-plus" aria-label="選ぶ個数を増やす">＋</button>
+          <button class="btn small" data-pick-quick="adm:1">1</button>
+          <button class="btn small" data-pick-quick="adm:5">5</button>
+          <button class="btn small" data-pick-quick="adm:10">10</button>
+          <button class="btn small" data-pick-quick="adm:60">60</button>
+          <button class="btn small" data-pick-quick="adm:150">150</button>
+          <button class="btn small" id="adm-pick-clear">選択クリア</button>
+        </div>
+        <p class="hint">スタッシュと同じ操作です。個数を決めて、左の一覧からアイテムをスワイプで右の手持ちみたいなマスへ持っていくと選択できます。手持ちから一覧へ戻すとその個数だけ減ります。タップでも追加でき、手持ちの中では並び替えもできます。</p>
+        <div class="pick-tools">
+          <input type="search" id="adm-pick-search" placeholder="アイテム名で検索" autocomplete="off">
+          <select id="adm-pick-cat" aria-label="アイテムの種類">
+            <option value="all">すべて</option><option value="weapon">武器</option>
+            <option value="ammo">弾薬</option><option value="med">回復・グレ</option>
+            <option value="gear">装備</option><option value="material">素材</option>
+            <option value="valuable">貴重品</option><option value="key">鍵</option>
+          </select>
+        </div>
+        <div class="adm-pick-wrap" id="adm-pick-wrap">
+          <div class="adm-pick-col adm-pick-src-col">
+            <div class="adm-pick-cap"><span>アイテム一覧</span><span class="n" id="adm-src-count"></span></div>
+            <div class="adm-src-grid" id="adm-pick-grid"></div>
+          </div>
+          <div class="adm-pick-col adm-pick-hand-col">
+            <div class="adm-pick-cap"><span>🎒 手持ち（選択中）</span><span class="n" id="adm-hand-count"></span></div>
+            <div class="adm-hand-scroll" id="adm-hand-scroll"><div id="adm-pick-hand"></div></div>
+            <div class="adm-hand-info" id="adm-hand-info"></div>
+          </div>
+        </div>
+        <div class="pick-sel" id="adm-pick-sel"></div>
+        <div class="pick-summary" id="adm-pick-summary"></div>
+        <div class="adm-row"><label>添えるお金 ₽</label>
+          <input type="number" id="adm-mail-money" min="0" step="1000" value="0" inputmode="numeric" style="width:150px">
+          <button class="btn small" data-adm-money-quick="10000">+1万</button>
+          <button class="btn small" data-adm-money-quick="50000">+5万</button>
+          <button class="btn small" data-adm-money-quick="0">0にする</button>
+        </div>
+      </div>
+      <div class="adm-sec"><h4>添える文（定型文は1タップ。あとから自由に編集できます）</h4>
+        <div class="chip-row" id="adm-template-chips"></div>
+        <div class="mail-field"><label for="adm-mail-title">件名</label>
+          <input id="adm-mail-title" maxlength="80" placeholder="件名" autocomplete="off"></div>
+        <div class="mail-field"><label for="adm-mail-body">本文</label>
+          <textarea id="adm-mail-body" maxlength="2000" placeholder="本文"></textarea></div>
+        <div class="adm-row"><label>受け取り期限（補填などの添付）</label>
+          <select id="adm-mail-expiry">
+            <option value="30" selected>1ヶ月（通常）</option>
+            <option value="1">1日</option>
+            <option value="3">3日</option>
+            <option value="7">1週間</option>
+            <option value="14">2週間</option>
+            <option value="60">2ヶ月</option>
+            <option value="90">3ヶ月</option>
+            <option value="180">6ヶ月</option>
+            <option value="365">1年</option>
+            <option value="custom">日数を指定</option>
+            <option value="wipe">ワイプまで</option>
+            <option value="datetime">期限指定（年月日・時間）</option>
+            <option value="0">無期限</option>
+          </select>
+          <span id="adm-expiry-custom-wrap" style="display:none">
+            <input type="number" id="adm-mail-expiry-days" min="1" max="365" step="1" value="10" inputmode="numeric" style="width:84px" aria-label="受け取り期限の日数"> 日
+          </span>
+          <span id="adm-expiry-at-wrap" style="display:none">
+            <input type="datetime-local" id="adm-mail-expiry-at" style="flex:1" aria-label="受け取り期限の年月日と時間">
+          </span>
+          <span class="hint" id="adm-expiry-note"></span>
+          <span class="hint">期限は送信日時（予約送信なら予約日時）から数えます。期限を過ぎると添付は消えます。☆を付けたメールは本文だけ永久に残ります。ワイプを跨いだ添付も消えます。</span>
+        </div>
+      </div>
+      <div class="adm-sec"><h4>送信タイミング</h4>
+        <div class="seg-row" id="adm-send-timing">
+          <button class="btn small on" data-adm-timing="now">今すぐ送る</button>
+          <button class="btn small" data-adm-timing="schedule">⏰ 予約送信</button>
+        </div>
+        <div id="adm-schedule-wrap" style="display:none">
+          <div class="adm-row"><label for="adm-schedule-at">送る日時</label>
+            <input type="datetime-local" id="adm-schedule-at" style="flex:1">
+          </div>
+          <div class="chip-row">
+            <button class="btn small" data-adm-sched-quick="60">1時間後</button>
+            <button class="btn small" data-adm-sched-quick="180">3時間後</button>
+            <button class="btn small" data-adm-sched-quick="tomorrow9">明日9:00</button>
+            <button class="btn small" data-adm-sched-quick="next2d9">明後日9:00</button>
+          </div>
+          <p class="hint">指定した日時になるまで、相手のメールボックスには表示されません（オンラインでも見えません）。予約は「⏰ 予約・履歴」タブで確認・取消できます。受け取り期限は送信日時から数えます。</p>
+        </div>
+      </div>
+      <div class="pick-summary" id="adm-mail-summary"></div>
+      <button class="btn primary adm-send" id="adm-mail-send">📬 確認画面へ</button>
+      <div class="adm-row"><button class="btn small" id="adm-goto-template">🗂 この内容をテンプレに保存する</button></div>
+      <p class="hint">送信前に確認画面が出ます。送った内容は選択したまま残るので、宛先を変えて続けて送れます。オフラインの人にも次回ログイン時に届きます。</p>
     </div>
-    <div class="adm-sec"><h4>所持金</h4>
-      <div class="adm-row"><label>増減</label><input type="number" id="adm-money-delta" value="10000" step="1000">
-        <button class="btn small" id="adm-money-apply">増減を適用</button></div>
-      <div class="adm-row"><label>指定額に設定</label><input type="number" id="adm-money-set" value="50000" step="1000">
-        <button class="btn small" id="adm-money-set-apply">設定</button></div>
+    <div id="adm-tab-template" class="adm-pane" style="display:none">
+      <div class="adm-sec" style="border-top:none;margin-top:0;padding-top:2px"><h4>テンプレ（宛先・アイテム・お金・文・期限を保存して後で呼び出せます）</h4>
+        <div class="adm-row">
+          <input id="adm-preset-name" placeholder="テンプレ名（例：補填セットA）" style="flex:1" maxlength="40" autocomplete="off">
+          <button class="btn small" id="adm-preset-save">今の内容を保存</button>
+        </div>
+        <p class="hint">「メール付与」タブで選んでいる宛先（1人／複数人／全員）・アイテム・お金・件名・本文・期限をまとめて保存します。呼び出すと全部そのまま入るので、宛先だけ変えて送ることもできます。同じ名前で保存すると上書きします。</p>
+        <div id="adm-preset-list"></div>
+      </div>
+      <div class="adm-sec"><h4>定型文（文面だけ入れる。入れたあと自由に編集できます）</h4>
+        <div id="adm-builtin-templates"></div>
+      </div>
+      <div class="adm-sec"><h4>🎁 ギフトコード発行（設定の「コード入力」で使えます）</h4>
+        <p class="hint">「メール付与」タブで選んでいるアイテム・お金・件名・本文・受け取り期限が、そのままコードの特典になります。入力した人のメールボックスに届き、1アカウントにつき1回だけ使えます。</p>
+        <div class="adm-row">
+          <input id="adm-gift-code" placeholder="コード（空欄なら自動生成）" style="flex:1" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button class="btn small" id="adm-gift-issue">コードを発行</button>
+        </div>
+        <div id="adm-gift-list"></div>
+      </div>
     </div>
-    <div class="adm-sec"><h4>アイテム付与・削除</h4>
-      <div class="adm-row"><select id="adm-item"></select>
-        <label>個数</label><input type="number" id="adm-item-count" value="1" min="1" style="width:80px">
-        <select id="adm-item-where"><option value="stash">スタッシュ</option><option value="inv">インベントリ（リュック）</option></select></div>
-      <div class="adm-row"><button class="btn small" id="adm-item-grant">付与</button>
-        <button class="btn small danger" id="adm-item-remove">削除</button></div>
+    <div id="adm-tab-schedule" class="adm-pane" style="display:none">
+      <div class="adm-sec" style="border-top:none;margin-top:0;padding-top:2px"><h4>予約送信</h4>
+        <div id="adm-schedule-list"></div>
+        <p class="hint">予約は指定日時になるまで相手には見えません。取消すと届かなくなります。日時を過ぎた予約は送信済みとして残り、相手が受け取る前なら取り消して回収できます。</p>
+      </div>
+      <div class="adm-sec"><h4>送信済み履歴（誤送信の取り消し）</h4>
+        <div id="adm-mail-history"></div>
+        <p class="hint">「取り消す」を押すと、まだ受け取っていない相手のメールボックスからそのメールを回収します。すでに受け取った人のアイテム・お金は戻りません。β27.01.5より前の履歴は取り消しできません。</p>
+        <div class="adm-row"><button class="btn small danger" id="adm-history-clear">履歴を消す</button></div>
+      </div>
     </div>
-    <div class="adm-sec"><h4>パスワード再発行（データ初期化・全クリ回数は保持）</h4>
-      <div class="adm-row"><span class="hint">新しいパスワードはランダム生成されて表示されます</span>
-        <label>初期資金</label><input type="number" id="adm-reissue-money" value="20000" step="1000" style="width:110px">
-        <label>全クリ</label><input type="number" id="adm-reissue-clears" value="0" min="0" style="width:70px"></div>
-      <div class="adm-row"><button class="btn small danger" id="adm-reissue">パスワードを再発行</button></div>
+    <div id="adm-tab-log" class="adm-pane" style="display:none">
+      <div class="adm-sec" style="border-top:none;margin-top:0;padding-top:2px"><h4>操作ログ（管理者がいつ何をしたか）</h4>
+        <div class="adm-row">
+          <input id="adm-log-search" type="search" placeholder="名前・内容で検索" style="flex:1" autocomplete="off">
+          <button class="btn small danger" id="adm-log-clear">ログを消す</button>
+        </div>
+        <div id="adm-log-list"></div>
+        <p class="hint">メール送信・予約・取り消し・テンプレ・お金やアイテムの直接操作・パスワード再発行・アカウント削除などが新しい順に残ります（最大200件。この端末とログイン中アカウントに保存）。</p>
+      </div>
     </div>
-    <div class="adm-sec"><h4>アカウント削除</h4>
-      <div class="adm-row"><button class="btn small danger" id="adm-delete">アカウントを削除</button></div>
+    <div id="adm-tab-player" class="adm-pane" style="display:none">
+      <div class="adm-sec" style="border-top:none;margin-top:0;padding-top:2px"><h4>アカウント一覧</h4>
+        <div class="adm-row"><button class="btn small" id="adm-refresh">一覧を更新</button>
+        <input id="adm-search" placeholder="名前で検索" style="flex:1">
+        <span class="hint" id="adm-self-info"></span></div>
+        <p class="hint"><span class="on-dot">●</span> <span class="pname-on">緑の名前</span>＝オンライン中（上に表示）　<span class="off-dot">●</span> <span class="pname-off">灰色の名前</span>＝オフライン</p>
+        <div id="adm-list"></div>
+      </div>
+      <div class="adm-sec"><h4>対象プレイヤー</h4>
+        <div class="adm-row"><label>名前</label><input id="adm-target" style="flex:1" placeholder="プレイヤー名"><span id="adm-target-online"></span></div>
+      </div>
+      <div class="adm-sec"><h4>所持金（直接増減）</h4>
+        <div class="adm-row"><label>増減</label><input type="number" id="adm-money-delta" value="10000" step="1000">
+          <button class="btn small" id="adm-money-apply">増減を適用</button></div>
+        <div class="adm-row"><label>指定額に設定</label><input type="number" id="adm-money-set" value="50000" step="1000">
+          <button class="btn small" id="adm-money-set-apply">設定</button></div>
+      </div>
+      <div class="adm-sec"><h4>アイテム付与・削除（直接）</h4>
+        <div class="adm-row"><select id="adm-item"></select>
+          <label>個数</label><input type="number" id="adm-item-count" value="1" min="1" style="width:80px">
+          <select id="adm-item-where"><option value="stash">スタッシュ</option><option value="inv">インベントリ（リュック）</option></select></div>
+        <div class="adm-row"><button class="btn small" id="adm-item-grant">付与</button>
+          <button class="btn small danger" id="adm-item-remove">削除</button></div>
+        <p class="hint">複数アイテム・複数人・全員への付与は「メールで付与」タブからどうぞ。</p>
+      </div>
+      <div class="adm-sec"><h4>パスワード再発行（データ初期化・全クリ回数は保持）</h4>
+        <div class="adm-row"><span class="hint">新しいパスワードはランダム生成されて表示されます</span>
+          <label>初期資金</label><input type="number" id="adm-reissue-money" value="20000" step="1000" style="width:110px">
+          <label>全クリ</label><input type="number" id="adm-reissue-clears" value="0" min="0" style="width:70px"></div>
+        <div class="adm-row"><button class="btn small danger" id="adm-reissue">パスワードを再発行</button></div>
+      </div>
+      <div class="adm-sec"><h4>アカウント削除</h4>
+        <div class="adm-row"><button class="btn small danger" id="adm-delete">アカウントを削除</button></div>
+      </div>
     </div>
     <div id="adm-status"></div>
   </div>
   <button class="btn" id="btn-admin-close" style="width:100%;margin-top:10px">閉じる</button>
+</div></div>
+
+<!-- ADMIN CONFIRM（送信前の確認画面 β27.01.5） -->
+<div class="overlay" id="ov-adm-confirm" role="dialog" aria-modal="true" aria-labelledby="adm-confirm-title"><div class="dialog admin-dialog">
+  <h3 id="adm-confirm-title">📬 送信前の確認</h3>
+  <div id="adm-confirm-body"></div>
+  <div class="mail-foot">
+    <button class="btn" id="adm-confirm-back">◀ 戻って修正する</button>
+    <button class="btn primary" id="adm-confirm-send">この内容で送る</button>
+  </div>
 </div></div>
 
 <!-- RANKING -->
@@ -3678,7 +4147,85 @@ var VERSION="β26.12.88"; /* 旧リセットID用に残す（変更しない） 
    （アドレナリン使用完了1回、報酬₽40,000）を追加。今週の抽選を
    変えないよう fromWeek で次回ワイプ（2027-01-04 9:00 JST）以降の
    抽選から候補に入れる。即時適用 */
-var BUILD=165; /* headのmeta buildと合わせる */
+/* β27.01.1: 止血できるのは包帯とアドレナリンだけにした。
+   救急キット・軍用救急キットはHP回復のみで出血は止まらない
+   （プレイヤーのuseHealKindとスカブのbotHealTickの両方）。
+   HP満タン＋出血中は包帯だけ使える（救急・軍用の無駄遣い防止）。
+   スカブも出血中は包帯が無ければ止血目的では回復しない。即時適用 */
+/* β27.01.2: スカブの視野をプレイヤーの9割にした
+   （VIEW_RANGE=340の0.9倍=約306。通常・中堅約180・精鋭約214から、
+   精鋭も含めて全スカブ共通で約306へ。botViewRange参照。
+   ピークの遮蔽探し botFindCover の許容距離も同じ値に追随）。
+   プレイヤーの視野・スカブの聴覚・交戦距離・命中率は不変。即時適用 */
+/* β27.01.3: 内部設定を更新。即時適用 */
+/* β27.01.4: メールボックスを追加。オンライン人数の横の
+   「📬 メール」（未読バッジ付き）から、プレイヤー間（フレンド
+   のみ・ブロック可）・運営からのメールと贈り物を読める。
+   添付は一括受け取り可、期限は通常1ヶ月で期限が近いと警告色、
+   期限切れの☆なしメールは消え、☆付きは本文を永久保存
+   （期限切れ表示は☆付きだけ）。管理者画面はタブ化し、
+   スタッシュみたいなグリッドを個数指定＋スワイプで選んで
+   複数アイテムを1人／複数人／全員へメールで一気に送れる。
+   テンプレ・送信済み履歴・定型文（不具合によるお詫び／
+   不具合による補填／記念ほか、1タップで入れて編集可）付き。
+   送信日時はメール・履歴の両方に表示。即時適用 */
+/* β27.01.5: 管理者画面をハイドアウト（ロビー）みたいなタブ形式にし、
+   「メール付与／プレイヤー／テンプレ／予約・履歴／操作ログ」で選べる
+   ようにした。オンライン中のプレイヤーは名前が緑、オフラインは灰色。
+   メール送信前に宛先・アイテム・文面・期限・送信日時の確認画面を出す。
+   テンプレは宛先モード・宛先も含めて保存／呼び出し／複製できる。
+   予約送信（日時指定。時刻になるまで相手には見えない）、誤送信の
+   取り消し（未受け取りのメールを回収。予約の取消も同じ）、管理者の
+   操作ログ（メール・お金・アイテム・再発行・削除など）を追加。
+   Ao（Muse）からもゲーム内メールボックスへ直接送れるよう、
+   kind:"ao" のメールを受け付ける（青い「Ao」バッジ。フレンド制限なし。
+   送り方はメールボックスのコメント参照）。補填の受け取り期限は
+   日数・ワイプまで・年月日時間指定から選べる。設定のコード入力で
+   特典がメールボックスに届くギフトコードと、保険アイテムの
+   メールボックス返却（期限1ヶ月・ワイプで添付消滅）も追加。
+   プレイヤー間の定型文は廃止。即時適用 */
+/* β27.01.6: アーマー修理の素材を変更（repairCost）。修理台
+   Lv0は金属片1、Lv1は貴金属1＋金属片1、Lv2は金属片1＋布1、
+   Lv3は布1。Lv0はアーマープレートのレシピ（貴金属1＋金属片2）
+   より修理が安くなるよう金属片1だけにした。修理費用のレベル
+   割引、ヘルメット・銃の修理素材、プレート使用は不変。即時適用 */
+/* β27.01.7: Lv0→Lv1でコストが上がっていたのを修正。アーマー
+   修理のLv0は貴金属1＋金属片1＋布1（Lv1 貴金属1＋金属片1、
+   Lv2 金属片1＋布1、Lv3 布1）。修理費用・他素材は不変。即時適用 */
+/* β27.01.8: バージョン表記の修正。末尾は「その月の更新回数」で
+   月が変わったら1から数え直す（β26.12.30で決めた形式）。1月分を
+   β27.01.166〜172と続けていたのをβ27.01.1〜7に直し（パッチ
+   ノート・コメントとも）、今回が1月の8回目。あわせて内部の
+   BUILDを年月＋回数3桁（2701008）に変えた。回数だけだと月替わり
+   で小さくなりアプデ検知（大小比較）が壊れるため。旧版（BUILD
+   172以下）からは2701008の方が大きいので新版として検知される。
+   ゲーム内容・セーブは不変。即時適用 */
+/* β27.01.9: 分解の回収素材を回収率計算（20/30/40/50%・切り上げ）
+   から装備ごとの固定表（DISMANTLE_FIXED、Lv1〜Lv4）に変更。
+   今の値を基準に少しずつ変え、低級（ピストル・小型リュック・
+   軽量ベスト・軽量ヘルメット）以外はレベルが上がるたび固定素材の
+   合計が必ず増える。貴金属ボーナスは確定個数から確率抽選に変更:
+   今までの確定個数（Lv3で0〜2個・Lv4で0〜3個）をそのまま抽選
+   回数にして、1回80%で貴金属1個。最大個数は今まで通りなので
+   craftFeeの基準（全当たり時の分解素材売値）も従来通りで、
+   作って分解して儲かることはない。耐久無関係は不変。即時適用 */
+/* β27.01.10: 管理者メールの補填アイテム選択を、大きいタイルを
+   なぞる方式からスタッシュと同じ操作に変更。左の一覧は
+   スタッシュのマスより少し大きいマス（実寸の横×縦）で並べ、
+   右に手持ちみたいな8列のマスを表示して、アイテムを
+   スワイプ（ドラッグ）で持っていくと選択、手持ちから一覧へ
+   戻すとその個数だけ減る。手持ち内での並び替え・タップで
+   追加・下の個数調整は従来通り。プレイヤー間メール（cmp）の
+   選択は従来のまま。あわせて分解の貴金属ボーナスを、
+   分解台Lv別の確率（Lv1 10%・Lv2 30%・Lv3 60%・Lv4 90%）で
+   1回だけ抽選し、当たれば装備ごとの個数（1〜3個）が付く形に
+   変更（従来はLv3/Lv4で80%×複数回）。最大個数は不変なので
+   craftFee基準も不変。即時適用 */
+/* β27.01.11: アドレナリンのマス目サイズを1×1から2×2に変更
+   （ITEM_GRID）。スタック上限2・効果・使用時間・価格・クラフト
+   素材は不変。既存の配置はreconcileLayoutで整合し、入らない分は
+   未配置に残る（消えない）。即時適用 */
+var BUILD=2701011; /* headのmeta buildと合わせる。年月＋その月の回数3桁（β27.01.11=2701011）。回数は月ごとに1から数え直すが、BUILDは年月が進むので必ず大きくなる（β26.12.165以前は回数そのまま=165以下） */
 var UPDATE_APPLY_AT=Date.UTC(2026,11,28,0,0,0); /* 2026-12-28 9:00 JST */
 function updateApplied(){return Date.now()>=UPDATE_APPLY_AT;}
 var updateDetected=false,updateDetectedVer=0;
@@ -4076,12 +4623,12 @@ var ITEMS={
   sniper:{name:"スナイパーライフル",kind:"weapon",price:150000,sellPost:35000,desc:"一撃必殺の長射程（通常ボットは一発、精鋭はHP300で一発では倒れない）。最初は大きくブレる。長押しで狙い、離して発射。最大まで溜めると直線に飛ぶ。覗いている間は他のプレイヤーからもエイム線が見え、撃てる時は赤、撃てない間は灰色になる。"},
   grenade:{name:"グレネード",kind:"grenade",price:6000,desc:"投げて爆発。範囲ダメージ。長押しで爆発時間を短くできる（持ちすぎると手の中で爆発）。手持ち1マス（3個まで重なる）。"},
   bandage:{name:"包帯",kind:"med",price:1200,heal:10,useMs:4000,desc:"使用4秒。HPを10回復。止血が主。使用中は移動が遅くなる。手持ち1マス（3個まで重なる）。"},
-  medkit:{name:"救急キット",kind:"med",price:4500,heal:50,useMs:6000,desc:"使用6秒。HPを50回復。使用中は移動が遅くなる。手持ち2マス使う（2個まで重なる）。"},
-  surgkit:{name:"軍用救急キット",kind:"med",price:9000,heal:100,useMs:8000,desc:"使用8秒。HPを100回復。使用中は移動が遅くなる。手持ち2マス使う（2個まで重なる）。調薬台Lv3で作れる。",descPre:"使用8秒。HPを100回復。使用中は移動が遅くなる。手持ち2マス使う。調薬台Lv3で作れる。12/28（月）9:00のワイプ後からは2個まで重なるようになる。"},
+  medkit:{name:"救急キット",kind:"med",price:4500,heal:50,useMs:6000,desc:"使用6秒。HPを50回復。止血はしない（止血は包帯・アドレナリン）。使用中は移動が遅くなる。手持ち2マス使う（2個まで重なる）。"},
+  surgkit:{name:"軍用救急キット",kind:"med",price:9000,heal:100,useMs:8000,desc:"使用8秒。HPを100回復。止血はしない（止血は包帯・アドレナリン）。使用中は移動が遅くなる。手持ち2マス使う（2個まで重なる）。調薬台Lv3で作れる。",descPre:"使用8秒。HPを100回復。止血はしない（止血は包帯・アドレナリン）。使用中は移動が遅くなる。手持ち2マス使う。調薬台Lv3で作れる。12/28（月）9:00のワイプ後からは2個まで重なるようになる。"},
   /* アドレナリン（β26.12.104、ワイプ後）。heal は持たず、効果は
      useAdrenaline 側（出血抑制＋自動回復）。kind:"med" は
      スタック・回復カテゴリ・持ち物タップ使用のため */
-  adrenaline:{name:"アドレナリン",kind:"med",price:15000,useMs:10000,desc:"使用10秒。脱出するまで出血しなくなり、最後にダメージを受けてから10秒ごとにHPが10回復する。使用中は移動が遅くなる。手持ち1マス（2個まで重なる）。調薬台Lv4で作れる。"},
+  adrenaline:{name:"アドレナリン",kind:"med",price:15000,useMs:10000,desc:"使用10秒。脱出するまで出血しなくなり、最後にダメージを受けてから10秒ごとにHPが10回復する。使用中は移動が遅くなる。手持ち2×2マス（2個まで重なる）。調薬台Lv4で作れる。"},
   /* 弾のレア度は金額基準だと全部コモン（灰色）で見分けが付かないため、
      武器の格の順に1段ずつ別々のレア度にする（β26.12.69）:
      拳銃弾コモン灰 → SMG弾アンコモン緑 → 散弾レア青 →
@@ -4096,8 +4643,8 @@ var ITEMS={
   cloth:{name:"布",kind:"material",price:600,pricePre:450,desc:"クラフト素材。"},
   circuit:{name:"電子部品",kind:"material",price:3200,pricePre:2600,desc:"クラフト素材（貴重）。"},
   powder:{name:"火薬",kind:"material",price:1800,desc:"クラフト素材。"},
-  precious_metal:{name:"貴金属",kind:"material",price:9000,pricePre:7000,desc:"クラフト素材（貴重）。上位の装備・アサルトライフル・スナイパーライフルのクラフトに使う。分解台のボーナスでも手に入る。",descPre:"クラフト素材（貴重）。"},
-  armor_plate:{name:"アーマープレート",kind:"plate",price:9000,pricePre:16000,useMs:10000,useMsPre:6000,desc:"使用10秒。装備中アーマーのアーマー値（耐久）を全回復する。手持ち1マス（重ならない）。金属片3個＋布1個でクラフト。",descPre:"使用6秒。装備中アーマーのアーマー値（耐久）を全回復する。手持ち1マス（重ならない）。金属片2個でクラフト。12/28（月）9:00のワイプ後からは使用10秒・金属片3個＋布1個になる。"},
+  precious_metal:{name:"貴金属",kind:"material",price:9000,pricePre:7000,desc:"クラフト素材（貴重）。上位の装備・アサルトライフル・スナイパーライフル・アーマープレートのクラフトと、修理台Lv0・Lv1でのアーマー修理に使う。分解台のボーナスでも手に入る。",descPre:"クラフト素材（貴重）。"},
+  armor_plate:{name:"アーマープレート",kind:"plate",price:9000,pricePre:16000,useMs:10000,useMsPre:6000,desc:"使用10秒。装備中アーマーのアーマー値（耐久）を全回復する。手持ち1マス（重ならない）。貴金属1個＋金属片2個でクラフト。",descPre:"使用6秒。装備中アーマーのアーマー値（耐久）を全回復する。手持ち1マス（重ならない）。金属片2個でクラフト。12/28（月）9:00のワイプ後からは使用10秒・金属片3個＋布1個になる。"},
   watch:{name:"金時計",kind:"valuable",price:3600,pricePre:2400,desc:"売れる貴重品。"},
   gem:{name:"宝石",kind:"valuable",price:28000,pricePre:22000,rarity:4,desc:"ケース入りで2マス使う。非常に高く売れる。レジェンダリー。"},
   vodka:{name:"ウォッカ",kind:"valuable",price:6000,pricePre:2500,desc:"大きい瓶で2マス使うウォッカ。"},
@@ -4317,7 +4864,7 @@ var CRAFTS=[
   {out:"helmet_m",n:1,need:{metal:6,circuit:2},needPre:{metal:5,circuit:1},fac:"workbench",lv:2},
   {out:"helmet_l",n:1,need:{metal:9,circuit:3,precious_metal:1},needPre:{metal:8,circuit:3},fac:"workbench",lv:3},
   {out:"helmet_xl",n:1,need:{metal:12,circuit:5,powder:2,precious_metal:2},needPre:{metal:10,circuit:5,powder:2},fac:"workbench",lv:4,lvPre:3},
-  {out:"armor_plate",n:1,need:{metal:3,cloth:1},needPre:{metal:2},fac:"workbench",lv:1}
+  {out:"armor_plate",n:1,need:{precious_metal:1,metal:2},needPre:{metal:2},fac:"workbench",lv:1} /* β27.01.5: 貴金属1・金属片2に変更 */
 ];
 /* レシピの必要施設Lvと素材はワイプ前後で変わるものがある
    （lvPre / needPre がワイプ前、lv / need がワイプ後。
@@ -4362,13 +4909,14 @@ function craftFee(c){
   if(!updateApplied())return 0;
   var outSell=sellPrice(c.out)*c.n;
   /* β26.12.111: 分解した時の素材売値（分解台最大Lv・満耐久。
-     β26.12.164からLv4）の方が
+     β26.12.164からLv4。β27.01.9からは固定素材＋貴金属ボーナス
+     全当たり時の最大値）の方が
      高い物はそちらを基準にする。軽量ベストは売値₽11,000に対し
      分解素材（布6・金属片2・貴金属1＋ボーナス貴金属1）の売値が
      ₽12,870あり、売値基準の製作費だと作って分解して売るだけで
      ₽1,320儲かっていた。他の装備は売値の方が高いので不変 */
   if(typeof canDismantle==="function"&&canDismantle(c.out)){
-    var dy=dismantleYield(c.out,gearMaxDur(c.out),4),dSell=0;
+    var dy=dismantleYield(c.out,gearMaxDur(c.out),4,"max"),dSell=0;
     if(dy)Object.keys(dy).forEach(function(id){dSell+=sellPrice(id)*dy[id];});
     if(dSell*c.n>outSell)outSell=dSell*c.n;
   }
@@ -4503,7 +5051,7 @@ function containerRarity(c){
    残り、消えることはない（旧アカウント移行・脱出持ち帰りでも同様）。 */
 var ITEM_GRID={ /* id:[横,縦,スタック上限,アイコン] */
   pistol:[2,1,1,"🔫"],smg:[3,2,1,"🔫"],shotgun:[4,2,1,"🔫"],ar:[5,2,1,"🔫"],sniper:[6,2,1,"🎯"],
-  grenade:[1,1,3,"💣"],bandage:[1,1,3,"🩹"],medkit:[2,1,2,"🧰"],surgkit:[2,1,1,"⛑️"],adrenaline:[1,1,2,"💉"],
+  grenade:[1,1,3,"💣"],bandage:[1,1,3,"🩹"],medkit:[2,1,2,"🧰"],surgkit:[2,1,1,"⛑️"],adrenaline:[2,2,2,"💉"] /* β27.01.11: 1×1→2×2 */,
   ammo_pistol:[1,1,60,"•"],ammo_smg:[1,1,160,"•"],ammo_shell:[1,1,24,"•"],ammo_rifle:[2,1,150,"•"],ammo_sniper:[2,1,25,"•"],
   metal:[1,1,5,"🔩"],wood:[1,1,3,"🪵"],cloth:[1,1,5,"🧵"],circuit:[1,1,3,"🔌"],powder:[1,1,3,"🧨"],
   precious_metal:[1,1,1,"✨"],armor_plate:[1,1,1,"🛡️"],
@@ -4557,7 +5105,9 @@ function gearDurClamp(id,dur){
    （タイルは ins:1、装備中は char/me の weaponInsured・bagInsured・
    armorInsured・helmetInsured）。
    脱出しても消えず、死亡・マップリセット・タブ閉じ死亡で
-   その物がスタッシュへ戻った時に消費される。保険の物は
+   その物がメールボックスへ届いた時に消費される（β27.01.5。
+   以前はスタッシュへ直接戻っていた。受け取り期限は1ヶ月で、
+   ワイプを跨ぐと添付は消える）。保険の物は
    死体に残らない（漁られて複製になるのを防ぐ）。捨てると外れる。 */
 var INSURANCE_RATE=0.1; /* β26.12.58で20%→10% */
 function isInsurable(id){
@@ -4613,14 +5163,14 @@ var HIDEOUT={
   repair:{name:"修理台",desc:"防具・銃の修理素材が減る",base:0,max:3,genReq:[0,1,2],
     costs:[{money:20000,need:{metal:4}},{money:60000,need:{metal:8,circuit:2}},
       {money:140000,need:{metal:12,circuit:4,powder:2}}],
-    effect:["修理素材・費用 -30%（アーマーは金属片1個）","修理素材・費用 -60%（アーマーは布1個）","修理素材・費用 -85%（アーマーの素材は無料）"],
-    effectPre:["修理素材 -30%（アーマーは金属片1個）","修理素材 -60%（アーマーは布1個）","修理素材 -85%（アーマーは無料）"]},
+    effect:["修理素材・費用 -30%（アーマーは貴金属1個＋金属片1個）","修理素材・費用 -60%（アーマーは金属片1個＋布1個）","修理素材・費用 -85%（アーマーは布1個）"],
+    effectPre:["修理素材 -30%（アーマーは貴金属1個＋金属片1個）","修理素材 -60%（アーマーは金属片1個＋布1個）","修理素材 -85%（アーマーは布1個）"]},
   /* 分解はβ26.12.104（ワイプ後）に大幅強化。effectPre はワイプ前 */
   dismantle:{name:"分解台",desc:"不要な装備を素材に分解",base:1,max:4,maxPre:3,genReq:[0,1,2,3],
     costs:[null,{money:25000,need:{metal:5,circuit:1}},
       {money:70000,need:{metal:9,circuit:3,powder:1}},
       {money:140000,need:{metal:12,circuit:5,powder:2}}],
-    effect:["素材回収率20%（端数切り上げ・耐久無関係）","素材回収率30%（耐久無関係）","素材回収率40%（耐久無関係）＋貴金属ボーナス","素材回収率50%（耐久無関係）＋貴金属ボーナス大"],
+    effect:["装備ごとの固定素材を回収（耐久無関係）＋貴金属ボーナス抽選10%（1回）","固定素材が増える（耐久無関係）＋貴金属ボーナス抽選30%（1回）","固定素材がさらに増える＋貴金属ボーナス抽選60%（1回）","固定素材が最大＋貴金属ボーナス抽選90%（1回）"],
     effectPre:["素材回収率50%（耐久で増減）","素材回収率70%","素材回収率90%"]},
   training:{name:"訓練場",desc:"出血しにくくなる",base:0,max:3,
     costs:[{money:15000,need:{cloth:5}},{money:45000,need:{cloth:8,meds_rare:2}},
@@ -4666,10 +5216,10 @@ function durSellPrice(id,dur){
 }
 /* 修理素材（修理台を強化するほど減る。β26.12.85）。
    アーマーは種類・減り具合・破損（アーマー値0）によらず、
-   修理台Lv0: 金属片1個＋布1個／Lv1: 金属片1個／Lv2: 布1個／
-   Lv3（最大）: 無料。金属片2個で作れるアーマープレートで
-   アーマー値を全回復できるのに、修理の方がずっと高くつくのは
-   おかしいため、未強化でも金属片1個＋布1個まで下げてある。
+   修理台Lv0: 貴金属1個＋金属片1個＋布1個／
+   Lv1: 貴金属1個＋金属片1個／Lv2: 金属片1個＋布1個／
+   Lv3: 布1個（β27.01.7。修理費用のレベル割引は
+   repairFee で今まで通り）。
    ヘルメット・銃はtierと減り具合で決まる基礎素材に修理台の
    割引（-30%/-60%/-85%）をかけ、端数は切り捨てる。副素材
    （電子部品・火薬。破損時の追加の火薬も含む）は0個まで減り、
@@ -4678,11 +5228,11 @@ function repairCost(id,dur){
   var max=gearMaxDur(id);
   if(!max||dur>=max)return{};
   var lv=hideoutLv("repair");
-  if(ARMORS[id]){
-    if(lv>=3)return{};
-    if(lv===2)return{cloth:1};
-    if(lv===1)return{metal:1};
-    return{metal:1,cloth:1};
+  if(ARMORS[id]){ /* β27.01.7 */
+    if(lv>=3)return{cloth:1};
+    if(lv===2)return{metal:1,cloth:1};
+    if(lv===1)return{precious_metal:1,metal:1};
+    return{precious_metal:1,metal:1,cloth:1};
   }
   var tier=(HELMETS[id]||{}).tier||
     ({pistol:1,smg:1,shotgun:2,ar:3,sniper:4}[id]||1);
@@ -4724,18 +5274,26 @@ function costText(cost){
   }).join("、");
 }
 /* 分解台: 不要な装備（武器・リュック・アーマー・ヘルメット）を素材に戻す。
-   基準量はクラフト素材と同等。ワイプ前は回収率50/70/90%・切り捨て・
-   耐久で増減（破損品は少なくなる）。β26.12.104（ワイプ後）は大幅強化:
-   回収率80/100/100%・端数切り上げ、耐久の影響はLv1で小・Lv2で微・
-   Lv3は耐久無関係（破損品も満額）。β26.12.146で全レベル耐久無関係
-   （破損品も満タン時と同じ素材。修理で素材が増えないように）にし、
-   レベル差拡大のため回収率は50/70/90%に。β26.12.164でLv4まで
-   増やし、強すぎた回収率を20/30/40/50%（Lv1〜Lv4）に下げ、
-   貴金属ボーナスはLv3以上（Lv4で大）に移した。Lv0は無くbase1だが、
-   万一Lv0の記録があっても回収率10%で扱う。貴金属ボーナスは
-   クラフト素材に含まれないのでクラフト→分解の無限増殖には
-   ならない。最低でも金属片1個。 */
-var DISMANTLE_YIELD={
+   β27.01.9で回収率計算（β26.12.164: Lv1〜Lv4で20/30/40/50%・
+   端数切り上げ）から装備ごとの固定表（DISMANTLE_FIXED）に変更した。
+   各素材の配列はLv1〜Lv4の固定個数で、今の値（旧回収率での個数）を
+   基準に少しずつ変えてある。低級（ピストル・小型リュック・軽量
+   ベスト・軽量ヘルメット）以外は、レベルが上がるたび固定素材の
+   合計が必ず増える（例: サブマシンガン3→4→5→6個、特大リュック
+   8→10→12→14個）。耐久は無関係で破損品も満タン時と同じ。
+   貴金属ボーナスはβ27.01.10から、分解台レベル別の確率
+   （Lv1 10%・Lv2 30%・Lv3 60%・Lv4 90%）で1回だけ抽選し、
+   当たれば装備ごとの個数（bonus[1]、1〜3個）の貴金属が
+   追加される。最大個数はβ27.01.9の全当たり時と同じなので、
+   craftFeeの基準（全当たり時の素材売値）も従来通りで
+   作って分解して儲かることはない。
+   アーマーの固定素材に含まれる貴金属（precious_metal）はボーナス
+   ではなく確定分。ピストルとサブマシンガンはボーナスなし（旧仕様
+   でも売値基準で対象外だった）。
+   ワイプ前（updateApplied前）は旧仕様のまま: DISMANTLE_YIELDを
+   基準量に回収率50/70/90%・切り捨て・耐久で増減、ボーナスなし。
+   分解台にLv0は無くbase1だが、万一Lv0の記録があってもLv1扱い。 */
+var DISMANTLE_YIELD={ /* ワイプ前の基準量 */
   pistol:{metal:3},smg:{metal:6,circuit:2},shotgun:{metal:8,wood:4},
   ar:{metal:10,circuit:4,powder:2},sniper:{metal:12,circuit:6},
   backpack_s:{cloth:4,wood:2},backpack_m:{cloth:8,metal:2,circuit:1},
@@ -4747,42 +5305,96 @@ var DISMANTLE_YIELD={
   helmet_s:{metal:3,cloth:2},helmet_m:{metal:5,circuit:1},
   helmet_l:{metal:8,circuit:3},helmet_xl:{metal:10,circuit:5,powder:2}
 };
-function canDismantle(id){return !!DISMANTLE_YIELD[id];}
-function dismantleRateAt(lv){
-  return updateApplied()?[0.1,0.2,0.3,0.4,0.5][clamp(lv,0,4)]
-                        :[0.5,0.5,0.7,0.9][clamp(lv,0,3)];
+/* β27.01.9: 固定回収表。各素材は[Lv1,Lv2,Lv3,Lv4]の個数。
+   bonus[1]は貴金属ボーナス当選時の個数（β27.01.10で1回抽選に
+   変更。bonus[0]は旧Lv3抽選回数で現在は未使用） */
+var DISMANTLE_FIXED={
+  pistol:{bonus:[0,0],metal:[1,1,2,2]},
+  smg:{bonus:[0,0],metal:[2,3,4,5],circuit:[1,1,1,1]},
+  shotgun:{bonus:[0,1],metal:[2,3,3,4],wood:[1,1,2,2]},
+  ar:{bonus:[0,1],metal:[2,3,4,5],circuit:[1,2,2,2],powder:[1,1,1,1]},
+  sniper:{bonus:[0,1],metal:[3,4,5,6],circuit:[2,2,3,3]},
+  backpack_s:{bonus:[0,1],cloth:[1,2,2,2],wood:[1,1,1,1]},
+  backpack_m:{bonus:[1,2],cloth:[2,3,4,5],metal:[1,1,1,1],circuit:[1,1,1,1]},
+  backpack_l:{bonus:[2,3],cloth:[3,4,5,6],metal:[1,2,2,2],circuit:[1,1,1,1]},
+  backpack_xl:{bonus:[2,3],cloth:[4,5,6,8],metal:[2,2,3,3],circuit:[1,2,2,2],powder:[1,1,1,1]},
+  armor_s:{bonus:[0,1],cloth:[2,2,3,3],metal:[1,1,1,1],precious_metal:[1,1,1,1]},
+  armor_m:{bonus:[1,2],cloth:[2,3,4,4],metal:[1,2,2,3],circuit:[1,1,1,1],precious_metal:[1,1,1,1]},
+  armor_l:{bonus:[2,3],cloth:[2,2,2,3],metal:[2,3,3,4],circuit:[1,1,2,2],powder:[1,1,1,1],precious_metal:[1,1,2,2]},
+  armor_xl:{bonus:[2,3],metal:[3,3,5,6],circuit:[1,2,2,3],powder:[1,1,2,2],precious_metal:[1,2,2,2]},
+  helmet_s:{bonus:[0,1],metal:[1,1,2,2],cloth:[1,1,1,1]},
+  helmet_m:{bonus:[1,2],metal:[1,2,3,4],circuit:[1,1,1,1]},
+  helmet_l:{bonus:[2,3],metal:[2,3,3,4],circuit:[1,1,2,2]},
+  helmet_xl:{bonus:[2,3],metal:[2,3,4,5],circuit:[1,2,2,3],powder:[1,1,1,1]}
+};
+var DISMANTLE_BONUS_CHANCE=[0,0.1,0.3,0.6,0.9]; /* 貴金属ボーナス当選率（分解台Lv別・1回抽選。β27.01.10） */
+function dismantleBonusChance(lv){return DISMANTLE_BONUS_CHANCE[clamp(lv,0,4)]||0;}
+function canDismantle(id){
+  return typeof DISMANTLE_FIXED!=="undefined"&&!!DISMANTLE_FIXED[id];
+}
+function dismantleRateAt(lv){ /* ワイプ前の回収率（表示・計算用） */
+  return [0.5,0.5,0.7,0.9][clamp(lv,0,3)];
 }
 function dismantleRate(){return dismantleRateAt(hideoutLv("dismantle"));}
-function dismantleYield(id,dur,lvOverride){
-  var base=DISMANTLE_YIELD[id];
-  if(!base)return null;
+/* 貴金属ボーナス当選時の個数（ワイプ後のみ。0=ボーナスなし） */
+function dismantleBonusAmount(id){
+  if(!updateApplied()||!canDismantle(id))return 0;
+  return DISMANTLE_FIXED[id].bonus[1]||0;
+}
+function dismantleBonusText(id,lvOverride){
   var lv=lvOverride!=null?lvOverride:hideoutLv("dismantle");
-  var rate=dismantleRateAt(lv);
-  var post=updateApplied();
-  /* β26.12.146: ワイプ後は耐久無関係（durは表示側との互換で残す）。
-     耐久が減っていてもMAX時と同じ素材が得られる */
-  var factor=1;
-  if(!post&&isGear(id)){
+  var amount=dismantleBonusAmount(id);
+  return amount?"貴金属ボーナス"+
+    Math.round(dismantleBonusChance(lv)*100)+"%で×"+amount+"個":"";
+}
+/* 分解で得られる素材。mode省略時は固定素材のみ（表示用。ボーナスは
+   dismantleBonusTextで別に示す）、mode==="max"はボーナス全当たり時
+   （craftFeeの基準用）。実際の分解はdismantleActualYieldで抽選する */
+function dismantleYield(id,dur,lvOverride,mode){
+  if(!canDismantle(id))return null;
+  var lv=lvOverride!=null?lvOverride:hideoutLv("dismantle");
+  var out={};
+  if(updateApplied()){
+    var fixed=DISMANTLE_FIXED[id],idx=clamp(lv,1,4)-1;
+    Object.keys(fixed).forEach(function(mid){
+      if(mid==="bonus")return;
+      var n=fixed[mid][idx];
+      if(n>0)out[mid]=n;
+    });
+    if(mode==="max"){
+      var amount=dismantleBonusAmount(id);
+      if(amount>0)out.precious_metal=(out.precious_metal||0)+amount;
+    }
+    return out;
+  }
+  /* ワイプ前: 旧仕様（回収率・切り捨て・耐久で増減） */
+  var base=DISMANTLE_YIELD[id],rate=dismantleRateAt(lv),factor=1;
+  if(isGear(id)){
     var ratio=clamp((dur!=null?dur:gearMaxDur(id))/gearMaxDur(id),0,1);
     factor=0.4+0.6*ratio;
   }
-  var out={};
   Object.keys(base).forEach(function(mid){
-    var n=post?Math.ceil(base[mid]*rate*factor)
-              :Math.floor(base[mid]*rate*factor);
+    var n=Math.floor(base[mid]*rate*factor);
     if(n<=0&&base[mid]>=4)n=1;
     if(n>0)out[mid]=n;
   });
-  if(post&&lv>=3){ /* 貴金属ボーナス（β26.12.164: Lv3／Lv4で大）:
-     高い装備ほど多い。銃は売値基準
-     （価格基準だとクラフト→分解→素材売却で儲かるため。β26.12.110） */
-    var price=WEAPONS[id]?sellPrice(id):itemPrice(id);
-    var bonus=price>=90000?(lv>=4?3:2):price>=40000?(lv>=4?2:1):
-              price>=15000?(lv>=4?1:0):0;
-    if(bonus>0)out.precious_metal=(out.precious_metal||0)+bonus;
-  }
   if(!Object.keys(out).length)out.metal=1;
   return out;
+}
+/* 表示用: 固定素材＋貴金属ボーナス抽選の案内 */
+function dismantleYieldText(id,dur,lvOverride){
+  var bonus=dismantleBonusText(id,lvOverride);
+  return costText(dismantleYield(id,dur,lvOverride))+
+    (bonus?"＋"+bonus:"");
+}
+/* 実際の分解: 固定素材に、貴金属ボーナス1回抽選の当選分を足す */
+function dismantleActualYield(id,dur){
+  var items=dismantleYield(id,dur);
+  var amount=dismantleBonusAmount(id),hit=0;
+  if(amount>0&&Math.random()<dismantleBonusChance(hideoutLv("dismantle")))
+    hit=amount;
+  if(hit>0)items.precious_metal=(items.precious_metal||0)+hit;
+  return {items:items,bonus:hit,rolls:amount>0?1:0};
 }
 /* スタックするのは回復・弾・グレだけ（グレは1マスに3個まで、
    救急キットは2マスに2個まで。アーマープレートはβ26.12.122
@@ -5579,7 +6191,7 @@ function tileDetailText(p){
     fmtMoney(isGear(p.id)?durSellPrice(p.id,p.dur):sellPrice(p.id)*p.n)+
     (WEAPONS[p.id]?"・"+magText(p.id,p.mag):"")+
     (isGear(p.id)?"・"+durText(p.id,p.dur):"")+
-    (canDismantle(p.id)?"・分解→"+costText(dismantleYield(p.id,p.dur)):"")+
+    (canDismantle(p.id)?"・分解→"+dismantleYieldText(p.id,p.dur):"")+
     (p.ins?"・🛡️保険加入中":"")+"）";
 }
 /* アイテム詳細。金額（売値・購入価格）・耐久・装弾数・説明などをまとめて出す。
@@ -5609,7 +6221,8 @@ function showItemDetail(p,btnMode){
   }
   if(it.kind==="med"){
     if(p.id==="adrenaline")row("効果","出血抑制＋10秒毎HP+10");
-    else row("回復量","HP+"+it.heal);
+    else{row("回復量","HP+"+it.heal);
+      row("止血",p.id==="bandage"?"する":"しない");}
     row("使用時間",Math.round((itemUseMs(p.id)||4000)/1000)+"秒");
   }
   if(BACKPACKS[p.id])
@@ -5794,8 +6407,8 @@ var MISSION_POOLS={
  {id:"L6-nade",t:"爆発物取扱IV",d:"グレネードで9体倒す",type:"grenadeKill",target:9,reward:45000},
  {id:"L6-craft",t:"職人V",d:"クラフトを22回行う",type:"craft",target:22,reward:40000},
  {id:"L6-sell",t:"大商人",d:"累計30万₽分を売却する",type:"sellValue",target:300000,reward:45000},
- {id:"L6-repair",t:"修理台完成",d:"修理台をLv3にする（アーマー修理無料）",type:"upgrade",fac:"repair",target:3,reward:50000},
- {id:"L6-dismantle",t:"分解台完成",d:"分解台をLv4にする（回収率50%・耐久無関係＋貴金属ボーナス大）",type:"upgrade",fac:"dismantle",target:4,reward:48000},
+ {id:"L6-repair",t:"修理台完成",d:"修理台をLv3にする（アーマー修理は布1個）",type:"upgrade",fac:"repair",target:3,reward:50000},
+ {id:"L6-dismantle",t:"分解台完成",d:"分解台をLv4にする（固定素材が最大・耐久無関係＋貴金属ボーナス抽選90%・1回）",type:"upgrade",fac:"dismantle",target:4,reward:48000},
  {id:"L6-training",t:"訓練場完成",d:"訓練場をLv3にする（出血確率-45%）",type:"upgrade",fac:"training",target:3,reward:48000},
  {id:"L6-value",t:"伝説のレイダー",d:"売却額9万₽以上の戦利品を持って脱出する",type:"extractValue",target:90000,reward:60000},
  {id:"L6-raidkills",t:"1レイド9キル",d:"1度のレイドで合計9体倒す（スカブ＋プレイヤー）",type:"raidKills",target:9,reward:58000},
@@ -7562,6 +8175,10 @@ function freshAccount(name,pass){
     stash:{pistol:4,ammo_pistol:120,bandage:6},stashLayout:[],stashExpand:0,hideout:{},hp:100,hpAt:Date.now(),showerReadyAt:0,crafting:null,raidMark:"",lastRaidAt:0,char:null,
     missions:{},clears:0,wipeId:wipeStartAt(Date.now()),equipResetId:EQUIP_RESET_ID,loAmmo:{},
     friends:[],tradeDone:[], /* β26.12.157: フレンド一覧と成立済みトレードID（ワイプでも保持） */
+    mailbox:[],mailSeen:[],mailPresets:[],mailBlocked:[],adminMailLog:[],
+    mailRecalled:[],adminOps:[],adminSchedules:[],
+    giftCodesUsed:[],adminGiftCodes:[],
+    mailRecalled:[],adminOps:[],adminSchedules:[],giftCodesUsed:[],adminGiftCodes:[], /* β27.01.4/5: メールボックス・テンプレ・履歴・予約・操作ログはワイプでも保持 */
     clearCountedWipe:0,vol:{v:AudioSys.volume,m:AudioSys.muted},
     createdAt:Date.now(),updatedAt:Date.now()
   };
@@ -7572,9 +8189,29 @@ function applyWipeIfNeeded(){
     var clears=Account.clears;
     var name=Account.name,pass=Account.pass,createdAt=Account.createdAt||0;
     var friends=Account.friends||[],tradeDone=Account.tradeDone||[];
+    var mailbox=(Account.mailbox||[]).map(function(m){
+      /* ワイプを跨いだ添付は消す（本文・☆は残る） */
+      var c=JSON.parse(JSON.stringify(m));
+      if(!c.claimed&&(Object.keys(c.items||{}).length||c.money>0)){
+        c.items={};c.gear=[];c.money=0;c.wiped=true;
+      }
+      return c;
+    });
+    var mailSeen=Account.mailSeen||[],mailPresets=Account.mailPresets||[];
+    var mailBlocked=Account.mailBlocked||[],adminMailLog=Account.adminMailLog||[];
+    var mailRecalled=Account.mailRecalled||[],adminOps=Account.adminOps||[],
+      adminSchedules=Account.adminSchedules||[];
+    var giftCodesUsed=Account.giftCodesUsed||[],
+      adminGiftCodes=Account.adminGiftCodes||[];
     Account=freshAccount(name,pass);
     Account.clears=clears;
     Account.friends=friends;Account.tradeDone=tradeDone; /* フレンドはワイプでも保持（β26.12.157） */
+    Account.mailbox=mailbox;Account.mailSeen=mailSeen;
+    Account.mailPresets=mailPresets;Account.mailBlocked=mailBlocked;
+    Account.adminMailLog=adminMailLog;Account.mailRecalled=mailRecalled;
+    Account.adminOps=adminOps;Account.adminSchedules=adminSchedules;
+    Account.giftCodesUsed=giftCodesUsed;
+    Account.adminGiftCodes=adminGiftCodes;
     Account.createdAt=createdAt; /* ワイプは作り直しではない */
     Account.wipeId=cur;
     toast("ワイプされました（アカウントと全クリ回数 "+clears+" 回は保持）");
@@ -7620,7 +8257,15 @@ async function saveAccountNow(acct,hash,forceHttp,preserveUpdatedAt){
   var data=JSON.parse(JSON.stringify({name:acct.name,money:acct.money,stash:acct.stash,
     stashLayout:acct.stashLayout,stashExpand:acct.stashExpand||0,hideout:acct.hideout||{},hp:acct.hp!=null?acct.hp:100,hpAt:acct.hpAt||Date.now(),showerReadyAt:acct.showerReadyAt||0,crafting:acct.crafting||null,raidMark:acct.raidMark||"",lastRaidAt:acct.lastRaidAt||0,char:acct.char||null,missions:acct.missions,
     clears:acct.clears,wipeId:acct.wipeId,clearCountedWipe:acct.clearCountedWipe,equipResetId:acct.equipResetId||"",loAmmo:acct.loAmmo||{},vol:acct.vol||null,createdAt:acct.createdAt||0,updatedAt:acct.updatedAt,
-    friends:Array.isArray(acct.friends)?acct.friends:[],tradeDone:Array.isArray(acct.tradeDone)?acct.tradeDone.slice(-30):[]}));
+    friends:Array.isArray(acct.friends)?acct.friends:[],tradeDone:Array.isArray(acct.tradeDone)?acct.tradeDone.slice(-30):[],
+    mailbox:Array.isArray(acct.mailbox)?acct.mailbox:[],mailSeen:Array.isArray(acct.mailSeen)?acct.mailSeen.slice(-300):[],
+    mailPresets:Array.isArray(acct.mailPresets)?acct.mailPresets:[],mailBlocked:Array.isArray(acct.mailBlocked)?acct.mailBlocked:[],
+    adminMailLog:Array.isArray(acct.adminMailLog)?acct.adminMailLog.slice(0,100):[],
+    mailRecalled:Array.isArray(acct.mailRecalled)?acct.mailRecalled.slice(-300):[],
+    adminOps:Array.isArray(acct.adminOps)?acct.adminOps.slice(0,200):[],
+    adminSchedules:Array.isArray(acct.adminSchedules)?acct.adminSchedules.slice(0,100):[],
+    giftCodesUsed:Array.isArray(acct.giftCodesUsed)?acct.giftCodesUsed.slice(-300):[],
+    adminGiftCodes:Array.isArray(acct.adminGiftCodes)?acct.adminGiftCodes.slice(0,100):[]}));
   try{
     var enc=await encryptJSON(data,acct.pass);
     enc.updatedAt=data.updatedAt; /* 復号前に新旧判定できるよう封筒にも刻む */
@@ -7783,6 +8428,7 @@ async function adoptRemoteAccount(enc,hash){
     Account.loAmmo=data.loAmmo||{};Account.vol=data.vol||null;
     if(Array.isArray(data.friends))Account.friends=data.friends;
     if(Array.isArray(data.tradeDone))Account.tradeDone=data.tradeDone;
+    if(typeof mergeMailboxData==="function")mergeMailboxData(data);
     Account.createdAt=data.createdAt||Account.createdAt||0;
     Account.updatedAt=data.updatedAt||Account.updatedAt;
     applyWipeIfNeeded();
@@ -8449,7 +9095,15 @@ async function doLogin(auto){
         stashLayout:data.stashLayout||[],stashExpand:data.stashExpand||0,hideout:data.hideout||{},hp:data.hp!=null?clamp(data.hp,1,100):100,hpAt:data.hpAt||data.updatedAt||0,showerReadyAt:data.showerReadyAt||0,crafting:data.crafting||null,
         missions:data.missions||{},clears:data.clears||0,wipeId:data.wipeId||0,raidMark:data.raidMark||"",lastRaidAt:data.lastRaidAt||0,char:data.char||null,
         clearCountedWipe:data.clearCountedWipe||0,equipResetId:data.equipResetId||"",loAmmo:data.loAmmo||{},vol:data.vol||null,createdAt:data.createdAt||0,updatedAt:data.updatedAt||0,
-        friends:Array.isArray(data.friends)?data.friends:[],tradeDone:Array.isArray(data.tradeDone)?data.tradeDone:[]};
+        friends:Array.isArray(data.friends)?data.friends:[],tradeDone:Array.isArray(data.tradeDone)?data.tradeDone:[],
+        mailbox:Array.isArray(data.mailbox)?data.mailbox:[],mailSeen:Array.isArray(data.mailSeen)?data.mailSeen:[],
+        mailPresets:Array.isArray(data.mailPresets)?data.mailPresets:[],mailBlocked:Array.isArray(data.mailBlocked)?data.mailBlocked:[],
+        adminMailLog:Array.isArray(data.adminMailLog)?data.adminMailLog:[],
+        mailRecalled:Array.isArray(data.mailRecalled)?data.mailRecalled:[],
+        adminOps:Array.isArray(data.adminOps)?data.adminOps:[],
+        adminSchedules:Array.isArray(data.adminSchedules)?data.adminSchedules:[],
+        giftCodesUsed:Array.isArray(data.giftCodesUsed)?data.giftCodesUsed:[],
+        adminGiftCodes:Array.isArray(data.adminGiftCodes)?data.adminGiftCodes:[]};
       msg.textContent="";
       acctLoginBaseAt=data.updatedAt||0;acctLoginAt=Date.now();
       saveLoginInfo(name,pass); /* 次回から自動ログイン */
@@ -8542,6 +9196,7 @@ function enterMenu(){
   renderMenu();
   subscribeAdminCmds();
   if(typeof subscribeSocial==="function")subscribeSocial(); /* β26.12.157 */
+  if(typeof subscribeMailbox==="function")subscribeMailbox(); /* β27.01.4 */
 }
 
 
@@ -8708,6 +9363,7 @@ function applyIdleHpRegen(){
 function renderMenu(){
   if(!Account)return;
   applyWipeIfNeeded();
+  if(typeof updateMailBadge==="function")updateMailBadge();
   ensureChar();
   $("menu-who").textContent=Account.name+"（全クリ "+Account.clears+" 回）";
   $("menu-money").textContent=fmtMoney(Account.money);
@@ -8841,7 +9497,7 @@ function renderRaidSummary(){
     (keyCount?"　🔑 鍵×"+keyCount:""));
   var rec=charRec();
   var insBag=rec.placed.concat(rec.overflow).filter(function(t){return t.ins;}).length;
-  if(insBag)lines.push("🛡️ インベントリの保険加入中の物 ×"+insBag+"（死んでもスタッシュへ戻る）");
+  if(insBag)lines.push("🛡️ インベントリの保険加入中の物 ×"+insBag+"（死んでもメールボックスに届く）");
   lines.push("インベントリ "+layoutUsedCells(rec.placed)+"/"+(d.cols*d.rows)+
     "マス・売却額目安 "+fmtMoney(charInvValue())+
     (charCount("bandage")+charCount("medkit")+charCount("surgkit")+charCount("adrenaline")===0?
@@ -9380,7 +10036,7 @@ function insureEquipped(slot){
 }
 function insuranceBtnHTML(id,insured,attr){
   if(!isInsurable(id))return "";
-  if(insured)return ' <span class="hint">🛡️保険加入中（死んでも戻る）</span>';
+  if(insured)return ' <span class="hint">🛡️保険加入中（死んでもメールボックスに届く）</span>';
   var fee=insuranceFee(id);
   return '<button class="btn small wide insure-btn" '+attr+(Account.money<fee?" disabled":"")+
     '>🛡️ 保険（'+fmtMoney(fee)+'）</button>';
@@ -9576,7 +10232,7 @@ function renderStash(){
       "ダブルタップ／スワイプでスタッシュ⇔インベントリを移動、装備品は装備枠へスワイプかボタンで装備。"+
       "重なるアイテムは選択すると下に個数パラメータが出て、その個数だけ移動します。"+
       "売却はスタッシュの物を選択して「売る」か、物を「売る」「一括売却」へドラッグ。「手持ち→スタッシュ一括」で武器・弾薬・装備・回復系以外をまとめて移せて、「一括売却」で売る物を選んで（タップ／カテゴリ）まとめて売れる。"+
-      "スタッシュ容量オーバー（未配置）の物はレイド出発時に自動で売却される。銃・装備を選択すると保険（"+(updateApplied()?"売値の半額":"値段の10%")+"。死んでもその物がスタッシュへ戻る）をかけられる。"+
+      "スタッシュ容量オーバー（未配置）の物はレイド出発時に自動で売却される。銃・装備を選択すると保険（"+(updateApplied()?"売値の半額":"値段の10%")+"。死んでもその物がメールボックスに届く。期限1ヶ月・ワイプで消える）をかけられる。"+
       "装備（武器・リュック・アーマー・ヘルメット）は選択して「🔧 分解」で素材に戻せる（装備中は外してから。インベントリの物も可）。"+
       "PC：Ctrl＋左クリックでスタック全部、Ctrl＋右クリックで半分を即移動。"+
       "右クリックでスタックの半分持ち（そのままドラッグで半分だけ移動、クリックだけなら個数が半分になる）、"+
@@ -10473,13 +11129,13 @@ function refreshDismantleUI(){
    武器・リュック・アーマー・ヘルメットは出さない */
 function renderDismantleList(){
   var lv=hideoutLv("dismantle");
-  var rate=Math.round(dismantleRate()*100);
-  $("dismantle-sub").textContent="分解台 Lv"+lv+"（素材回収率"+rate+"%"+
+  $("dismantle-sub").textContent="分解台 Lv"+lv+
     (updateApplied()
-      ?"・端数切り上げ・耐久無関係で破損品も満タン時と同じ"+
-        (lv>=4?"・貴金属ボーナス大":lv>=3?"・貴金属ボーナス":"")
-      :"、耐久が低いほど少なくなる")+
-    "）。対象はスタッシュとインベントリの装備で、装備中の物は対象外です。"+
+      ?"（回収素材は装備ごとに固定・耐久無関係で破損品も満タン時と同じ"+
+        "・貴金属ボーナスは"+Math.round(dismantleBonusChance(lv)*100)+"%で1回抽選"+"）"
+      :"（素材回収率"+Math.round(dismantleRate()*100)+
+        "%、耐久が低いほど少なくなる）")+
+    "。対象はスタッシュとインベントリの装備で、装備中の物は対象外です。"+
     "分解は元に戻せません。素材はスタッシュへ入ります。";
   var rec=reconcileLayout(Account.stash,Account.stashLayout||[],
     STASH_COLS,stashRowsTotal());
@@ -10514,25 +11170,25 @@ function renderDismantleList(){
     var id=e.id,loc=e.from==="char"?"インベントリ":"スタッシュ";
     if(e.tile){
       var p=e.tile,dur=p.dur!=null?p.dur:gearMaxDur(id);
-      var y=dismantleYield(id,p.dur);
+      var y=dismantleYieldText(id,p.dur);
       return '<div class="loot-row"><span class="nm">'+esc(itemName(id))+
         ' <span class="hint">'+loc+" "+
         (WEAPONS[id]?magText(id,p.mag)+" ":"")+
         (p.ins?"🛡️保険加入中（分解で消える） ":"")+
         (isGear(id)?durText(id,dur)+(dur<=0?"（破損）":""):"")+
         '</span></span>'+
-        '<span class="vl">→ '+esc(costText(y))+'<br><span class="hint">売却なら '+
+        '<span class="vl">→ '+esc(y)+'<br><span class="hint">売却なら '+
         fmtMoney(durSellPrice(id,dur))+'</span></span>'+
         '<button class="btn small" data-dismantle-'+e.from+'="'+p.key+'">'+
         (dismantleArmKey===e.from+":"+p.key?"本当に分解？":"分解")+
         '</button></div>';
     }
-    var y2=dismantleYield(id,null);
+    var y2=dismantleYieldText(id,null);
     return '<div class="loot-row"><span class="nm">'+esc(itemName(id))+
       ' ×'+e.count+' <span class="hint">'+loc+
       (e.insN?' 🛡️保険加入中×'+e.insN+'（後回しに分解。分解で消える）':"")+
       '</span></span>'+
-      '<span class="vl">→ '+esc(costText(y2))+'<br><span class="hint">売却なら '+
+      '<span class="vl">→ '+esc(y2)+'<br><span class="hint">売却なら '+
       fmtMoney(sellPrice(id))+'/個</span></span>'+
       '<button class="btn small" data-dismantle-id="'+id+'">'+
       (dismantleArmKey==="stash:id:"+id?"本当に分解？":"分解")+
@@ -10597,11 +11253,14 @@ function dismantleItem(tileKey,itemId,from){
     }
     stashAdd(id,-1);
   }
-  var y=dismantleYield(id,dur);
+  var actual=dismantleActualYield(id,dur),y=actual.items;
   Object.keys(y).forEach(function(mid){stashAdd(mid,y[mid]);});
   if(returnedMag>0)stashAdd(WEAPONS[id].ammo,returnedMag); /* 装填済みの弾は戻る */
   AudioSys.init();AudioSys.noise(0.22,700,0.18,0,"bandpass","ui");
   toast(itemName(id)+"を分解 → "+costText(y)+
+    (actual.rolls>0
+      ?(actual.bonus>0?"（✨貴金属ボーナス×"+actual.bonus+"）"
+                      :"（貴金属ボーナスなし）"):"")+
     (insured?"（🛡️保険も消えました）":"")+
     (returnedMag>0?"（装弾"+returnedMag+"発はスタッシュへ）":""));
   saveAccountSoon();
@@ -11394,7 +12053,7 @@ function endRaid(result,killerName){
   }else{
     missionDeathReset();
     playDeath();
-    /* 保険加入中の銃・装備はスタッシュへ戻る（保険は消費。死体にも残らない） */
+    /* 保険加入中の銃・装備はメールボックスへ届く（保険は消費。死体にも残らない） */
     var returned=returnInsuredItems(me);
     $("result-title").textContent=result==="reset"?"マップリセット":"死亡";
     /* 死亡原因表示: 誰に何で倒されたか／出血／離脱／リセット */
@@ -11406,14 +12065,14 @@ function endRaid(result,killerName){
       (result==="reset"
         ?"リセットまでに脱出できなかったため、持ち込み装備と拾った物は失われました。"
         :"持ち込んだ装備と拾った物は失われました。")+
-      (returned.length?"<br>🛡️ 保険でスタッシュへ戻った物: <b>"+
+      (returned.length?"<br>🛡️ 保険でメールボックスに届いた物: <b>"+
         returned.map(function(g){
           var parts=[];
           if(WEAPONS[g.id])parts.push(magText(g.id,g.mag));
           if(isGear(g.id))parts.push(durText(g.id,g.dur));
           return esc(itemName(g.id))+(parts.length?"（"+parts.join("・")+"）":"");
         }).join("、")+
-        "</b>（保険は消費されました。次はかけ直しが必要です）":"")+
+        "</b>（オンライン人数の横の「📬 メール」から受け取ってください。受け取り期限は1ヶ月で、ワイプを跨ぐと消えます。保険は消費されました）":"")+
       "<br>HPは "+Account.hp+" / 100。"+(updateApplied()?"シャワー／風呂／ジャグジー／エステ":"シャワー／風呂／ジャグジー")+"で回復できます。";
   }
   saveAccount(true); /* レイド結果（スタッシュ・お金）をすぐ全接続先へ */
@@ -11627,9 +12286,13 @@ function insuredItemsOf(me){
   });
   return out;
 }
-/* 保険の物をスタッシュへ戻す（保険は消費されるので ins は付けない） */
+/* 保険の物はメールボックスへ届ける（β27.01.5。保険は消費される。
+   受け取り期限1ヶ月・ワイプを跨ぐと添付は消える） */
 function returnInsuredItems(me){
   var items=insuredItemsOf(me);
+  if(items.length&&typeof deliverInsuranceMail==="function"&&
+     deliverInsuranceMail(items))
+    return items;
   items.forEach(function(g){
     var tile={id:g.id,n:1,key:newGridKey(g.id)};
     if(WEAPONS[g.id])tile.mag=weaponMag(g.id,g.mag);
@@ -11641,7 +12304,7 @@ function returnInsuredItems(me){
 function buildMyCorpse(){
   var me=Raid.me;
   var items={},gearMag={};
-  /* 保険加入中の銃・装備は死体に残さない（スタッシュへ戻る。複製防止。
+  /* 保険加入中の銃・装備は死体に残さない（メールボックスへ届く。複製防止。
      リュック自体が保険でも中身は死体に残る） */
   if(me.weapon&&!me.weaponInsured){
     items[me.weapon]=1;
@@ -11803,16 +12466,23 @@ function recoverRaidDeathIfNeeded(){
   }
   Account.raidMark="";
   Account.hp=deathHp();Account.hpAt=Date.now();
-  /* 保険加入中の銃・装備はスタッシュへ戻る（保険は消費） */
+  /* 保険加入中の銃・装備はメールボックスへ届く（保険は消費。
+     期限1ヶ月・ワイプを跨ぐと添付は消える） */
   var insReturned=[];
-  if(Array.isArray(snap.insured))snap.insured.forEach(function(g){
-    if(!g||!isInsurable(g.id))return;
-    var tile={id:g.id,n:1,key:newGridKey(g.id)};
-    if(WEAPONS[g.id])tile.mag=weaponMag(g.id,g.mag);
-    if(isGear(g.id))tile.dur=gearDurClamp(g.id,g.dur);
-    stashAddTile(tile);
-    insReturned.push(itemName(g.id));
-  });
+  var insItems=(Array.isArray(snap.insured)?snap.insured:[])
+    .filter(function(g){return g&&isInsurable(g.id);});
+  if(insItems.length&&typeof deliverInsuranceMail==="function"&&
+     deliverInsuranceMail(insItems)){
+    insReturned=insItems.map(function(g){return itemName(g.id);});
+  }else{
+    insItems.forEach(function(g){
+      var tile={id:g.id,n:1,key:newGridKey(g.id)};
+      if(WEAPONS[g.id])tile.mag=weaponMag(g.id,g.mag);
+      if(isGear(g.id))tile.dur=gearDurClamp(g.id,g.dur);
+      stashAddTile(tile);
+      insReturned.push(itemName(g.id));
+    });
+  }
   /* pagehideで死体が届いていなければ、期限内ならここで残す */
   if(!snap.deathPublished&&snap.corpse&&snap.corpse.expire>Date.now()&&
      mapCycleLive(snap.corpse.cycle,Date.now())){
@@ -11821,7 +12491,7 @@ function recoverRaidDeathIfNeeded(){
   saveAccount();
   setTimeout(function(){
     toast("レイド中に離脱したため死亡判定になりました（持ち込み装備と拾った物は失われ、死体が残っています"+
-      (insReturned.length?"。🛡️保険で"+insReturned.join("、")+"がスタッシュへ戻りました":"")+"）");
+      (insReturned.length?"。🛡️保険で"+insReturned.join("、")+"がメールボックスに届きました（期限1ヶ月・ワイプで消えます）":"")+"）");
   },600);
   return true;
 }
@@ -12502,6 +13172,10 @@ function botLeash(bot){
   if((bot.tier||1)>=3)return 460;
   return Infinity;
 }
+/* スカブの視認距離（β27.01.2）: 精鋭も含めて全スカブ共通で
+   プレイヤーの円形視野（VIEW_RANGE=340）の9割＝約306。
+   知覚（botPerceive）とピークの遮蔽探し（botFindCover）で共用する */
+function botViewRange(){return VIEW_RANGE*0.9;}
 function botPerceive(bot,now){
   /* 視認: 円形視野+LOS。聴覚: ノイズイベント。壁越しに位置は知らない */
   var candidates=[];
@@ -12515,10 +13189,9 @@ function botPerceive(bot,now){
   candidates.forEach(function(c){
     if(c.floor!==(bot.floor||0))return; /* 階が違う相手は見えない */
     var d=dist(bot.x,bot.y,c.x,c.y);
-    /* ボットの視野はプレイヤー（VIEW_RANGE=340）より小さい。
-       通常は約53%（約180）、精鋭でも約63%（約214）までしか見えない。
-       β26.12.153でプレイヤーと同じ割合のまま全体を狭くした */
-    var viewRange=VIEW_RANGE*(bot.tier>=3?0.63:0.53);
+    /* ボットの視野はプレイヤー（VIEW_RANGE=340）の9割＝約306
+       （β27.01.2。通常・中堅約180・精鋭約214から全スカブ共通に） */
+    var viewRange=botViewRange();
     /* 円形視野: 全方向が見える（壁で遮られる、窓は通る。階が違う相手は見えない） */
     if(d<viewRange&&losClear(bot.x,bot.y,c.x,c.y,bot.floor)&&d<seenDist){seen=c;seenDist=d;}
   });
@@ -12981,7 +13654,7 @@ function botFindCover(bot,tx,ty,alertMode){
   var floor=bot.floor||0;
   /* 被弾警戒（β26.12.163）では相手の距離が分からず推定位置が
      視野より遠いことがあるので、ピーク位置の許容距離を広げる */
-  var viewR=VIEW_RANGE*(bot.tier>=3?0.63:0.53)+(alertMode?120:0);
+  var viewR=botViewRange()+(alertMode?120:0);
   var want=alertMode?215:(bot.weapon==="shotgun"?115:160);
   var leash=botLeash(bot);
   var home=bot.home||{x:bot.x,y:bot.y};
@@ -13578,7 +14251,9 @@ function botHealWanted(bot){
   if(Raid.range||bot.healKind||!bot.meds)return false;
   if(!bot.meds.bandage&&!bot.meds.medkit)return false;
   var maxHp=bot.maxHp||(bot.tier>=3?300:100);
-  return bot.bleeding||bot.hp<=maxHp*0.55;
+  /* β27.01.1: 止血は包帯だけ。包帯が無い出血中は、HPが
+     減っている時だけ救急キットで回復する */
+  return (bot.bleeding&&bot.meds.bandage>0)||bot.hp<=maxHp*0.55;
 }
 function botStartHeal(bot,now){
   var maxHp=bot.maxHp||(bot.tier>=3?300:100);
@@ -13607,7 +14282,7 @@ function botHealTick(bot,now){
   bot.healCdUntil=now+5000;
   var maxHp=bot.maxHp||(bot.tier>=3?300:100);
   bot.hp=Math.min(maxHp,bot.hp+(ITEMS[kind].heal||0));
-  bot.bleeding=false;bot.bleedAcc=0;
+  if(kind==="bandage"){bot.bleeding=false;bot.bleedAcc=0;}
 }
 /* 回復を始めるか抽選する。機会が続いても1.5秒に1回だけ引く */
 function botMaybeHeal(bot,now){
@@ -13759,7 +14434,7 @@ function updateBots(dt,now){
     }
     ensureBotLoadout(bot);
     botHealTick(bot,now); /* 回復が終わっていたら反映（β26.12.137） */
-    /* 出血: プレイヤーと同じく1.2秒ごとにHP-1（包帯・救急で止血する） */
+    /* 出血: プレイヤーと同じく1.2秒ごとにHP-1（止血は包帯だけ） */
     if(bot.bleeding){
       bot.bleedAcc=(bot.bleedAcc||0)+dt;
       if(bot.bleedAcc>=1.2){
@@ -13836,7 +14511,7 @@ function updateBots(dt,now){
       }else if(seen){
         /* 距離を保ちつつストレイフ */
         if(now>bot.strafeUntil){bot.strafeDir=Math.random()<0.5?-1:1;bot.strafeUntil=now+rand(700,1600);}
-        var want=bot.weapon==="shotgun"?115:160; /* 新しい視野（通常約180）の中で距離を取る */
+        var want=bot.weapon==="shotgun"?115:160; /* 視野（約306）の中で距離を取る */
         /* 相手が窓の向こう側にいて距離を詰めたい時は、窓に張り付かず
            経路で向かう（窓を乗り越えるかドアから回るかは経路のコストで
            ボットが判断する）。射程内の距離ならその場で撃ち合う */
@@ -14245,7 +14920,7 @@ function damageMe(dmg,fromId,fromName,weaponId,srcX,srcY){
   /* 出血: アーマー値があるうちは出血しない（β26.12.82）。
      アーマーを割り切ってHPに通った一撃でも、その時点でアーマー値が
      あれば出血せず、出血するのはアーマー値0でHPダメージを受けた時だけ。
-     ヘルメットの軽減・出血耐性と訓練場で確率が下がる。包帯/救急キットで止血 */
+     ヘルメットの軽減・出血耐性と訓練場で確率が下がる。止血は包帯・アドレナリンだけ */
   if(me.hp>0&&!me.bleeding&&dmg>0&&!hadArmor&&!me.adrenaline){
     var bleedChance=Math.min(0.5,0.10+dmg*0.008)*(1-helmetReduction()*0.7)*
       bleedResistMul()*(1-0.15*hideoutLv("training"));
@@ -14972,7 +15647,10 @@ function bandageCount(){return medCount("bandage");}
 function nadeCount(){return medCount("grenade");} /* グレも手持ちマス内 */
 function useHealKind(kind){
   var me=Raid.me;
-  if(!me||!me.alive||isVaulting()||(me.hp>=100&&!me.bleeding))return;
+  /* β27.01.1: 止血は包帯（とアドレナリン）だけ。救急・軍用は
+     HP回復のみなので、HP満タン＋出血中は包帯しか使えない */
+  if(!me||!me.alive||isVaulting()||
+     (me.hp>=100&&!(kind==="bandage"&&me.bleeding)))return;
   var now=performance.now();
   if(now<Raid.healUntil)return;
   /* リロードと回復は同時にできない（リロード中は回復開始不可。
@@ -15002,7 +15680,11 @@ function useHealKind(kind){
     $("btn-action-cancel").style.display="none";
     if(!Raid.active||!me.alive)return;
     me.hp=Math.min(100,me.hp+ITEMS[kind].heal);
-    if(me.bleeding){me.bleeding=false;centerMsg("🩹 止血した",1600);}
+    if(me.bleeding&&kind==="bandage"){
+      me.bleeding=false;me.bleedAcc=0;centerMsg("🩹 止血した",1600);
+    }else if(me.bleeding){
+      centerMsg("🩸 出血中（止血は包帯・アドレナリン）",2000);
+    }
     if(!Raid.range)missionEvent("heal",1,{item:kind}); /* 完了した時だけ数える */
     updateHud();
     if(Raid.invOpen)renderInv();
@@ -16407,7 +17089,8 @@ function renderInv(){
       }
       /* リュック内の回復マスもタップで使用 */
       if(tile&&ITEMS[tile.id]&&ITEMS[tile.id].kind==="med"&&
-         (me.hp<100||me.bleeding)&&performance.now()>=Raid.healUntil){
+         (me.hp<100||(tile.id==="bandage"&&me.bleeding))&&
+         performance.now()>=Raid.healUntil){
         useHealKind(tile.id);return;
       }
       /* アーマープレートもタップで使用（アーマー値全回復・ワイプ前6秒／ワイプ後10秒） */
@@ -18646,12 +19329,13 @@ function drawCharacter(x,y,angle,body,vest,hp,name,weaponId,maxHp,gear,hideLabel
    操作は対象プレイヤーのクライアントへコマンドとして送られ、本人の画面で適用される
    （オフラインの場合は次回ログイン時、インベントリ宛は次回レイド開始時に適用）。
    注意: コード照合はブラウザ側のみで、公開ブローカーのため迂回可能（友達同士前提）。 */
-var ADMIN_HASH="6677de868efc0827aba93bfe003fc8fe1463bb829f56351f37dab5c5399126b2";
+var ADMIN_HASH="07356d6609a63d761b47d3774f2d21d1c43f29637ed0940002127a8931e84688";
 var adminUnlocked=false,adminAcctHashes={},adminDeletedAt={},adminDataSubscribed=false;
 var pendingInvCmds=[],appliedCmdIds={};
 function openAdmin(){
   $("ov-admin").classList.add("on");
-  if(adminUnlocked){renderAdminSelf();refreshAdminList();}
+  if(adminUnlocked){renderAdminSelf();refreshAdminList();
+    if(typeof renderAdminMail==="function")renderAdminMail();}
   else{var c=$("adm-code");if(c)setTimeout(function(){c.focus({preventScroll:true});},50);}
 }
 function admStatus(msg){
@@ -18697,19 +19381,32 @@ function renderAdminList(){
       clears:r?r.clears:null,updatedAt:r?r.updatedAt:0};
   }).filter(function(r){
     return !q||r.name.toLowerCase().indexOf(q)>=0;
-  }).sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);});
+  });
+  /* オンライン表示は色で（β27.01.5）: 緑=オンライン中／灰=オフライン。
+     オンライン中の人を上に並べる */
+  var onlineSet=typeof onlineNameSet==="function"?onlineNameSet():{};
+  rows.forEach(function(r){r.online=!!onlineSet[r.name];});
+  rows.sort(function(a,b){
+    if(a.online!==b.online)return a.online?-1:1;
+    return (b.updatedAt||0)-(a.updatedAt||0);});
   if(!rows.length){
     $("adm-list").innerHTML='<p class="empty">'+(q?"該当するプレイヤーがいません":"まだ記録がありません")+"</p>";
     return;
   }
   $("adm-list").innerHTML=rows.map(function(r){
     var when=r.updatedAt?new Date(r.updatedAt).toLocaleString("ja-JP"):"-";
-    return '<div class="loot-row"><span class="nm">'+esc(r.name)+'</span>'+
+    return '<div class="loot-row"><span class="nm '+
+      (r.online?"pname-on":"pname-off")+'"><span class="'+
+      (r.online?"on-dot":"off-dot")+'">●</span> '+esc(r.name)+
+      ' <span class="'+(r.online?"on-label":"off-label")+'">'+
+      (r.online?"オンライン":"オフライン")+"</span></span>"+
       '<span class="vl">'+(r.money!=null?fmtMoney(r.money):"")+
       (r.clears!=null?" / 全クリ"+r.clears+"回":"")+"<br>"+esc(when)+"</span>"+
-      (r.name!=="(名前不明)"?'<button class="btn small" data-adm-select="'+esc(r.name)+'">選択</button>':"")+
+      (r.name!=="(名前不明)"?'<button class="btn small" data-adm-select="'+esc(r.name)+'">選択</button>'+
+       '<button class="btn small" data-adm-mail-to="'+esc(r.name)+'">✉️ メール宛先</button>':"")+
       "</div>";
   }).join("");
+  if(typeof renderAdmRecipients==="function")renderAdmRecipients();
 }
 async function adminHashOf(name){
   return (await sha256hex("2dtk:"+name)).slice(0,32);
@@ -18733,6 +19430,18 @@ function armConfirm(btn,fn){
 }
 async function sendAdminCmd(name,cmd){
   cmd.id=uid();cmd.target=name;cmd.at=Date.now();
+  /* 操作ログ（β27.01.5） */
+  if(typeof logAdminOp==="function"){
+    var detail=name+" へ ";
+    if(cmd.type==="money")detail+="所持金 "+(cmd.delta>0?"+":"")+
+      fmtMoney(cmd.delta||0).replace("₽","₽");
+    else if(cmd.type==="moneySet")detail+="所持金を "+fmtMoney(cmd.value||0)+" に設定";
+    else if(cmd.type==="item")detail+=(cmd.where==="inv"?"インベントリ":"スタッシュ")+
+      "の "+itemName(cmd.item)+" ×"+Math.abs(cmd.count||0)+
+      ((cmd.count||0)>0?" を付与":" を削除");
+    else detail+=cmd.type;
+    logAdminOp("プレイヤー操作",detail);
+  }
   if(Account&&Account.name===name){
     applyAdminCmd(cmd,null);
     admStatus(name+" に適用しました（自分）");
@@ -18850,6 +19559,7 @@ function forceLogout(msg,keepAccount){
     $("login-msg").textContent=msg;
   }
   Account=null;
+  if(typeof mailOnLogout==="function")mailOnLogout();
   Raid.active=false;Raid.ended=true;
   closeInv();
   $("ov-loot").classList.remove("on");
@@ -18863,12 +19573,16 @@ async function adminReissue(){
   var money=parseInt($("adm-reissue-money").value)||0;
   var clears=parseInt($("adm-reissue-clears").value)||0;
   if(!name){admStatus("対象プレイヤー名を入力してください");return;}
+  if(typeof logAdminOp==="function")
+    logAdminOp("パスワード再発行",name+"（初期資金 "+fmtMoney(money)+
+      "・全クリ "+clears+" 回・データ初期化）");
   var newPass=generatePassword();
   var hash=await adminHashOf(name);
   var reissueAt=Math.max(Date.now(),deletedMarkerAt(hash)+1);
   var data={name:name,money:money,stash:{pistol:4,ammo_pistol:120,bandage:6},
     stashLayout:[],stashExpand:0,hideout:{},hp:100,hpAt:Date.now(),showerReadyAt:0,crafting:null,
     missions:{},clears:clears,wipeId:wipeStartAt(Date.now()),equipResetId:EQUIP_RESET_ID,
+    mailbox:[],mailSeen:[],mailPresets:[],mailBlocked:[],adminMailLog:[],
     clearCountedWipe:0,createdAt:reissueAt,updatedAt:reissueAt};
   var enc=await encryptJSON(data,newPass);
   enc.updatedAt=data.updatedAt;
@@ -18892,6 +19606,10 @@ async function adminReissue(){
     setPresenceAccount(name,newPass,true);
     Account.money=money;Account.clears=clears;
     Account.stash={pistol:4,ammo_pistol:120,bandage:6};Account.missions={};
+    Account.mailbox=[];Account.mailSeen=[];Account.mailPresets=[];
+    Account.mailBlocked=[];Account.adminMailLog=[];Account.mailRecalled=[];
+    Account.adminOps=[];Account.adminSchedules=[];
+    Account.giftCodesUsed=[];Account.adminGiftCodes=[];
     Account.stashLayout=[];Account.stashExpand=0;Account.hideout={};Account.hp=100;Account.hpAt=Date.now();Account.showerReadyAt=0;Account.crafting=null;Account.char=null;
     Account.wipeId=data.wipeId;Account.clearCountedWipe=0;
     Account.createdAt=data.createdAt;Account.updatedAt=data.updatedAt;
@@ -18910,6 +19628,8 @@ async function adminReissue(){
 async function adminDelete(){
   var name=admTarget();
   if(!name){admStatus("対象プレイヤー名を入力してください");return;}
+  if(typeof logAdminOp==="function")
+    logAdminOp("アカウント削除",name);
   var hash=await adminHashOf(name);
   Net.connect(function(){});
   function clearRecords(){
@@ -18954,6 +19674,8 @@ function setupAdmin(){
     var h=await sha256hex("2dtk-admin:"+code);
     if(h===ADMIN_HASH){
       adminUnlocked=true;
+      if(typeof logAdminOp==="function")
+        logAdminOp("管理者画面","管理者画面を開いた");
       $("adm-lock").style.display="none";
       $("adm-panel").style.display="block";
       var sel=$("adm-item");
@@ -18962,16 +19684,29 @@ function setupAdmin(){
       }).join("");
       renderAdminSelf();
       refreshAdminList();
+      if(typeof renderAdminMail==="function")renderAdminMail();
     }else{
       $("adm-lock-msg").textContent="コードが違います";
     }
   });
   $("adm-refresh").addEventListener("click",refreshAdminList);
   $("adm-search").addEventListener("input",renderAdminList);
+  $("adm-target").addEventListener("input",function(){
+    if(typeof renderAdmOnlineLabels==="function")renderAdmOnlineLabels();
+  });
   document.addEventListener("click",function(e){
     var t=e.target;
+    if(t.dataset&&t.dataset.admMailTo){
+      $("adm-target").value=t.dataset.admMailTo;
+      var mt=$("adm-mail-to");if(mt)mt.value=t.dataset.admMailTo;
+      if(typeof setAdmTab==="function")setAdmTab("mail");
+      if(typeof setAdmMailMode==="function")setAdmMailMode("one");
+      admStatus(t.dataset.admMailTo+" をメール宛先にしました");
+      return;
+    }
     if(t.dataset&&t.dataset.admSelect){
       $("adm-target").value=t.dataset.admSelect;
+      var mt2=$("adm-mail-to");if(mt2)mt2.value=t.dataset.admSelect;
       var r=Object.keys(rankRecords).map(function(h){return rankRecords[h];})
         .filter(function(x){return x.name===t.dataset.admSelect;})[0];
       if(r)$("adm-reissue-clears").value=r.clears||0;
@@ -19070,6 +19805,2674 @@ function setupAdmin(){
     openAdmin();
   });
 }
+</script>
+<script>
+"use strict";
+/* ================= メールボックス（β27.01.4） =================
+   プレイヤー間・運営からのメール（贈り物付き）を、オンライン人数の
+   横の「📬 メール」から読める。公開MQTTブローカーの retained
+   郵便箱でやり取りする（フレンド申請・管理者コマンドと同じ方式）。
+   - 個人宛: mail/<相手hash>/<メールID>（受け取った側が取り込んで消す）
+   - 全員宛: mailall/<メールID>（各自が自分のメールボックスへ取り込む。
+     削除しても再表示しないよう取り込み済みIDをアカウントに残す）
+   - 取り込んだメールはアカウント記録（暗号化）に保存され、
+     別端末でも引き継げる。受け取り期限は通常1ヶ月で、期限を
+     過ぎると添付アイテム・お金は消える。☆を付けたメールは
+     本文だけ永久に保存できる（添付の期限は変わらない）。
+   - ワイプを跨いだ添付は消える（メール経由でワイプ前の物資を
+     持ち越せないようにするため。本文・☆は残る）。
+   - 管理者画面の「メールで付与」から、スタッシュみたいな
+     グリッドをスワイプして複数アイテムを選び、1人／複数人／
+     全員へ一気に送れる。選んだ内容はテンプレとして保存し、
+     後で呼び出して別の人にも送れる。定型文（不具合による
+     お詫び／不具合による補填／記念など）は1タップで入れて、
+     そのまま自由に編集できる。
+   - β27.01.5: 管理者画面はハイドアウトみたいなタブ形式
+     （メール付与／プレイヤー／テンプレ／予約・履歴／操作ログ）。
+     オンラインは緑・オフラインは灰色の名前で表示。送信前の
+     確認画面、宛先も含むテンプレ、予約送信、誤送信の取り消し、
+     操作ログ付き。定型文は運営用だけ（プレイヤー間には付けない）。
+   - 予約送信: deliverAt（未来の時刻）を付けたメールは、その時刻に
+     なるまで受信側で表示されない（retainedのまま保持され、時刻後に
+     取り込まれる。ts を未来にしても同じ）。受け取り期限は
+     deliverAt から数える。
+   - 誤送信の取り消し: mailrecall/<相手hash>/<メールID>（全員宛は
+     mailrecallall/<メールID>）へ retained で {id,ts} を出すと、
+     受信側は未受け取りのそのメールを回収する（受け取り済みの
+     アイテム・お金は戻らない）。元の mail/・mailall/ の retained
+     も消すこと。
+   - 補填の受け取り期限は管理者画面で選べる（1日〜1年・日数指定・
+     ワイプまで・年月日時間指定・無期限）。
+   - ギフトコード: 設定の「コード入力」で特典がメールボックスに
+     届く（giftcode/<正規化コード> の retained。詳細は
+     redeemGiftCode のコメント）。
+   - 保険の返却もメールボックスに届く（kind:"insurance"。
+     期限1ヶ月・ワイプを跨ぐと添付は消える）。
+   - Ao（Muse）からゲーム内メールボックスへ送る方法:
+     宛先hash = SHA-256("2dtk:"+プレイヤー名) の先頭32文字（hex）。
+     トピック fukan2dtarkov/v1/mail/<宛先hash>/<メールID> へ、
+     下のJSONを retained で publish する（全員宛は
+     fukan2dtarkov/v1/mailall/<メールID>）。ブローカーはゲームと
+     同じ公開ブローカー（broker.emqx.io:8084 wss /mqtt、
+     broker.hivemq.com:8884 wss /mqtt、test.mosquitto.org:8081
+     wss /mqtt、mqtt.eclipseprojects.io:443 wss /mqtt、
+     public.cloud.shiftr.io:443 wss・user/pass とも public）。
+     届きやすくするには複数ブローカーへ同じものを出す。
+     HTTPSだけでも送れる: POST https://public.cloud.shiftr.io/
+     broker/fukan2dtarkov/v1/mail/<宛先hash>/<メールID>?retained=true
+     （Basic認証 public:public、本文はJSON文字列）。
+     JSON例: {"id":"ao-20270101-1","kind":"ao","from":"Ao",
+       "title":"件名","body":"本文（改行は \n）",
+       "items":{"bandage":3,"ammo_pistol":60},"money":10000,
+       "ts":<送信時刻のepochミリ秒>}
+     - kind:"ao" で青い「Ao」バッジになり、フレンド制限なしで届く
+       （kind:"admin" だと「運営」表示）。
+     - items は {アイテムID:個数}。IDは ITEMS のキー（例 bandage=
+       包帯、medkit=救急キット、ar=アサルトライフル、ammo_rifle=
+       ライフル弾、key_vault=金庫室の鍵）。銃・装備は新品（耐久満タン・
+       装弾0）で届く。money は ₽ の額。どちらも省略可。
+     - expiresAt（epochミリ秒）を省略すると添付の期限は ts から
+       30日。0 を入れると無期限。deliverAt（未来）を入れると
+       予約送信になる。id は毎回違う一意な文字列にすること
+       （同じidは二度届かない）。ts 省略時は受信時刻になる。
+     - 取り消しは上の mailrecall 方式（未受け取り分だけ回収）。
+   注意: 送信者表示も含めクライアント側判定で、公開ブローカーの
+   ため改造クライアントによる偽装は防げない（友達同士前提。
+   管理者コマンド・アカウント記録と同じ限界）。 */
+var MAIL_DAY_MS=24*3600*1000;
+var MAIL_DEFAULT_EXPIRY_DAYS=30;
+var MAIL_TEMPLATES_ADMIN=[
+  {id:"apology",label:"不具合によるお詫び",title:"不具合のお詫び",
+   body:"いつも2Dタルコフを遊んでいただきありがとうございます。\nこのたび発生した不具合により、ご迷惑をおかけして申し訳ありませんでした。\nお詫びとして、添付のアイテムをお送りします。\n今後ともよろしくお願いいたします。\n― 運営"},
+  {id:"compensation",label:"不具合による補填",title:"不具合による補填",
+   body:"いつも2Dタルコフを遊んでいただきありがとうございます。\n不具合の影響を受けたため、補填として添付のアイテムをお送りします。\nご迷惑をおかけし、申し訳ありませんでした。\n受け取り期限までに、メールボックスからお受け取りください。\n― 運営"},
+  {id:"anniversary",label:"記念",title:"記念プレゼント",
+   body:"記念として、添付のアイテムをお送りします。\nいつも2Dタルコフを遊んでいただきありがとうございます。\nこれからもよろしくお願いいたします。\n― 運営"},
+  {id:"gift",label:"プレゼント",title:"運営からのプレゼント",
+   body:"いつも2Dタルコフを遊んでいただきありがとうございます。\n感謝の気持ちを込めて、添付のアイテムをお送りします。\n受け取り期限までに、メールボックスからお受け取りください。\n― 運営"},
+  {id:"notice",label:"お知らせ",title:"運営からのお知らせ",
+   body:"いつも2Dタルコフを遊んでいただきありがとうございます。\n運営からのお知らせです。\n今後ともよろしくお願いいたします。\n― 運営"}
+];
+var mailFilter="all",mailView="list",mailCurrentId="";
+var mailSubscribedHash="",mailUnreadToastHash="";
+var admMailMode="one",admRecipients=[];
+var admSendTiming="now",pendingAdmSend=null;
+var mailPending={}; /* 予約（deliverAt未来）のメールを時刻まで保持 */
+var pickStates={
+  adm:{sel:{},qty:1,mode:"add"},
+  cmp:{sel:{},qty:1,mode:"add"}
+};
+function mailCleanText(s,max){
+  return String(s==null?"":s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,"").slice(0,max);
+}
+function mailItemsClean(items){
+  var out={};
+  if(items&&typeof items==="object"){
+    Object.keys(items).slice(0,80).forEach(function(id){
+      if(!ITEMS[id])return;
+      var n=Math.floor(+items[id]||0);
+      if(n>0)out[id]=Math.min(n,99999);
+    });
+  }
+  return out;
+}
+function mailGearClean(gear,items){
+  var out=[];
+  if(Array.isArray(gear)){
+    gear.slice(0,400).forEach(function(g){
+      if(!g||!ITEMS[g.id]||!items[g.id])return;
+      out.push({id:g.id,
+        dur:isGear(g.id)?gearDurClamp(g.id,g.dur):null,
+        mag:WEAPONS[g.id]?weaponMag(g.id,g.mag):0});
+    });
+  }
+  return out;
+}
+function sanitizeMail(m){
+  if(!m||typeof m!=="object"||!m.id)return null;
+  var ts=+m.ts||Date.now(); /* Ao等の外部送信で ts 省略可 */
+  var items=mailItemsClean(m.items);
+  var money=clamp(Math.floor(+m.money||0),0,100000000);
+  /* 予約送信: deliverAt（または未来の ts）になるまで表示しない */
+  var deliverAt=+m.deliverAt||0;
+  if(ts>Date.now()+60000)deliverAt=Math.max(deliverAt,ts);
+  if(deliverAt&&ts<deliverAt)ts=deliverAt;
+  /* expiresAt 省略時は添付の期限を通常通り1ヶ月にする（0=無期限） */
+  var expiresAt=m.expiresAt==null?
+    ((Object.keys(items).length||money>0)?
+      ts+MAIL_DEFAULT_EXPIRY_DAYS*MAIL_DAY_MS:0):(+m.expiresAt||0);
+  if(expiresAt&&expiresAt<ts)expiresAt=ts+MAIL_DEFAULT_EXPIRY_DAYS*MAIL_DAY_MS;
+  if(expiresAt>ts+400*MAIL_DAY_MS)expiresAt=ts+400*MAIL_DAY_MS;
+  return{
+    id:String(m.id).slice(0,80),
+    from:mailCleanText(m.from||"（不明）",24)||"（不明）",
+    kind:(m.kind==="admin"||m.kind==="ao"||m.kind==="insurance")?
+      m.kind:"player",
+    title:mailCleanText(m.title||"",80),
+    body:mailCleanText(m.body||"",2000),
+    items:items,gear:mailGearClean(m.gear,items),
+    money:money,
+    ts:ts,deliverAt:deliverAt,expiresAt:expiresAt,
+    read:!!m.read,star:!!m.star,claimed:!!m.claimed,
+    claimedAt:+m.claimedAt||0,wiped:!!m.wiped,
+    broadcast:!!m.broadcast
+  };
+}
+function ensureMailbox(){
+  if(!Account)return [];
+  if(!Array.isArray(Account.mailbox))Account.mailbox=[];
+  if(!Array.isArray(Account.mailSeen))Account.mailSeen=[];
+  if(!Array.isArray(Account.mailPresets))Account.mailPresets=[];
+  if(!Array.isArray(Account.mailBlocked))Account.mailBlocked=[];
+  if(!Array.isArray(Account.adminMailLog))Account.adminMailLog=[];
+  if(!Array.isArray(Account.mailRecalled))Account.mailRecalled=[];
+  if(!Array.isArray(Account.adminOps))Account.adminOps=[];
+  if(!Array.isArray(Account.adminSchedules))Account.adminSchedules=[];
+  if(!Array.isArray(Account.giftCodesUsed))Account.giftCodesUsed=[];
+  if(!Array.isArray(Account.adminGiftCodes))Account.adminGiftCodes=[];
+  Account.mailbox=Account.mailbox.map(sanitizeMail).filter(Boolean);
+  return Account.mailbox;
+}
+function mailHasAttach(m){
+  return !!m&&!m.claimed&&
+    (Object.keys(m.items||{}).length>0||(m.money||0)>0);
+}
+function mailFromLabel(m){
+  return m.kind==="admin"?"運営":m.kind==="ao"?"Ao":
+    m.kind==="insurance"?"🛡️ 保険":m.from;
+}
+function mailFromClass(m){
+  return m.kind==="admin"?" admin":m.kind==="ao"?" ao":
+    m.kind==="insurance"?" insurance":"";
+}
+function mailExpired(m,now){
+  return !!(m&&m.expiresAt&&(now||Date.now())>m.expiresAt);
+}
+function mailClaimable(m,now){
+  return mailHasAttach(m)&&!mailExpired(m,now);
+}
+/* 期限切れ・ワイプ跨ぎの添付を消し、☆なしの期限切れメールを削除する。
+   戻り値は変更があったか */
+function mailPrune(){
+  if(!Account)return false;
+  ensureMailbox();
+  var now=Date.now(),wipeAt=wipeStartAt(now),changed=false;
+  Account.mailbox=Account.mailbox.filter(function(m){
+    if(mailExpired(m,now)&&!m.star){changed=true;return false;}
+    return true;
+  });
+  Account.mailbox.forEach(function(m){
+    if(!m.claimed&&mailHasAttach(m)&&m.ts<wipeAt){
+      m.items={};m.gear=[];m.money=0;m.wiped=true;changed=true;
+    }
+  });
+  if(Account.mailbox.length>300){
+    var sorted=Account.mailbox.slice().sort(function(a,b){
+      var as=(a.star?0:1)-(b.star?0:1);
+      if(as)return as;
+      var ac=(a.claimed||mailExpired(a,now)?0:1)-
+             (b.claimed||mailExpired(b,now)?0:1);
+      if(ac)return ac;
+      return a.ts-b.ts;
+    });
+    var drop={};
+    sorted.slice(0,Account.mailbox.length-300).forEach(function(m){
+      if(!m.star)drop[m.id]=true;
+    });
+    if(Object.keys(drop).length){
+      Account.mailbox=Account.mailbox.filter(function(m){
+        return !drop[m.id];});
+      changed=true;
+    }
+  }
+  Account.mailbox.sort(function(a,b){return b.ts-a.ts;});
+  return changed;
+}
+function mailUnreadCount(){
+  if(!Account)return 0;
+  ensureMailbox();
+  return Account.mailbox.filter(function(m){return !m.read;}).length;
+}
+function updateMailBadge(){
+  var b=$("mail-badge");if(!b)return;
+  var n=Account?mailUnreadCount():0;
+  b.textContent=n?String(n):"";
+  b.style.display=n?"":"none";
+  var btn=$("btn-mailbox");
+  if(btn)btn.setAttribute("aria-label",
+    "メールボックスを開く"+(n?"（未読"+n+"件）":""));
+}
+function fmtMailDate(ts){
+  if(!ts)return "-";
+  var d=new Date(ts);
+  function p(n){return (n<10?"0":"")+n;}
+  return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+
+    " "+p(d.getHours())+":"+p(d.getMinutes());
+}
+function mailRelText(ts){
+  var diff=Date.now()-ts;
+  if(diff<60*1000)return "たった今";
+  if(diff<3600*1000)return Math.floor(diff/60000)+"分前";
+  if(diff<MAIL_DAY_MS)return Math.floor(diff/3600000)+"時間前";
+  if(diff<30*MAIL_DAY_MS)return Math.floor(diff/MAIL_DAY_MS)+"日前";
+  return "";
+}
+function mailExpiryText(m){
+  if(m.claimed)return "受取済み"+
+    (m.claimedAt?"（"+fmtMailDate(m.claimedAt)+"）":"");
+  if(!mailHasAttach(m))
+    return m.wiped?"添付はワイプで消えました":"添付なし";
+  if(!m.expiresAt)return "受け取り期限：無期限";
+  var remain=m.expiresAt-Date.now();
+  if(remain<=0)return "受け取り期限切れ（"+fmtMailDate(m.expiresAt)+"）";
+  var days=Math.ceil(remain/MAIL_DAY_MS);
+  return "受け取り期限："+fmtMailDate(m.expiresAt)+
+    "（あと"+(days>=2?days+"日":Math.max(1,Math.ceil(remain/3600000))+"時間")+"）";
+}
+/* 期限が近い（3日以内）添付は警告色、1日以内は強い警告色。
+   期限切れ表示が出るのは☆付きメールだけ（☆なしは消える） */
+function mailExpiryClass(m){
+  if(!mailHasAttach(m)||!m.expiresAt)return "";
+  var remain=m.expiresAt-Date.now();
+  if(remain<=0)return m.star?"expiry-danger":"";
+  if(remain<=MAIL_DAY_MS)return "expiry-danger";
+  if(remain<=3*MAIL_DAY_MS)return "expiry-warn";
+  return "";
+}
+function mailAttachText(m){
+  var parts=[];
+  Object.keys(m.items||{}).forEach(function(id){
+    parts.push(itemName(id)+" ×"+m.items[id]);
+  });
+  if(m.money>0)parts.push("お金 "+fmtMoney(m.money));
+  return parts.join("、");
+}
+function mailAttachDetailHtml(m){
+  var gearById={};
+  (m.gear||[]).forEach(function(g){
+    (gearById[g.id]=gearById[g.id]||[]).push(g);});
+  var rows=Object.keys(m.items||{}).map(function(id){
+    var extra="";
+    if(gearById[id]&&gearById[id].length){
+      extra="（"+gearById[id].map(function(g){
+        var bits=[];
+        if(isGear(id))bits.push("耐久"+Math.ceil(g.dur!=null?g.dur:gearMaxDur(id)));
+        if(WEAPONS[id])bits.push("装弾"+weaponMag(id,g.mag));
+        return bits.join("・")||"個体";
+      }).join("／")+"）";
+    }
+    return '<div class="loot-row"><span class="nm">'+
+      esc(gridSpec(id).icon+" "+itemName(id))+" ×"+m.items[id]+
+      esc(extra)+'</span><span class="vl">売値目安 '+
+      fmtMoney(sellPrice(id)*m.items[id])+"</span></div>";
+  });
+  if(m.money>0)rows.push('<div class="loot-row"><span class="nm">💰 お金</span>'+
+    '<span class="vl">'+fmtMoney(m.money)+"</span></div>");
+  return rows.join("");
+}
+/* ---- 受信（retained郵便箱から取り込む） ---- */
+function subscribeMailbox(){
+  if(!Account||!myNameHash||mailSubscribedHash===myNameHash)return;
+  mailSubscribedHash=myNameHash;
+  var myHash=myNameHash;
+  ensureMailbox();
+  if(mailPrune())saveAccountSoon();
+  updateMailBadge();
+  Net.connect(function(){});
+  Net.subscribe(TOPIC+"mail/"+myHash+"/+",function(topic,m){
+    if(myNameHash!==myHash)return;
+    ingestMail(m,topic,false);
+  });
+  Net.subscribe(TOPIC+"mailall/+",function(topic,m){
+    if(myNameHash!==myHash)return;
+    ingestMail(m,topic,true);
+  });
+  /* 誤送信の取り消し（β27.01.5） */
+  Net.subscribe(TOPIC+"mailrecall/"+myHash+"/+",function(topic,m){
+    if(myNameHash!==myHash||!m)return;
+    applyMailRecall(m.id||topic.split("/").pop(),topic,false);
+  });
+  Net.subscribe(TOPIC+"mailrecallall/+",function(topic,m){
+    if(myNameHash!==myHash||!m)return;
+    applyMailRecall(m.id||topic.split("/").pop(),topic,true);
+  });
+  if(mailUnreadToastHash!==myHash){
+    mailUnreadToastHash=myHash;
+    setTimeout(function(){
+      if(!Account||myNameHash!==myHash)return;
+      mailPrune();updateMailBadge();
+      var n=mailUnreadCount();
+      if(n>0&&!$("ov-mail").classList.contains("on"))
+        toast("📬 未読メールが"+n+"件あります（オンライン人数の横の「メール」）");
+    },2800);
+  }
+}
+function clearMailRetained(topic){
+  Net.publishRaw(topic,"",true);
+  httpBrokerPut(topic,null);
+}
+function ingestMail(raw,topic,isBroadcast){
+  if(!Account)return;
+  /* 外部送信（Ao等）で id 省略時はトピック末尾をIDにする */
+  if(raw&&typeof raw==="object"&&!raw.id&&topic)
+    raw=Object.assign({},raw,{id:topic.split("/").pop()});
+  var m=sanitizeMail(raw);
+  if(!m){
+    if(topic&&!isBroadcast&&raw)clearMailRetained(topic);
+    return;
+  }
+  m.broadcast=!!isBroadcast;
+  ensureMailbox();
+  /* 取り消し済みのメールは取り込まない */
+  if(Account.mailRecalled.indexOf(m.id)>=0){
+    if(topic&&!isBroadcast)clearMailRetained(topic);
+    return;
+  }
+  /* 予約送信: 時刻になるまで表示せず保持する（retainedも消さない） */
+  if(m.deliverAt&&m.deliverAt>Date.now()){
+    mailPending[m.id]={raw:raw,topic:topic,isBroadcast:isBroadcast,
+      hash:myNameHash};
+    return;
+  }
+  delete mailPending[m.id];
+  var already=Account.mailbox.some(function(x){return x.id===m.id;})||
+    Account.mailSeen.indexOf(m.id)>=0;
+  if(already){
+    if(topic&&!isBroadcast)clearMailRetained(topic);
+    return;
+  }
+  /* 作り直し前のアカウント宛・登録前の全員宛は受け取らない */
+  if(Account.createdAt&&m.ts<Account.createdAt){
+    if(topic&&!isBroadcast)clearMailRetained(topic);
+    return;
+  }
+  /* プレイヤー間メールはフレンドのみ。ブロック中・フレンドでない
+     相手からのメールは受け取らない（運営メールは対象外） */
+  if(m.kind==="player"){
+    ensureMailbox();
+    var blocked=Account.mailBlocked.indexOf(m.from)>=0;
+    var friend=typeof isFriendName==="function"&&isFriendName(m.from);
+    if(blocked||!friend){
+      if(topic&&!isBroadcast)clearMailRetained(topic);
+      return;
+    }
+  }
+  if(mailExpired(m)){
+    if(topic&&!isBroadcast)clearMailRetained(topic);
+    /* 全員宛の古い記録は、期限から1日過ぎたら片付ける */
+    if(topic&&isBroadcast&&Date.now()>m.expiresAt+MAIL_DAY_MS)
+      clearMailRetained(topic);
+    return;
+  }
+  Account.mailbox.push(m);
+  Account.mailSeen.push(m.id);
+  Account.mailSeen=Account.mailSeen.slice(-300);
+  mailPrune();
+  updateMailBadge();
+  if($("ov-mail").classList.contains("on"))renderMailbox();
+  var acct=Account,hash=myNameHash;
+  var saved=saveAccount(true);
+  if(topic&&!isBroadcast&&saved&&saved.then){
+    saved.then(function(res){
+      if(Account===acct&&myNameHash===hash&&res&&(res.mqtt||res.http))
+        clearMailRetained(topic);
+    });
+  }
+  if(Date.now()-m.ts<3*60*1000)
+    toast("📬 "+mailFromLabel(m)+"からメールが届きました"+
+      (m.title?"：「"+m.title+"」":"")+
+      (mailHasAttach(m)?"（贈り物付き）":""));
+}
+/* 誤送信の取り消し: 未受け取りのメールだけ回収する。
+   受け取り済みのアイテム・お金は戻らない（メール自体も残す） */
+function applyMailRecall(id,topic,isBroadcast){
+  if(!Account||!id)return;
+  ensureMailbox();
+  delete mailPending[id];
+  var changed=false;
+  if(Account.mailRecalled.indexOf(id)<0){
+    Account.mailRecalled.push(id);
+    Account.mailRecalled=Account.mailRecalled.slice(-300);
+    changed=true;
+  }
+  var target=Account.mailbox.filter(function(m){return m.id===id;})[0];
+  if(target&&!target.claimed){
+    Account.mailbox=Account.mailbox.filter(function(m){return m.id!==id;});
+    if(Account.mailSeen.indexOf(id)<0)Account.mailSeen.push(id);
+    Account.mailSeen=Account.mailSeen.slice(-300);
+    changed=true;
+    toast("📬 メールが送信者により取り消されました"+
+      (target.title?"：「"+target.title+"」":""));
+    if($("ov-mail").classList.contains("on"))renderMailbox();
+  }
+  if(changed){saveAccountSoon();updateMailBadge();}
+  /* 個人宛の取消記録は処理したら片付ける（全員宛は他人の分が
+     あるので残す） */
+  if(topic&&!isBroadcast)clearMailRetained(topic);
+}
+function checkPendingMail(){
+  var now=Date.now();
+  Object.keys(mailPending).forEach(function(id){
+    var pend=mailPending[id];
+    if(!Account||pend.hash!==myNameHash){delete mailPending[id];return;}
+    var m=sanitizeMail(pend.raw);
+    if(m&&(!m.deliverAt||m.deliverAt<=now)){
+      delete mailPending[id];
+      ingestMail(pend.raw,pend.topic,pend.isBroadcast);
+    }
+  });
+}
+function mailOnLogout(){
+  mailPending={};
+  var ov=$("ov-mail");if(ov)ov.classList.remove("on");
+  mailView="list";mailCurrentId="";
+  updateMailBadge();
+}
+/* ---- 送信 ---- */
+function buildMail(kind,from,title,body,items,gear,money,expiryDays,deliverAt,expiresAtOverride){
+  var ts=deliverAt&&deliverAt>Date.now()?deliverAt:Date.now();
+  return{id:"m"+uid(),kind:kind,from:from,
+    title:mailCleanText(title,80),body:mailCleanText(body,2000),
+    items:mailItemsClean(items),gear:gear||[],
+    money:clamp(Math.floor(money||0),0,100000000),
+    ts:ts,deliverAt:deliverAt&&deliverAt>Date.now()?deliverAt:0,
+    expiresAt:expiresAtOverride!=null?expiresAtOverride:
+      (expiryDays>0?ts+expiryDays*MAIL_DAY_MS:0)};
+}
+async function publishDirectMail(name,mail){
+  var hash=await sha256hex("2dtk:"+name).then(function(h){
+    return h.slice(0,32);});
+  var topic=TOPIC+"mail/"+hash+"/"+mail.id;
+  Net.connect(function(){});
+  if(Net.connected){
+    Net.publish(topic,mail,true);
+    httpBrokerPut(topic,mail);
+    return true;
+  }
+  var res=await httpBrokerPut(topic,mail);
+  return !!(res&&res.ok);
+}
+async function publishBroadcastMail(mail){
+  var topic=TOPIC+"mailall/"+mail.id;
+  Net.connect(function(){});
+  if(Net.connected){
+    Net.publish(topic,mail,true);
+    httpBrokerPut(topic,mail);
+    return true;
+  }
+  var res=await httpBrokerPut(topic,mail);
+  return !!(res&&res.ok);
+}
+/* ---- アイテム選択ピッカー（管理者・メール作成で共用） ----
+   個数を決めてタップ／横スワイプで、触れたアイテムを一つずつ
+   その個数で選択する。縦スワイプはスクロールになる。 */
+function pickMax(prefix,id){
+  if(prefix==="cmp"){
+    if(!Account)return 0;
+    return typeof tradeAvailable==="function"?tradeAvailable(id):stashCount(id);
+  }
+  return 9999;
+}
+function pickCatOf(id){
+  var kind=ITEMS[id]?ITEMS[id].kind:"";
+  if(kind==="backpack"||kind==="armor"||kind==="helmet")return "gear";
+  if(kind==="grenade"||kind==="plate")return "med";
+  return kind;
+}
+function pickVisibleIds(prefix){
+  var cat=$(prefix+"-pick-cat").value;
+  var q=($(prefix+"-pick-search").value||"").trim().toLowerCase();
+  return Object.keys(ITEMS).filter(function(id){
+    if(prefix==="cmp"&&pickMax(prefix,id)<=0&&
+       !(pickStates.cmp.sel[id]>0))return false;
+    if(cat!=="all"&&pickCatOf(id)!==cat)return false;
+    if(q&&itemName(id).toLowerCase().indexOf(q)<0&&
+       itemShort(id).toLowerCase().indexOf(q)<0)return false;
+    return true;
+  });
+}
+/* ---- 補填アイテム選択（β27.01.10） ----
+   左の一覧（スタッシュのマスより少し大きいマスに実寸で並ぶ）から
+   右の手持ちみたいな8列マスへスワイプ（ドラッグ）で持っていくと
+   選択、手持ちから一覧へ戻すと決めた個数だけ減る。手持ち内では
+   並び替え可。個数の正は pickStates.adm.sel で、手持ちマスには
+   種類ごとに1タイル（×個数）だけ置く（大量個数でもマスが溢れない） */
+var ADM_HAND_COLS=8,ADM_HAND_MIN_ROWS=7;
+var admHandLayout=[]; /* 手持ちマス内の配置。個数はselが正 */
+var admHandSelId="";
+function admHandPlaced(){
+  var counts={};
+  Object.keys(pickStates.adm.sel).forEach(function(id){
+    if(pickStates.adm.sel[id]>0)counts[id]=1;});
+  var rows=ADM_HAND_MIN_ROWS,rec=null;
+  while(rows<=80){
+    rec=reconcileLayout(counts,admHandLayout,ADM_HAND_COLS,rows);
+    if(!rec.overflow.length)break;
+    rows+=2;
+  }
+  admHandLayout=rec.placed;
+  return{placed:rec.placed,rows:rows};
+}
+function admTileHTML(id,n,from,style,extraCls){
+  var spec=gridSpec(id),rar=itemRarity(id);
+  var open=from==="src"?'<button type="button"':'<div tabindex="0" role="button"';
+  var close=from==="src"?"</button>":"</div>";
+  return open+' class="tile k-'+ITEMS[id].kind+" r"+rar.tier+(extraCls||"")+
+    '" data-adm-id="'+id+'" data-adm-from="'+from+'" style="'+style+
+    '" title="'+esc(itemName(id)+"（"+rar.name+"・売値 "+
+      fmtMoney(sellPrice(id))+"）")+
+    '" aria-label="'+esc(itemName(id)+(n>0?" 選択中"+n+"個":""))+'">'+
+    '<span class="ic">'+spec.icon+'</span><span class="tn">'+
+    esc(itemShort(id))+"</span>"+
+    (n>0?'<span class="cnt">×'+n+"</span>":"")+close;
+}
+function renderAdmPicker(){
+  var grid=$("adm-pick-grid"),hand=$("adm-pick-hand");
+  if(!grid||!hand)return;
+  var st=pickStates.adm,ids=pickVisibleIds("adm");
+  grid.innerHTML=ids.length?ids.map(function(id){
+    var s=gridSpec(id);
+    return admTileHTML(id,st.sel[id]||0,"src",
+      "grid-column:span "+s.w+";grid-row:span "+s.h,
+      st.sel[id]>0?" sel":"");
+  }).join(""):'<p class="empty">該当するアイテムがありません。</p>';
+  var hp=admHandPlaced();
+  if(admHandSelId&&!(st.sel[admHandSelId]>0))admHandSelId="";
+  hand.innerHTML='<div class="gridwrap adm-hand-board" id="adm-hand-board" '+
+    'style="aspect-ratio:'+ADM_HAND_COLS+"/"+hp.rows+
+    ";background-size:"+(100/ADM_HAND_COLS)+"% "+(100/hp.rows)+'%">'+
+    (hp.placed.length?"":'<div class="adm-hand-empty">ここへアイテムを<br>スワイプで持ってくる</div>')+
+    hp.placed.map(function(p){
+      var s=tileSize(p);
+      return admTileHTML(p.id,st.sel[p.id]||0,"hand",
+        "left:"+(p.x/ADM_HAND_COLS*100)+"%;top:"+(p.y/hp.rows*100)+
+        "%;width:"+(s.w/ADM_HAND_COLS*100)+"%;height:"+(s.h/hp.rows*100)+"%",
+        admHandSelId===p.id?" sel":"");
+    }).join("")+"</div>";
+  var sum=pickSummaryText("adm");
+  var sc=$("adm-src-count");if(sc)sc.textContent=ids.length+"種類";
+  var hc=$("adm-hand-count");
+  if(hc)hc.textContent=sum.kinds?sum.kinds+"種類・"+sum.total+"個":"未選択";
+  var info=$("adm-hand-info");
+  if(info)info.textContent=admHandSelId?
+    itemName(admHandSelId)+" ×"+st.sel[admHandSelId]+"（売値目安 "+
+      fmtMoney(sellPrice(admHandSelId)*st.sel[admHandSelId])+
+      "）一覧へ戻すと"+st.qty+"個減ります":
+    "手持ちのアイテムをタップすると名前と個数がここに出ます";
+  renderPickSel("adm");
+}
+function admAdd(id,cell){
+  var st=pickStates.adm,cur=st.sel[id]||0;
+  var next=Math.min(99999,cur+st.qty);
+  if(next===cur){toast(itemName(id)+" はこれ以上選べません");return;}
+  if(!cur&&cell){
+    /* 落としたマスに置ければそこへ。置けなければ自動配置 */
+    var hp=admHandPlaced(),s=gridSpec(id);
+    var tx=clamp(cell.x,0,ADM_HAND_COLS-s.w),ty=Math.max(0,cell.y);
+    if(ty+s.h<=hp.rows&&
+       canPlaceAt(occupancyGrid(hp.placed,ADM_HAND_COLS,hp.rows),
+         ADM_HAND_COLS,hp.rows,tx,ty,s.w,s.h))
+      admHandLayout=hp.placed.concat([{id:id,n:1,x:tx,y:ty,rot:0,
+        key:newGridKey(id)}]);
+  }
+  st.sel[id]=next;admHandSelId=id;
+  renderAdmPicker();
+}
+function admRemove(id){
+  var st=pickStates.adm,cur=st.sel[id]||0;
+  if(!cur)return;
+  var next=Math.max(0,cur-st.qty);
+  if(next>0)st.sel[id]=next;
+  else{
+    delete st.sel[id];
+    admHandLayout=admHandLayout.filter(function(p){return p.id!==id;});
+    if(admHandSelId===id)admHandSelId="";
+  }
+  renderAdmPicker();
+}
+function wireAdmPicker(){
+  var wrap=$("adm-pick-wrap");if(!wrap)return;
+  var qtyIn=$("adm-pick-qty");
+  function setQty(n){
+    pickStates.adm.qty=clamp(Math.floor(+n||1),1,9999);
+    qtyIn.value=pickStates.adm.qty;
+  }
+  qtyIn.addEventListener("change",function(){setQty(qtyIn.value);});
+  qtyIn.addEventListener("input",function(){
+    pickStates.adm.qty=clamp(Math.floor(+qtyIn.value||1),1,9999);});
+  $("adm-pick-minus").addEventListener("click",function(){
+    setQty(pickStates.adm.qty-1);});
+  $("adm-pick-plus").addEventListener("click",function(){
+    setQty(pickStates.adm.qty+1);});
+  $("adm-pick-clear").addEventListener("click",function(){
+    pickStates.adm.sel={};admHandLayout=[];admHandSelId="";
+    renderAdmPicker();
+  });
+  $("adm-pick-search").addEventListener("input",renderAdmPicker);
+  $("adm-pick-cat").addEventListener("change",renderAdmPicker);
+  /* キーボード操作（Enter/Spaceのclickはdetail=0で来る） */
+  wrap.addEventListener("click",function(e){
+    if(e.detail!==0)return;
+    var t=e.target.closest?e.target.closest("[data-adm-id]"):null;
+    if(!t)return;
+    if(t.dataset.admFrom==="src")admAdd(t.dataset.admId,null);
+    else{admHandSelId=t.dataset.admId;renderAdmPicker();}
+  });
+  wrap.addEventListener("keydown",function(e){
+    var t=e.target.closest?e.target.closest('[data-adm-from="hand"]'):null;
+    if(!t)return;
+    if(e.key==="Enter"||e.key===" "){
+      e.preventDefault();admHandSelId=t.dataset.admId;renderAdmPicker();
+    }else if(e.key==="Delete"||e.key==="Backspace"){
+      e.preventDefault();admRemove(t.dataset.admId);
+    }
+  });
+  var drag=null;
+  function boardRect(){
+    var b=$("adm-hand-board");
+    return b?rectGame(b.getBoundingClientRect()):null;
+  }
+  function srcRect(){
+    return rectGame($("adm-pick-grid").getBoundingClientRect());
+  }
+  function inRect(p,r){
+    return !!r&&p.x>=r.left&&p.x<=r.left+r.width&&
+      p.y>=r.top&&p.y<=r.top+r.height;
+  }
+  function cleanup(){
+    if(!drag)return;
+    if(drag.ghost&&drag.ghost.parentNode)
+      drag.ghost.parentNode.removeChild(drag.ghost);
+    if(drag.hint&&drag.hint.parentNode)
+      drag.hint.parentNode.removeChild(drag.hint);
+    var b=$("adm-hand-board");if(b)b.classList.remove("over");
+    $("adm-pick-grid").classList.remove("over");
+    window.removeEventListener("pointermove",onMove);
+    window.removeEventListener("pointerup",onUp);
+    window.removeEventListener("pointercancel",onCancel);
+    drag=null;
+  }
+  function onMove(e){
+    if(!drag||e.pointerId!==drag.pointerId)return;
+    var p=toGameXY(e.clientX,e.clientY);
+    var dx=p.x-drag.startX,dy=p.y-drag.startY;
+    if(!drag.moved&&!drag.scrolling){
+      if(Math.hypot(dx,dy)<8)return;
+      /* 一覧を縦にスワイプしたらスクロール。横・斜めと
+         手持ちからはドラッグ（スタッシュと同じ感覚） */
+      if(drag.from==="src"&&Math.abs(dy)>Math.abs(dx)*1.4){
+        drag.scrolling=true;drag.lastY=p.y;return;
+      }
+      drag.moved=true;
+      var s=gridSpec(drag.id),cell=drag.cell;
+      var ghost=document.createElement("div");
+      ghost.className="tile dragging k-"+ITEMS[drag.id].kind+
+        " r"+itemRarity(drag.id).tier;
+      ghost.style.width=(cell*s.w)+"px";
+      ghost.style.height=(cell*s.h)+"px";
+      ghost.style.position="absolute";
+      ghost.style.setProperty("--cell",cell+"px");
+      var n=drag.from==="src"?pickStates.adm.qty:
+        Math.min(pickStates.adm.qty,pickStates.adm.sel[drag.id]||0);
+      ghost.innerHTML='<span class="ic">'+s.icon+'</span>'+
+        '<span class="tn">'+esc(itemShort(drag.id))+"</span>"+
+        '<span class="cnt">×'+n+"</span>";
+      (document.getElementById("stage")||document.body).appendChild(ghost);
+      drag.ghost=ghost;
+      var b=$("adm-hand-board");
+      if(b){
+        var hint=document.createElement("div");
+        hint.className="drop-hint";hint.style.display="none";
+        b.appendChild(hint);drag.hint=hint;
+      }
+    }
+    if(drag.scrolling){
+      $("adm-pick-grid").scrollTop-=(p.y-drag.lastY);
+      drag.lastY=p.y;return;
+    }
+    if(!drag.moved)return;
+    drag.ghost.style.left=(p.x-drag.grabDX)+"px";
+    drag.ghost.style.top=(p.y-drag.grabDY)+"px";
+    var overHand=inRect(p,boardRect()),overSrc=inRect(p,srcRect());
+    var b2=$("adm-hand-board");
+    if(b2)b2.classList.toggle("over",overHand&&drag.from==="src");
+    $("adm-pick-grid").classList.toggle("over",
+      overSrc&&drag.from==="hand");
+    drag.ghost.classList.toggle("drop-move",
+      (drag.from==="src"&&overHand)||(drag.from==="hand"&&overSrc));
+    if(drag.from==="src"&&overHand)
+      drag.ghost.dataset.dropLabel="⬆ 手持ちへ +"+pickStates.adm.qty;
+    if(drag.from==="hand"&&overSrc)
+      drag.ghost.dataset.dropLabel="↩ 一覧へ戻す −"+
+        Math.min(pickStates.adm.qty,pickStates.adm.sel[drag.id]||0);
+    if(drag.hint){
+      if(overHand){
+        var r=boardRect(),cellPx=r.width/ADM_HAND_COLS;
+        var s2=gridSpec(drag.id),hp=admHandPlaced();
+        var tx=clamp(Math.round((p.x-r.left-drag.grabDX)/cellPx),
+          0,ADM_HAND_COLS-s2.w);
+        var ty=clamp(Math.round((p.y-r.top-drag.grabDY)/cellPx),
+          0,Math.max(0,hp.rows-s2.h));
+        var bad=false;
+        drag.moveRes=null;
+        if(drag.from==="hand"){
+          var tile=hp.placed.filter(function(q){
+            return q.id===drag.id;})[0];
+          var res=tile?attemptMove(hp.placed,ADM_HAND_COLS,hp.rows,
+            tile.key,tx,ty,tile.rot):null;
+          bad=!res;drag.moveRes=res;
+        }else if(pickStates.adm.sel[drag.id]>0){
+          var cur=hp.placed.filter(function(q){
+            return q.id===drag.id;})[0];
+          if(cur){tx=cur.x;ty=cur.y;}
+        }else{
+          var occ=occupancyGrid(hp.placed,ADM_HAND_COLS,hp.rows);
+          if(!canPlaceAt(occ,ADM_HAND_COLS,hp.rows,tx,ty,s2.w,s2.h)){
+            var spot=findSpot(occ,ADM_HAND_COLS,hp.rows,drag.id);
+            if(spot){tx=spot.x;ty=spot.y;}
+            else{tx=0;ty=Math.max(0,hp.rows-s2.h);bad=true;}
+          }
+        }
+        drag.hint.style.display="";
+        drag.hint.style.left=(tx/ADM_HAND_COLS*100)+"%";
+        drag.hint.style.top=(ty/hp.rows*100)+"%";
+        drag.hint.style.width=(s2.w/ADM_HAND_COLS*100)+"%";
+        drag.hint.style.height=(s2.h/hp.rows*100)+"%";
+        drag.hint.classList.toggle("bad",bad);
+        drag.cellXY={x:tx,y:ty};
+      }else drag.hint.style.display="none";
+    }
+  }
+  function onUp(e){
+    if(!drag||e.pointerId!==drag.pointerId)return;
+    var d=drag,p=toGameXY(e.clientX,e.clientY);
+    var overHand=inRect(p,boardRect()),overSrc=inRect(p,srcRect());
+    var cellXY=d.cellXY,moveRes=d.moveRes;
+    cleanup();
+    if(d.scrolling)return;
+    if(!d.moved){
+      /* タップ: 一覧からは追加、手持ちは選択表示 */
+      if(d.from==="src")admAdd(d.id,null);
+      else{admHandSelId=d.id;renderAdmPicker();}
+      return;
+    }
+    if(d.from==="src"&&overHand)admAdd(d.id,cellXY);
+    else if(d.from==="hand"&&overSrc)admRemove(d.id);
+    else if(d.from==="hand"&&overHand&&moveRes){
+      admHandLayout=moveRes;admHandSelId=d.id;renderAdmPicker();
+    }
+  }
+  function onCancel(e){
+    if(drag&&e.pointerId===drag.pointerId)cleanup();
+  }
+  wrap.addEventListener("pointerdown",function(e){
+    if(drag)return;
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    var t=e.target.closest?e.target.closest("[data-adm-id]"):null;
+    if(!t)return;
+    e.preventDefault();
+    var p=toGameXY(e.clientX,e.clientY);
+    var r=rectGame(t.getBoundingClientRect());
+    var br=boardRect();
+    var cell=br?br.width/ADM_HAND_COLS:42;
+    var s=gridSpec(t.dataset.admId);
+    drag={pointerId:e.pointerId,id:t.dataset.admId,
+      from:t.dataset.admFrom,startX:p.x,startY:p.y,lastY:p.y,
+      moved:false,scrolling:false,cell:cell,
+      grabDX:clamp(p.x-r.left,0,cell*s.w),
+      grabDY:clamp(p.y-r.top,0,cell*s.h),
+      ghost:null,hint:null,cellXY:null,moveRes:null};
+    window.addEventListener("pointermove",onMove);
+    window.addEventListener("pointerup",onUp);
+    window.addEventListener("pointercancel",onCancel);
+  });
+}
+function renderPicker(prefix){
+  if(prefix==="adm"){renderAdmPicker();return;}
+  var grid=$(prefix+"-pick-grid");if(!grid)return;
+  var st=pickStates[prefix];
+  var ids=pickVisibleIds(prefix);
+  grid.innerHTML=ids.length?ids.map(function(id){
+    var q=st.sel[id]||0;
+    var have=prefix==="cmp"?"所持 "+pickMax(prefix,id):
+      "売値 "+fmtMoney(sellPrice(id));
+    return '<button type="button" class="pick-tile'+(q>0?" sel":"")+
+      '" data-pick-id="'+id+'" aria-label="'+esc(itemName(id))+
+      (q>0?" 選択中"+q+"個":"")+'">'+
+      (q>0?'<span class="sel-badge">×'+q+"</span>":"")+
+      '<span class="ic">'+esc(gridSpec(id).icon)+"</span>"+
+      '<span class="sn">'+esc(itemShort(id))+"</span>"+
+      '<span class="fn">'+esc(itemName(id))+"</span>"+
+      '<span class="have">'+esc(have)+"</span></button>";
+  }).join(""):'<p class="empty">'+
+    (prefix==="cmp"?"添えられるアイテムがスタッシュにありません。":"該当するアイテムがありません。")+
+    "</p>";
+  renderPickSel(prefix);
+}
+function pickSummaryText(prefix){
+  var st=pickStates[prefix];
+  var kinds=0,total=0,value=0;
+  Object.keys(st.sel).forEach(function(id){
+    if(st.sel[id]>0){kinds++;total+=st.sel[id];
+      value+=sellPrice(id)*st.sel[id];}
+  });
+  return{kinds:kinds,total:total,value:value,
+    text:kinds?("選択中："+kinds+"種類・合計"+total+"個（売値目安 "+
+      fmtMoney(value)+"）"):"アイテムは未選択です"};
+}
+function renderPickSel(prefix){
+  var st=pickStates[prefix];
+  var box=$(prefix+"-pick-sel");if(!box)return;
+  var ids=Object.keys(st.sel).filter(function(id){
+    return st.sel[id]>0;});
+  box.innerHTML=ids.length?ids.map(function(id){
+    var preview="";
+    if(isInsurable(id)){
+      if(prefix==="cmp"&&typeof tradeGearPreview==="function"){
+        preview="（"+tradeGearPreview(id,st.sel[id]).map(function(g){
+          var bits=[];
+          if(isGear(id))bits.push("耐久"+Math.ceil(g.dur!=null?g.dur:gearMaxDur(id)));
+          if(WEAPONS[id])bits.push("装弾"+weaponMag(id,g.mag));
+          return bits.join("・")||"個体";
+        }).join("／")+"）";
+      }else if(prefix==="adm"){
+        preview="（新品・耐久"+(isGear(id)?gearMaxDur(id):"-")+
+          (WEAPONS[id]?"・装弾0":"")+"）";
+      }
+    }
+    return '<div class="pick-sel-row"><span class="tn">'+
+      esc(gridSpec(id).icon+" "+itemName(id)+preview)+"</span>"+
+      '<button class="btn small" data-pick-act="'+prefix+":dec:"+id+
+      '" aria-label="'+esc(itemName(id))+'を減らす">−</button>'+
+      '<input type="number" min="0" max="99999" step="1" value="'+
+      st.sel[id]+'" data-pick-input="'+prefix+":"+id+
+      '" inputmode="numeric" aria-label="'+esc(itemName(id))+'の個数">'+
+      '<button class="btn small" data-pick-act="'+prefix+":inc:"+id+
+      '" aria-label="'+esc(itemName(id))+'を増やす">＋</button>'+
+      '<button class="btn small danger" data-pick-act="'+prefix+":del:"+id+
+      '" aria-label="'+esc(itemName(id))+'の選択を外す">✕</button></div>';
+  }).join(""):"";
+  var sum=$(prefix+"-pick-summary");
+  if(sum)sum.textContent=pickSummaryText(prefix).text;
+  if(prefix==="adm")renderAdmMailSummary();
+}
+function updatePickTile(prefix,id){
+  if(prefix==="adm"){renderAdmPicker();return;}
+  var grid=$(prefix+"-pick-grid");if(!grid)return;
+  var tile=grid.querySelector('[data-pick-id="'+id+'"]');
+  if(!tile)return;
+  var q=pickStates[prefix].sel[id]||0;
+  tile.classList.toggle("sel",q>0);
+  var badge=tile.querySelector(".sel-badge");
+  if(q>0){
+    if(!badge){
+      badge=document.createElement("span");
+      badge.className="sel-badge";
+      tile.insertBefore(badge,tile.firstChild);
+    }
+    badge.textContent="×"+q;
+  }else if(badge)badge.remove();
+  tile.setAttribute("aria-label",itemName(id)+(q>0?" 選択中"+q+"個":""));
+}
+function pickApply(prefix,id){
+  var st=pickStates[prefix];
+  var cur=st.sel[id]||0,next;
+  if(st.mode==="sub")next=Math.max(0,cur-st.qty);
+  else next=Math.min(pickMax(prefix,id),cur+st.qty);
+  if(next===cur){
+    if(st.mode==="add"&&prefix==="cmp")
+      toast(itemName(id)+" はこれ以上添えられません（所持 "+cur+"）");
+    return;
+  }
+  if(next>0)st.sel[id]=next;else delete st.sel[id];
+  updatePickTile(prefix,id);
+  renderPickSel(prefix);
+}
+function pickSetQty(prefix,id,n){
+  var st=pickStates[prefix];
+  n=clamp(Math.floor(+n||0),0,Math.min(99999,pickMax(prefix,id)));
+  if(n>0)st.sel[id]=n;else delete st.sel[id];
+  updatePickTile(prefix,id);
+  renderPickSel(prefix);
+}
+function wirePicker(prefix){
+  if(prefix==="adm"){wireAdmPicker();return;}
+  var grid=$(prefix+"-pick-grid");if(!grid)return;
+  var swipe=null;
+  function tileAt(e){
+    var el=document.elementFromPoint(e.clientX,e.clientY);
+    var tile=el&&el.closest?el.closest("[data-pick-id]"):null;
+    return tile&&grid.contains(tile)?tile:null;
+  }
+  function applyTile(tile){
+    if(!tile)return;
+    var id=tile.dataset.pickId;
+    if(swipe.visited[id])return;
+    swipe.visited[id]=true;
+    pickApply(prefix,id);
+  }
+  grid.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    swipe={id:e.pointerId,x:e.clientX,y:e.clientY,
+      visited:{},active:false,dead:false,startTile:tileAt(e)};
+  });
+  grid.addEventListener("pointermove",function(e){
+    if(!swipe||e.pointerId!==swipe.id||swipe.dead)return;
+    var dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+    if(!swipe.active){
+      if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)){
+        swipe.dead=true;return; /* 縦はスクロール */
+      }
+      if(Math.abs(dx)<=12&&Math.abs(dy)<=12)return;
+      swipe.active=true;
+      applyTile(swipe.startTile);
+    }
+    applyTile(tileAt(e));
+  });
+  function finish(e){
+    if(!swipe||e.pointerId!==swipe.id)return;
+    var wasActive=swipe.active,dead=swipe.dead;
+    var startTile=swipe.startTile;
+    if(!wasActive&&!dead&&e.type==="pointerup"){
+      /* タップ（クリック）: 離した場所のタイルを選ぶ */
+      var tile=tileAt(e)||startTile;
+      swipe.visited={};
+      applyTile(tile);
+    }
+    swipe=null;
+  }
+  grid.addEventListener("pointerup",finish);
+  grid.addEventListener("pointercancel",finish);
+  grid.addEventListener("click",function(e){
+    /* pointerupで処理済み。二重に選ばないよう止めるだけ。
+       キーボード操作（Enter/Space）のclickはdetail=0で来る */
+    if(e.detail===0){
+      var tile=e.target.closest?e.target.closest("[data-pick-id]"):null;
+      if(tile)pickApply(prefix,tile.dataset.pickId);
+    }
+  });
+  var qtyIn=$(prefix+"-pick-qty");
+  function setQty(n){
+    pickStates[prefix].qty=clamp(Math.floor(+n||1),1,9999);
+    qtyIn.value=pickStates[prefix].qty;
+  }
+  qtyIn.addEventListener("change",function(){setQty(qtyIn.value);});
+  qtyIn.addEventListener("input",function(){
+    pickStates[prefix].qty=clamp(Math.floor(+qtyIn.value||1),1,9999);});
+  $(prefix+"-pick-minus").addEventListener("click",function(){
+    setQty(pickStates[prefix].qty-1);});
+  $(prefix+"-pick-plus").addEventListener("click",function(){
+    setQty(pickStates[prefix].qty+1);});
+  var modeBtn=$(prefix+"-pick-mode");
+  modeBtn.addEventListener("click",function(){
+    var st=pickStates[prefix];
+    st.mode=st.mode==="add"?"sub":"add";
+    modeBtn.textContent=st.mode==="add"?"追加モード":"減らすモード";
+    modeBtn.classList.toggle("danger",st.mode==="sub");
+  });
+  $(prefix+"-pick-clear").addEventListener("click",function(){
+    pickStates[prefix].sel={};
+    renderPicker(prefix);
+  });
+  $(prefix+"-pick-search").addEventListener("input",function(){
+    renderPicker(prefix);});
+  $(prefix+"-pick-cat").addEventListener("change",function(){
+    renderPicker(prefix);});
+}
+/* ---- 定型文 ---- */
+function renderTemplateChips(prefix,templates){
+  var box=$(prefix+"-template-chips");if(!box)return;
+  box.innerHTML=templates.map(function(t){
+    return '<button class="btn small" data-template="'+prefix+":"+t.id+
+      '">'+esc(t.label)+"</button>";
+  }).join("");
+}
+/* 定型文は運営（管理者）用だけ。プレイヤー間メールには付けない（β27.01.5） */
+function applyTemplate(prefix,id){
+  var t=MAIL_TEMPLATES_ADMIN.filter(function(x){return x.id===id;})[0];
+  if(!t)return;
+  $("adm-mail-title").value=t.title;$("adm-mail-body").value=t.body;
+  renderAdmMailSummary();
+  toast("定型文「"+t.label+"」を入れました。本文は自由に編集できます");
+}
+/* ---- メールボックス画面 ---- */
+function openMailbox(){
+  if(!Account){toast("ログインするとメールボックスを使えます");return;}
+  ensureMailbox();
+  if(mailPrune())saveAccountSoon();
+  mailView="list";mailCurrentId="";
+  $("ov-mail").classList.add("on");
+  renderMailbox();
+}
+function closeMailbox(){
+  $("ov-mail").classList.remove("on");
+  mailView="list";mailCurrentId="";
+}
+function renderMailbox(){
+  if(!$("ov-mail").classList.contains("on"))return;
+  $("mail-list-view").style.display=mailView==="list"?"":"none";
+  $("mail-detail").style.display=mailView==="detail"?"":"none";
+  $("mail-compose").style.display=mailView==="compose"?"":"none";
+  $("mail-compose-open").style.display=mailView==="compose"?"none":"";
+  var hint=$("mail-net-hint");
+  if(hint)hint.style.display=Net.connected?"none":"";
+  if(mailView==="list")renderMailList();
+  else if(mailView==="detail")renderMailDetail();
+  updateMailBadge();
+}
+function mailFiltered(){
+  ensureMailbox();
+  return Account.mailbox.filter(function(m){
+    if(mailFilter==="unread")return !m.read;
+    if(mailFilter==="star")return m.star;
+    if(mailFilter==="admin")
+      return m.kind==="admin"||m.kind==="ao"||m.kind==="insurance";
+    return true;
+  });
+}
+function renderMailList(){
+  mailPrune(); /* ☆なしの期限切れメールはここで消える */
+  document.querySelectorAll("[data-mail-filter]").forEach(function(b){
+    b.classList.toggle("on",b.dataset.mailFilter===mailFilter);
+  });
+  var list=mailFiltered();
+  var claimable=Account.mailbox.filter(function(m){
+    return mailClaimable(m);}).length;
+  $("mail-claim-all").disabled=!claimable;
+  $("mail-claim-all").textContent=claimable?
+    "🎁 すべて受け取る（"+claimable+"件）":"🎁 すべて受け取る";
+  $("mail-list").innerHTML=list.length?list.map(function(m){
+    var attach=mailAttachText(m);
+    var expCls=mailExpiryClass(m);
+    return '<div class="mail-row'+(m.read?"":" unread")+
+      (expCls==="expiry-warn"?" expiring":
+       expCls==="expiry-danger"&&mailClaimable(m)?" expiring-soon":"")+
+      '" data-mail-open="'+esc(m.id)+'" role="button" tabindex="0">'+
+      '<button class="star-btn'+(m.star?" on":"")+'" data-mail-star="'+
+      esc(m.id)+'" aria-label="'+(m.star?"スターを外す":"スターを付けて永久保存")+
+      '">'+(m.star?"★":"☆")+"</button>"+
+      '<div class="main"><div class="t">'+
+      (m.read?"":'<span class="unread-dot">● </span>')+
+      '<span class="from-badge'+mailFromClass(m)+'">'+
+      esc(mailFromLabel(m))+"</span>"+
+      esc(m.title||"（件名なし）")+"</div>"+
+      '<div class="meta">'+esc(fmtMailDate(m.ts))+
+      (mailRelText(m.ts)?"（"+mailRelText(m.ts)+"）":"")+
+      '　<span class="'+expCls+'">'+esc(mailExpiryText(m))+"</span></div>"+
+      (attach?'<div class="attach">🎁 '+esc(attach)+"</div>":"")+
+      "</div></div>";
+  }).join(""):'<p class="empty">'+
+    (mailFilter==="all"?"メールはまだありません。プレイヤー同士や運営からのメール・贈り物がここに届きます。":
+     "該当するメールはありません。")+"</p>";
+  renderMailBlocked();
+}
+function renderMailBlocked(){
+  var box=$("mail-blocked");if(!box)return;
+  ensureMailbox();
+  box.innerHTML=Account.mailBlocked.length?
+    '<h4 style="margin:4px 0 6px">🚫 ブロック中のプレイヤー</h4>'+
+    '<div class="recip-chips">'+Account.mailBlocked.map(function(n){
+      return '<span class="recip-chip">'+esc(n)+
+        '<button type="button" data-mail-unblock="'+esc(n)+
+        '" aria-label="'+esc(n)+'のブロックを解除">解除</button></span>';
+    }).join("")+"</div>"+
+    '<p class="hint">ブロック中の相手からのメールは届きません。</p>':"";
+}
+function blockMailSender(name,btn){
+  if(!name||!Account)return;
+  if(btn&&!btn.dataset.armed){
+    btn.dataset.armed="1";btn.dataset.label=btn.textContent;
+    btn.textContent=name+" をブロック？もう一度押す";
+    setTimeout(function(){
+      if(btn.dataset.armed){btn.dataset.armed="";
+        btn.textContent=btn.dataset.label;}
+    },4000);
+    return;
+  }
+  ensureMailbox();
+  if(Account.mailBlocked.indexOf(name)<0)
+    Account.mailBlocked.push(name);
+  saveAccountSoon();
+  toast("🚫 "+name+" をブロックしました。今後この相手からのメールは届きません");
+  renderMailbox();
+}
+function unblockMailSender(name){
+  ensureMailbox();
+  Account.mailBlocked=Account.mailBlocked.filter(function(n){
+    return n!==name;});
+  saveAccountSoon();
+  toast(name+" のブロックを解除しました");
+  renderMailbox();
+}
+function findMail(id){
+  ensureMailbox();
+  return Account.mailbox.filter(function(m){return m.id===id;})[0]||null;
+}
+function openMailDetail(id){
+  var m=findMail(id);if(!m)return;
+  mailCurrentId=id;mailView="detail";
+  if(!m.read){m.read=true;saveAccountSoon();}
+  renderMailbox();
+}
+function renderMailDetail(){
+  var m=findMail(mailCurrentId);
+  if(!m){mailView="list";renderMailbox();return;}
+  var claimBtn="";
+  if(mailClaimable(m))
+    claimBtn='<button class="btn primary" data-mail-claim="'+esc(m.id)+
+      '" style="width:auto">🎁 受け取る（スタッシュへ）</button>';
+  else if(mailHasAttach(m)&&mailExpired(m))
+    claimBtn='<button class="btn" disabled>受け取り期限切れ</button>';
+  $("mail-detail").innerHTML=
+    '<div class="mail-head"><button class="btn small" data-mail-back="1">◀ 一覧へ</button>'+
+    '<button class="btn small" data-mail-star="'+esc(m.id)+'">'+
+    (m.star?"★ スター付き（永久保存中）":"☆ スターを付けて永久保存")+"</button></div>"+
+    "<h3>"+esc(m.title||"（件名なし）")+"</h3>"+
+    '<div class="mail-detail-meta">'+
+    '<span class="from-badge'+mailFromClass(m)+'">'+
+    esc(mailFromLabel(m))+"</span>"+
+    (m.broadcast?"全員宛　":"")+
+    "送信日時："+esc(fmtMailDate(m.ts))+
+    (mailRelText(m.ts)?"（"+mailRelText(m.ts)+"）":"")+"<br>"+
+    '<span class="'+mailExpiryClass(m)+'">'+esc(mailExpiryText(m))+"</span>"+
+    (m.star?"<br>☆ スター付きのため、期限を過ぎてもこのメールは消えません（添付の期限は変わりません）":"")+
+    "</div>"+
+    '<div class="mail-body">'+esc(m.body||"（本文なし）")+"</div>"+
+    (mailAttachText(m)?
+      '<h4 style="margin:10px 0 6px">🎁 添付'+
+      (m.claimed?"（受取済み）":
+       mailExpired(m)&&m.star?"（期限切れ）":"")+"</h4>"+
+      '<div class="mail-attach-list">'+mailAttachDetailHtml(m)+"</div>":"")+
+    '<div class="mail-foot">'+claimBtn+
+    (m.kind==="player"&&m.from!==Account.name?
+      '<button class="btn" data-mail-reply="'+esc(m.id)+'">↩ 返信する</button>':"")+
+    (m.kind==="player"&&m.from!==Account.name?
+      '<button class="btn danger" data-mail-block="'+esc(m.from)+'">🚫 ブロックする</button>':"")+
+    '<button class="btn danger" data-mail-delete="'+esc(m.id)+'">削除する</button>'+
+    "</div>";
+}
+function claimMail(id,silent){
+  var m=findMail(id);
+  if(!m||!mailClaimable(m))return false;
+  var gearById={};
+  (m.gear||[]).forEach(function(g){
+    (gearById[g.id]=gearById[g.id]||[]).push(g);});
+  Object.keys(m.items).forEach(function(itemId){
+    var q=m.items[itemId];
+    stashAdd(itemId,q);
+    if(isInsurable(itemId)){
+      var list=gearById[itemId]||[];
+      for(var i=0;i<q;i++){
+        var g=list[i]||{};
+        if(isGear(itemId))assignStashGearDurPending(itemId,
+          g.dur!=null?gearDurClamp(itemId,g.dur):gearMaxDur(itemId));
+        if(WEAPONS[itemId])assignStashWeaponMag(itemId,
+          weaponMag(itemId,g.mag));
+      }
+    }
+  });
+  flushStashGearDur();
+  if(m.money>0)Account.money+=m.money;
+  m.claimed=true;m.claimedAt=Date.now();m.read=true;
+  if(!silent){
+    saveAccount(true);
+    renderMenuIfOn();
+    toast("🎁 受け取りました："+mailAttachText(m));
+  }
+  return true;
+}
+function claimAllMail(){
+  ensureMailbox();
+  var targets=Account.mailbox.filter(function(m){
+    return mailClaimable(m);});
+  if(!targets.length){toast("受け取れる添付はありません");return;}
+  var money=0;
+  targets.forEach(function(m){money+=m.money||0;claimMail(m.id,true);});
+  saveAccount(true);
+  renderMenuIfOn();
+  renderMailbox();
+  toast("🎁 "+targets.length+"件のメールから受け取りました"+
+    (money>0?"（お金 "+fmtMoney(money)+" 含む）":""));
+}
+function toggleMailStar(id){
+  var m=findMail(id);if(!m)return;
+  m.star=!m.star;
+  saveAccountSoon();
+  toast(m.star?"★ スターを付けました。このメールは永久に保存されます":
+    "☆ スターを外しました（期限を過ぎると消えます）");
+  renderMailbox();
+}
+function deleteMail(id,btn){
+  var m=findMail(id);if(!m)return;
+  var warn=mailClaimable(m)?
+    "添付を受け取らずに削除？もう一度押す":"本当に削除？もう一度押す";
+  if(btn&&!btn.dataset.armed){
+    btn.dataset.armed="1";btn.dataset.label=btn.textContent;
+    btn.textContent=warn;
+    setTimeout(function(){
+      if(btn.dataset.armed){btn.dataset.armed="";
+        btn.textContent=btn.dataset.label;}
+    },4000);
+    return;
+  }
+  ensureMailbox();
+  Account.mailbox=Account.mailbox.filter(function(x){return x.id!==id;});
+  if(Account.mailSeen.indexOf(id)<0)Account.mailSeen.push(id);
+  Account.mailSeen=Account.mailSeen.slice(-300);
+  saveAccountSoon();
+  mailView="list";mailCurrentId="";
+  renderMailbox();
+  toast("メールを削除しました");
+}
+/* ---- メール作成（プレイヤー間） ---- */
+function openCompose(prefill){
+  mailView="compose";
+  pickStates.cmp.sel={};
+  $("cmp-money").value="0";
+  $("cmp-status").textContent="";
+  if(prefill){
+    $("cmp-to").value=prefill.to||"";
+    $("cmp-title").value=prefill.title||"";
+    $("cmp-body").value=prefill.body||"";
+  }else{
+    $("cmp-to").value="";$("cmp-title").value="";$("cmp-body").value="";
+  }
+  var names={};
+  (typeof friendList==="function"?friendList():[]).forEach(function(n){
+    names[n]=true;});
+  /* プレイヤー間メールはフレンドのみ */
+  $("cmp-to-list").innerHTML=Object.keys(names).sort().map(function(n){
+    return '<option value="'+esc(n)+'">';}).join("");
+  $("cmp-have-money").textContent="（所持 "+fmtMoney(Account.money)+"）";
+  renderMailbox();
+  renderPicker("cmp");
+}
+async function sendPlayerMail(){
+  if(!Account)return;
+  var to=$("cmp-to").value.trim();
+  var title=$("cmp-title").value.trim();
+  var body=$("cmp-body").value.trim();
+  var money=clamp(Math.floor(+$("cmp-money").value||0),0,Account.money);
+  var sel=pickStates.cmp.sel;
+  var items={};
+  Object.keys(sel).forEach(function(id){
+    if(sel[id]>0)items[id]=Math.min(sel[id],pickMax("cmp",id));});
+  var status=$("cmp-status");
+  if(!to){status.textContent="宛先の名前を入力してください";return;}
+  if(to===Account.name){status.textContent="自分には送れません";return;}
+  if(!(typeof isFriendName==="function"&&isFriendName(to))){
+    status.textContent="プレイヤー間メールはフレンドにだけ送れます。先に「仲間」タブでフレンドになってください";
+    return;
+  }
+  ensureMailbox();
+  if(Account.mailBlocked.indexOf(to)>=0){
+    status.textContent=to+" をブロック中です。ブロックを解除してから送ってください";
+    return;
+  }
+  if(!title&&!body&&!Object.keys(items).length&&!money){
+    status.textContent="件名・本文・アイテム・お金のどれかを入れてください";
+    return;
+  }
+  if(money>Account.money){
+    status.textContent="お金が足りません（所持 "+fmtMoney(Account.money)+"）";
+    return;
+  }
+  for(var id in items){
+    if(items[id]>pickMax("cmp",id)){
+      status.textContent=itemName(id)+" の数が足りません";
+      renderPicker("cmp");return;
+    }
+  }
+  var btn=$("cmp-send");btn.disabled=true;
+  status.textContent="送信中…";
+  /* 個体（耐久・装弾数）を控えてからスタッシュ・お金を引く */
+  var gear=[];
+  Object.keys(items).forEach(function(itemId){
+    if(isInsurable(itemId)&&typeof tradeGearPreview==="function")
+      gear=gear.concat(tradeGearPreview(itemId,items[itemId]));
+  });
+  Object.keys(items).forEach(function(itemId){
+    if(isInsurable(itemId))removeStashGearTiles(itemId,items[itemId]);
+    stashAdd(itemId,-items[itemId]);
+  });
+  Account.money-=money;
+  var mail=buildMail("player",Account.name,title,body,items,gear,money,
+    MAIL_DEFAULT_EXPIRY_DAYS);
+  var ok=false;
+  try{ok=await publishDirectMail(to,mail);}catch(e){ok=false;}
+  btn.disabled=false;
+  if(!ok){
+    /* 届かなかったら全額・全アイテムを戻す */
+    Object.keys(items).forEach(function(itemId){
+      stashAdd(itemId,items[itemId]);
+      if(isInsurable(itemId)){
+        var list=gear.filter(function(g){return g.id===itemId;});
+        for(var i=0;i<items[itemId];i++){
+          var g=list[i]||{};
+          if(isGear(itemId))assignStashGearDurPending(itemId,
+            g.dur!=null?g.dur:gearMaxDur(itemId));
+          if(WEAPONS[itemId])assignStashWeaponMag(itemId,
+            weaponMag(itemId,g.mag));
+        }
+      }
+    });
+    flushStashGearDur();
+    Account.money+=money;
+    saveAccountSoon();renderMenuIfOn();
+    status.textContent="接続できず送信できませんでした。アイテムとお金は戻しました。接続できてからもう一度送ってください";
+    return;
+  }
+  saveAccount(true);
+  renderMenuIfOn();
+  toast("✉️ "+to+" にメールを送りました（"+fmtMailDate(mail.ts)+"）");
+  mailView="list";
+  renderMailbox();
+}
+/* ---- 管理者メール付与 ---- */
+function knownPlayerNames(){
+  var names={};
+  if(typeof rankRecords!=="undefined")
+    Object.keys(rankRecords).forEach(function(h){
+      var r=rankRecords[h];
+      if(r&&r.name&&r.name!=="(名前不明)")names[r.name]=true;
+    });
+  if(Account)names[Account.name]=true;
+  return Object.keys(names).sort(function(a,b){
+    return a.localeCompare(b,"ja");});
+}
+function setAdmMailMode(mode){
+  admMailMode=mode;
+  document.querySelectorAll("[data-adm-mode]").forEach(function(b){
+    b.classList.toggle("on",b.dataset.admMode===mode);
+  });
+  $("adm-mail-one-wrap").style.display=mode==="one"?"":"none";
+  $("adm-mail-multi-wrap").style.display=mode==="multi"?"":"none";
+  $("adm-mail-all-note").style.display=mode==="all"?"":"none";
+  renderAdmMailSummary();
+}
+function renderAdmRecipients(){
+  var names=knownPlayerNames();
+  var dl=$("adm-mail-to-list");
+  if(dl)dl.innerHTML=names.map(function(n){
+    return '<option value="'+esc(n)+'">';}).join("");
+  var online=typeof onlineNameSet==="function"?onlineNameSet():{};
+  var chips=$("adm-multi-chips");
+  if(chips)chips.innerHTML=admRecipients.length?admRecipients.map(function(n){
+    return '<span class="recip-chip"><span class="'+
+      (online[n]?"on-dot":"off-dot")+'">●</span><span class="'+
+      (online[n]?"pname-on":"pname-off")+'">'+esc(n)+"</span>"+
+      '<button type="button" data-adm-recip-del="'+esc(n)+
+      '" aria-label="'+esc(n)+'を宛先から外す">✕</button></span>';
+  }).join(""):'<span class="hint">宛先が未選択です。下の一覧でチェックしてください。</span>';
+  var list=$("adm-multi-list");if(!list)return;
+  var q=($("adm-multi-search").value||"").trim().toLowerCase();
+  var rows=names.filter(function(n){
+    return !q||n.toLowerCase().indexOf(q)>=0;})
+    .sort(function(a,b){
+      if(!!online[a]!==!!online[b])return online[a]?-1:1;
+      return a.localeCompare(b,"ja");});
+  list.innerHTML=rows.length?rows.map(function(n){
+    var checked=admRecipients.indexOf(n)>=0;
+    return '<label class="recip-row"><input type="checkbox" data-adm-recip="'+
+      esc(n)+'"'+(checked?" checked":"")+'><span class="'+
+      (online[n]?"on-dot":"off-dot")+'">●</span><span class="'+
+      (online[n]?"pname-on":"pname-off")+'">'+esc(n)+"</span>"+
+      '<span class="'+(online[n]?"on-label":"off-label")+'">'+
+      (online[n]?"オンライン":"オフライン")+"</span>"+
+      (Account&&n===Account.name?'<span class="hint">（自分）</span>':"")+
+      "</label>";
+  }).join(""):'<p class="empty">該当するプレイヤーがいません。「プレイヤー」タブで一覧を更新するか、下から名前を追加してください。</p>';
+  renderAdmOnlineLabels();
+}
+function admOnlineHtml(name){
+  if(!name)return "";
+  var online=typeof onlineNameSet==="function"?onlineNameSet():{};
+  return '<span class="'+(online[name]?"on-dot":"off-dot")+'">●</span> '+
+    '<span class="'+(online[name]?"pname-on":"pname-off")+'">'+esc(name)+
+    '</span> <span class="'+(online[name]?"on-label":"off-label")+'">'+
+    (online[name]?"オンライン中":"オフライン")+"</span>";
+}
+function renderAdmOnlineLabels(){
+  var one=$("adm-one-online"),tgt=$("adm-target-online");
+  if(one)one.innerHTML=admOnlineHtml($("adm-mail-to").value.trim());
+  if(tgt)tgt.innerHTML=admOnlineHtml($("adm-target").value.trim());
+}
+function admMailRecipients(){
+  if(admMailMode==="all")return null; /* 全員 */
+  if(admMailMode==="multi")return admRecipients.slice();
+  var one=$("adm-mail-to").value.trim();
+  return one?[one]:[];
+}
+function renderAdmExpiryCustom(){
+  var v=$("adm-mail-expiry").value;
+  var wrap=$("adm-expiry-custom-wrap");
+  if(wrap)wrap.style.display=v==="custom"?"":"none";
+  var atWrap=$("adm-expiry-at-wrap");
+  if(atWrap)atWrap.style.display=v==="datetime"?"":"none";
+  if(v==="datetime"&&!admExpiryAtInput())
+    $("adm-mail-expiry-at").value=
+      fmtDatetimeLocal(Date.now()+30*MAIL_DAY_MS);
+  var note=$("adm-expiry-note");
+  if(note){
+    var base=admSendTiming==="schedule"&&admScheduleAt()?
+      admScheduleAt():Date.now();
+    var d={expiryMode:admExpiryMode(),expiryDays:admExpiryDays(),
+      expiryAt:admExpiryAtInput()};
+    var at=admExpiryAtFor(d,base);
+    note.textContent=at?
+      "（"+fmtMailDate(at)+" まで受け取れます）":
+      "（期限なしで受け取れます）";
+  }
+}
+function renderAdmMailSummary(){
+  var el=$("adm-mail-summary");if(!el)return;
+  var sum=pickSummaryText("adm");
+  var money=clamp(Math.floor(+$("adm-mail-money").value||0),0,100000000);
+  var recips=admMailRecipients();
+  var toText=recips===null?"全員":(recips.length?
+    recips.length+"人（"+recips.join("、")+"）":"宛先未選択");
+  var expiryDays=admExpiryDays();
+  var timingText=admSendTiming==="schedule"?
+    "　／　⏰ 予約："+(admScheduleAt()?
+      fmtMailDate(admScheduleAt()):"日時未指定"):"　／　今すぐ送信";
+  el.textContent="宛先："+toText+"　／　"+sum.text+
+    (money>0?"　／　お金 "+fmtMoney(money):"")+
+    "　／　期限："+admExpiryText(expiryDays,admExpiryMode(),
+      admExpiryAtInput(),
+      admSendTiming==="schedule"&&admScheduleAt()?
+        admScheduleAt():Date.now())+timingText;
+  renderAdmExpiryCustom();
+  var sendBtn=$("adm-mail-send");
+  if(sendBtn)sendBtn.textContent=admSendTiming==="schedule"?
+    "⏰ 確認画面へ（予約送信）":"📬 確認画面へ";
+}
+function admExpiryMode(){
+  var v=$("adm-mail-expiry").value;
+  if(v==="wipe")return "wipe";
+  if(v==="datetime")return "datetime";
+  return "days";
+}
+function admExpiryDays(){
+  var v=$("adm-mail-expiry").value;
+  if(v==="custom")
+    return clamp(Math.floor(+$("adm-mail-expiry-days").value||0),1,365);
+  return parseInt(v,10)||0;
+}
+function admExpiryAtInput(){
+  var v=$("adm-mail-expiry-at")?$("adm-mail-expiry-at").value:"";
+  if(!v)return 0;
+  var t=new Date(v).getTime();
+  return isNaN(t)?0:t;
+}
+/* 送信日時 sendAt に対する実際の期限（epochミリ秒。0=無期限） */
+function admExpiryAtFor(d,sendAt){
+  if(d.expiryMode==="wipe")return nextWipeAt(sendAt);
+  if(d.expiryMode==="datetime")return d.expiryAt||0;
+  return d.expiryDays>0?sendAt+d.expiryDays*MAIL_DAY_MS:0;
+}
+function admExpiryText(days,mode,at,sendAt){
+  if(mode==="wipe")
+    return "ワイプまで（"+fmtMailDate(nextWipeAt(sendAt||Date.now()))+"）";
+  if(mode==="datetime")
+    return at?fmtMailDate(at)+" まで":"期限指定（未指定）";
+  if(!days)return "無期限";
+  if(days===30)return "1ヶ月（30日）";
+  if(days===7)return "1週間（7日）";
+  if(days===14)return "2週間（14日）";
+  if(days===60)return "2ヶ月（60日）";
+  if(days===90)return "3ヶ月（90日）";
+  if(days===180)return "6ヶ月（180日）";
+  if(days===365)return "1年（365日）";
+  return days+"日";
+}
+function admDraft(){
+  var items={};
+  Object.keys(pickStates.adm.sel).forEach(function(id){
+    if(pickStates.adm.sel[id]>0)items[id]=pickStates.adm.sel[id];});
+  return{items:items,
+    money:clamp(Math.floor(+$("adm-mail-money").value||0),0,100000000),
+    title:$("adm-mail-title").value.trim(),
+    body:$("adm-mail-body").value.trim(),
+    expiryDays:admExpiryDays(),expiryMode:admExpiryMode(),
+    expiryAt:admExpiryMode()==="datetime"?admExpiryAtInput():0};
+}
+function applyAdmDraft(d){
+  pickStates.adm.sel={};admHandLayout=[];admHandSelId="";
+  Object.keys(d.items||{}).forEach(function(id){
+    if(ITEMS[id]&&d.items[id]>0)
+      pickStates.adm.sel[id]=Math.min(99999,Math.floor(d.items[id]));});
+  $("adm-mail-money").value=d.money||0;
+  $("adm-mail-title").value=d.title||"";
+  $("adm-mail-body").value=d.body||"";
+  if(d.expiryMode==="wipe"){
+    $("adm-mail-expiry").value="wipe";
+  }else if(d.expiryMode==="datetime"){
+    $("adm-mail-expiry").value="datetime";
+    if(d.expiryAt)
+      $("adm-mail-expiry-at").value=fmtDatetimeLocal(d.expiryAt);
+  }else if([0,1,3,7,14,30,60,90,180,365].indexOf(d.expiryDays)>=0){
+    $("adm-mail-expiry").value=String(d.expiryDays);
+  }else{
+    $("adm-mail-expiry").value="custom";
+    $("adm-mail-expiry-days").value=clamp(d.expiryDays||30,1,365);
+  }
+  renderAdmExpiryCustom();
+  renderPicker("adm");
+  renderAdmMailSummary();
+}
+function admScheduleAt(){
+  var v=$("adm-schedule-at")?$("adm-schedule-at").value:"";
+  if(!v)return 0;
+  var t=new Date(v).getTime();
+  return isNaN(t)?0:t;
+}
+function setAdmSendTiming(timing){
+  admSendTiming=timing;
+  document.querySelectorAll("[data-adm-timing]").forEach(function(b){
+    b.classList.toggle("on",b.dataset.admTiming===timing);
+  });
+  $("adm-schedule-wrap").style.display=timing==="schedule"?"":"none";
+  if(timing==="schedule"&&!admScheduleAt())
+    setAdmScheduleQuick(60);
+  renderAdmMailSummary();
+}
+function fmtDatetimeLocal(ts){
+  var d=new Date(ts);
+  function p(n){return (n<10?"0":"")+n;}
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+
+    "T"+p(d.getHours())+":"+p(d.getMinutes());
+}
+function setAdmScheduleQuick(kind){
+  var t;
+  if(kind==="tomorrow9"||kind==="next2d9"){
+    var d=new Date();
+    d.setDate(d.getDate()+(kind==="tomorrow9"?1:2));
+    d.setHours(9,0,0,0);
+    t=d.getTime();
+  }else t=Date.now()+(parseInt(kind,10)||60)*60000;
+  $("adm-schedule-at").value=fmtDatetimeLocal(t);
+  renderAdmMailSummary();
+}
+/* テンプレ・送信済み履歴・予約・操作ログは、この端末（localStorage）と
+   ログイン中アカウントの両方に残し、開くたびに統合する */
+function mergeById(listA,listB,cap){
+  var byId={};
+  (listA||[]).concat(listB||[]).forEach(function(x){
+    if(!x||!x.id)return;
+    var cur=byId[x.id];
+    if(!cur||(x.updatedAt||x.ts||0)>=(cur.updatedAt||cur.ts||0))
+      byId[x.id]=x;
+  });
+  return Object.keys(byId).map(function(k){return byId[k];})
+    .sort(function(a,b){
+      return (b.updatedAt||b.ts||0)-(a.updatedAt||a.ts||0);})
+    .slice(0,cap||100);
+}
+function loadLocalJson(key){
+  try{
+    var v=JSON.parse(localStorage.getItem(key)||"[]");
+    return Array.isArray(v)?v:[];
+  }catch(e){return [];}
+}
+function saveLocalJson(key,list){
+  try{localStorage.setItem(key,JSON.stringify(list));}catch(e){}
+}
+function loadPresets(){
+  var fromAcct=Account&&Array.isArray(Account.mailPresets)?
+    Account.mailPresets:[];
+  var merged=mergeById(loadLocalJson("2dtk-mail-presets"),fromAcct,100);
+  if(Account)Account.mailPresets=merged;
+  return merged;
+}
+function persistPresets(list){
+  saveLocalJson("2dtk-mail-presets",list);
+  if(Account){Account.mailPresets=list;saveAccountSoon();}
+}
+function presetSummaryText(p){
+  var parts=Object.keys(p.items||{}).map(function(id){
+    return itemName(id)+" ×"+p.items[id];});
+  if(p.money>0)parts.push("お金 "+fmtMoney(p.money));
+  return parts.length?parts.join("、"):"（アイテム・お金なし）";
+}
+function presetRecipientsText(p){
+  if(p.mode==="all")return "全員";
+  if(p.mode==="multi")return (p.recipients||[]).length?
+    (p.recipients||[]).join("、"):"複数人（未選択）";
+  if(p.mode==="one")return (p.recipients||[])[0]||"1人（未入力）";
+  return "宛先は呼び出し後に選択";
+}
+function renderPresets(){
+  var box=$("adm-preset-list");if(!box)return;
+  var list=loadPresets();
+  box.innerHTML=list.length?list.map(function(p){
+    return '<div class="preset-row"><div class="main">'+
+      '<div class="t">'+esc(p.name||"（名前なし）")+"</div>"+
+      '<div class="meta">宛先：'+esc(presetRecipientsText(p))+"<br>"+
+      esc(presetSummaryText(p))+
+      (p.title?"<br>件名："+esc(p.title):"")+
+      "<br>期限："+esc(admExpiryText(p.expiryDays,p.expiryMode,p.expiryAt))+
+      "　保存："+esc(fmtMailDate(p.updatedAt||p.ts))+"</div></div>"+
+      '<button class="btn small" data-preset-load="'+esc(p.id)+'">呼び出す</button>'+
+      '<button class="btn small" data-preset-dup="'+esc(p.id)+'">複製</button>'+
+      '<button class="btn small danger" data-preset-del="'+esc(p.id)+'">削除</button>'+
+      "</div>";
+  }).join(""):'<p class="empty">テンプレはまだありません。「メール付与」タブで宛先とアイテムを選んでから、ここで「今の内容を保存」を押すと、後で呼び出してそのまま送れます。</p>';
+  renderBuiltinTemplates();
+}
+function renderBuiltinTemplates(){
+  var box=$("adm-builtin-templates");if(!box)return;
+  box.innerHTML=MAIL_TEMPLATES_ADMIN.map(function(t){
+    return '<div class="preset-row"><div class="main">'+
+      '<div class="t">'+esc(t.label)+"</div>"+
+      '<div class="meta">件名：'+esc(t.title)+"<br>"+
+      esc(t.body.split("\n")[0])+"…</div></div>"+
+      '<button class="btn small" data-template="adm:'+t.id+
+      '">文面を入れる</button></div>';
+  }).join("");
+}
+function savePreset(){
+  var d=admDraft();
+  if(!Object.keys(d.items).length&&!d.money&&!d.title&&!d.body){
+    admStatus("保存する内容がありません。「メール付与」タブでアイテムや文を選んでから保存してください");
+    return;
+  }
+  var name=$("adm-preset-name").value.trim()||
+    d.title||("セット "+fmtMailDate(Date.now()));
+  var list=loadPresets();
+  var existing=list.filter(function(p){return p.name===name;})[0];
+  var recips=admMailRecipients();
+  var preset={id:existing?existing.id:"p"+uid(),name:name,
+    items:d.items,money:d.money,title:d.title,body:d.body,
+    expiryDays:d.expiryDays,expiryMode:d.expiryMode,
+    expiryAt:d.expiryAt,mode:admMailMode,
+    recipients:recips===null?[]:recips.slice(),
+    updatedAt:Date.now()};
+  list=list.filter(function(p){return p.id!==preset.id;});
+  list.unshift(preset);
+  persistPresets(list.slice(0,100));
+  $("adm-preset-name").value="";
+  renderPresets();
+  logAdminOp("テンプレ保存","「"+name+"」（宛先："+
+    presetRecipientsText(preset)+"／"+presetSummaryText(preset)+"）");
+  admStatus("テンプレ「"+name+"」を保存しました（宛先："+
+    presetRecipientsText(preset)+"／"+presetSummaryText(preset)+"）");
+}
+function loadAdminHistory(){
+  var fromAcct=Account&&Array.isArray(Account.adminMailLog)?
+    Account.adminMailLog:[];
+  var merged=mergeById(loadLocalJson("2dtk-admin-mail-history"),
+    fromAcct,100);
+  if(Account)Account.adminMailLog=merged;
+  return merged;
+}
+function persistAdminHistory(list){
+  saveLocalJson("2dtk-admin-mail-history",list);
+  if(Account){Account.adminMailLog=list;saveAccountSoon();}
+}
+function admRecordToText(h){
+  return h.mode==="all"?"全員":(h.recipients||[]).join("、")||"（不明）";
+}
+function admRecordAttachText(h){
+  var parts=Object.keys(h.items||{}).map(function(id){
+    return itemName(id)+" ×"+h.items[id];});
+  if(h.money>0)parts.push("お金 "+fmtMoney(h.money));
+  return parts.length?parts.join("、"):"添付なし";
+}
+function renderAdminHistory(){
+  var box=$("adm-mail-history");if(!box)return;
+  var list=loadAdminHistory();
+  box.innerHTML=list.length?list.map(function(h){
+    var canRecall=(h.mailIds&&h.mailIds.length||h.broadcastId)&&!h.recalledAt;
+    return '<div class="history-row"><div class="t">'+
+      esc(fmtMailDate(h.ts))+"　→　"+esc(admRecordToText(h))+"</div>"+
+      '<div class="meta">'+
+      (h.title?"件名："+esc(h.title)+"　":"")+
+      esc(admRecordAttachText(h))+
+      "　期限："+esc(admExpiryText(h.expiryDays,h.expiryMode,h.expiryAt,h.deliverAt||h.ts))+
+      (h.recalledAt?"<br>↩ "+esc(fmtMailDate(h.recalledAt))+
+        " に取り消し済み（未受け取り分を回収）":"")+
+      "</div>"+
+      (canRecall?'<div class="adm-row"><button class="btn small danger" '+
+        'data-adm-recall="history:'+esc(h.id)+
+        '">↩ 誤送信を取り消す（未受け取りを回収）</button></div>':"")+
+      "</div>";
+  }).join(""):'<p class="empty">送信済み履歴はまだありません。</p>';
+}
+/* ---- 予約送信（β27.01.5） ---- */
+function loadAdminSchedules(){
+  var fromAcct=Account&&Array.isArray(Account.adminSchedules)?
+    Account.adminSchedules:[];
+  var merged=mergeById(loadLocalJson("2dtk-admin-schedules"),
+    fromAcct,100);
+  if(Account)Account.adminSchedules=merged;
+  return merged;
+}
+function persistAdminSchedules(list){
+  saveLocalJson("2dtk-admin-schedules",list);
+  if(Account){Account.adminSchedules=list;saveAccountSoon();}
+  renderAdmSchedBadge();
+}
+function renderAdmSchedBadge(){
+  var badge=$("adm-sched-badge");if(!badge)return;
+  var n=loadAdminSchedules().filter(function(h){
+    return !h.recalledAt&&h.deliverAt>Date.now();}).length;
+  badge.textContent=n?String(n):"";
+  badge.style.display=n?"":"none";
+}
+function renderAdminSchedules(){
+  var box=$("adm-schedule-list");if(!box)return;
+  var list=loadAdminSchedules().slice().sort(function(a,b){
+    return (a.deliverAt||0)-(b.deliverAt||0);});
+  box.innerHTML=list.length?list.map(function(h){
+    var due=h.deliverAt<=Date.now();
+    var status=h.recalledAt?
+      "↩ "+fmtMailDate(h.recalledAt)+" に取消済み":
+      due?"✅ 送信済み（"+fmtMailDate(h.deliverAt)+"）":
+      "⏰ 予約中（あと"+admRemainText(h.deliverAt)+"）";
+    var canRecall=(h.mailIds&&h.mailIds.length||h.broadcastId)&&
+      !h.recalledAt;
+    return '<div class="history-row"><div class="t">'+
+      esc(fmtMailDate(h.deliverAt))+"　→　"+esc(admRecordToText(h))+
+      "</div>"+
+      '<div class="meta">'+esc(status)+"<br>"+
+      (h.title?"件名："+esc(h.title)+"　":"")+
+      esc(admRecordAttachText(h))+
+      "　期限："+esc(admExpiryText(h.expiryDays,h.expiryMode,h.expiryAt,h.deliverAt||h.ts))+
+      "　予約した日時："+esc(fmtMailDate(h.ts))+"</div>"+
+      (canRecall?'<div class="adm-row"><button class="btn small danger" '+
+        'data-adm-recall="schedule:'+esc(h.id)+'">'+
+        (due?"↩ 誤送信を取り消す（未受け取りを回収）":
+         "↩ 予約を取り消す")+"</button></div>":"")+
+      "</div>";
+  }).join(""):'<p class="empty">予約送信はまだありません。「メール付与」タブで「⏰ 予約送信」を選ぶと日時を指定して送れます。</p>';
+  renderAdmSchedBadge();
+}
+function admRemainText(ts){
+  var diff=ts-Date.now();
+  if(diff<=0)return "まもなく";
+  if(diff<3600000)return Math.max(1,Math.ceil(diff/60000))+"分";
+  if(diff<MAIL_DAY_MS)return Math.ceil(diff/3600000)+"時間";
+  return Math.ceil(diff/MAIL_DAY_MS)+"日";
+}
+/* ---- 操作ログ（β27.01.5） ---- */
+function loadAdminOps(){
+  var fromAcct=Account&&Array.isArray(Account.adminOps)?
+    Account.adminOps:[];
+  var merged=mergeById(loadLocalJson("2dtk-admin-ops"),fromAcct,200);
+  if(Account)Account.adminOps=merged;
+  return merged;
+}
+function persistAdminOps(list){
+  saveLocalJson("2dtk-admin-ops",list);
+  if(Account){Account.adminOps=list;saveAccountSoon();}
+}
+function logAdminOp(action,detail){
+  var entry={id:"o"+uid(),ts:Date.now(),action:action,
+    detail:String(detail||""),
+    by:Account?Account.name:"（未ログイン）",updatedAt:Date.now()};
+  var list=loadAdminOps();
+  list.unshift(entry);
+  persistAdminOps(list.slice(0,200));
+  if($("adm-tab-log")&&$("adm-tab-log").style.display!=="none")
+    renderAdminOps();
+}
+function renderAdminOps(){
+  var box=$("adm-log-list");if(!box)return;
+  var q=($("adm-log-search").value||"").trim().toLowerCase();
+  var list=loadAdminOps().filter(function(o){
+    return !q||(o.action+" "+o.detail+" "+o.by).toLowerCase()
+      .indexOf(q)>=0;});
+  box.innerHTML=list.length?list.map(function(o){
+    return '<div class="log-row"><div class="t">'+
+      esc(fmtMailDate(o.ts))+"　"+esc(o.action)+"</div>"+
+      '<div class="meta">'+esc(o.detail)+
+      (o.by?"<br>実行者："+esc(o.by):"")+"</div></div>";
+  }).join(""):'<p class="empty">'+
+    (q?"該当する操作ログがありません。":"操作ログはまだありません。")+"</p>";
+}
+/* ---- 送信前の確認画面（β27.01.5） ---- */
+function collectAdmSend(){
+  var d=admDraft();
+  var recips=admMailRecipients();
+  if(recips!==null&&!recips.length){
+    admStatus(admMailMode==="multi"?
+      "宛先をチェックして選んでください":"宛先の名前を入力してください");
+    return null;
+  }
+  if(!Object.keys(d.items).length&&!d.money&&!d.title&&!d.body){
+    admStatus("アイテム・お金・件名・本文のどれかを入れてください");
+    return null;
+  }
+  var deliverAt=0;
+  if(admSendTiming==="schedule"){
+    deliverAt=admScheduleAt();
+    if(!deliverAt){
+      admStatus("予約送信の日時を指定してください");return null;}
+    if(deliverAt<=Date.now()+30000){
+      admStatus("予約日時は今より先の時刻にしてください（"+
+        fmtMailDate(deliverAt)+" は過ぎています）");
+      return null;
+    }
+  }
+  if(d.expiryMode==="datetime"){
+    if(!d.expiryAt){
+      admStatus("受け取り期限の年月日・時間を指定してください");
+      return null;
+    }
+    if(d.expiryAt<=(deliverAt||Date.now())){
+      admStatus("受け取り期限（"+fmtMailDate(d.expiryAt)+
+        "）は送信日時より先にしてください");
+      return null;
+    }
+  }
+  return{d:d,recips:recips,mode:admMailMode,deliverAt:deliverAt};
+}
+function openAdmConfirm(){
+  var pending=collectAdmSend();
+  if(!pending)return;
+  pendingAdmSend=pending;
+  var d=pending.d;
+  var online=typeof onlineNameSet==="function"?onlineNameSet():{};
+  var toHtml;
+  if(pending.recips===null){
+    toHtml="<b>全員</b>（全プレイヤー。自分を含む。あとから登録した人には届きません）";
+  }else{
+    toHtml=pending.recips.map(function(n){
+      return '<span class="'+(online[n]?"on-dot":"off-dot")+'">●</span> '+
+        '<span class="'+(online[n]?"pname-on":"pname-off")+'">'+
+        esc(n)+'</span> <span class="'+
+        (online[n]?"on-label":"off-label")+'">('+
+        (online[n]?"オンライン中":"オフライン")+")</span>";
+    }).join("、")+"<br>合計 <b>"+pending.recips.length+"人</b>"+
+      "（1人ごとに下の内容が届きます）";
+  }
+  var attachHtml=mailAttachDetailHtml({items:d.items,gear:[],money:d.money});
+  var sendAt=pending.deliverAt||Date.now();
+  $("adm-confirm-title").textContent=pending.deliverAt?
+    "⏰ 予約送信の確認":"📬 送信前の確認";
+  $("adm-confirm-body").innerHTML=
+    '<div class="confirm-kv"><b>宛先</b><br>'+toHtml+"</div>"+
+    '<div class="confirm-kv"><b>送信日時</b><br>'+
+      (pending.deliverAt?
+        "⏰ 予約："+esc(fmtMailDate(pending.deliverAt))+
+        "（あと"+admRemainText(pending.deliverAt)+
+        "。その時刻まで相手には見えません）":
+        "今すぐ（"+esc(fmtMailDate(sendAt))+"）")+"<br>"+
+      "<b>受け取り期限</b>："+
+      esc(admExpiryText(d.expiryDays,d.expiryMode,d.expiryAt,sendAt))+
+      "</div>"+
+    '<div class="confirm-kv"><b>添付</b><br>'+
+      (attachHtml||"添付なし")+
+      (pending.recips&&pending.recips.length>1?
+        "<br>※ 上記が"+pending.recips.length+"人それぞれに届きます":"")+
+      "</div>"+
+    '<div class="confirm-kv"><b>件名</b><br>'+
+      esc(d.title||"（件名なし）")+"</div>"+
+    '<div class="mail-body">'+esc(d.body||"（本文なし）")+"</div>"+
+    (pending.mode==="all"?
+      '<p class="hint" style="color:#ffb35c;font-weight:800">⚠️ 全員宛です。間違いがないかよく確認してください。送ったあとでも、相手が受け取る前なら「予約・履歴」タブから取り消せます。</p>':
+      '<p class="hint">送ったあとでも、相手が受け取る前なら「予約・履歴」タブから取り消して回収できます。</p>');
+  $("adm-confirm-send").textContent=pending.deliverAt?
+    "⏰ この内容で予約する":"📬 この内容で送る";
+  $("ov-adm-confirm").classList.add("on");
+}
+async function executeAdmSend(){
+  var pending=pendingAdmSend;
+  if(!pending)return;
+  var btn=$("adm-confirm-send");
+  btn.disabled=true;
+  btn.textContent=pending.deliverAt?"予約中…":"送信中…";
+  var d=pending.d,recips=pending.recips;
+  var gear=[];
+  Object.keys(d.items).forEach(function(id){
+    if(isInsurable(id)){
+      for(var i=0;i<d.items[id];i++)
+        gear.push({id:id,dur:isGear(id)?gearMaxDur(id):null,mag:0});
+    }
+  });
+  var sent=[],failed=[],mailIds=[],broadcastId="";
+  if(recips===null){
+    var bmail=buildMail("admin","運営",d.title,d.body,d.items,gear,
+      d.money,d.expiryDays,pending.deliverAt,
+      admExpiryAtFor(d,pending.deliverAt||Date.now()));
+    var bok=false;
+    try{bok=await publishBroadcastMail(bmail);}catch(e){bok=false;}
+    if(bok){sent=["全員"];broadcastId=bmail.id;}else failed=["全員"];
+  }else{
+    for(var i=0;i<recips.length;i++){
+      var mail=buildMail("admin","運営",d.title,d.body,d.items,gear,
+        d.money,d.expiryDays,pending.deliverAt,
+        admExpiryAtFor(d,pending.deliverAt||Date.now()));
+      var ok=false;
+      try{ok=await publishDirectMail(recips[i],mail);}catch(e){ok=false;}
+      if(ok){sent.push(recips[i]);
+        mailIds.push({name:recips[i],id:mail.id});}
+      else failed.push(recips[i]);
+    }
+  }
+  btn.disabled=false;
+  $("ov-adm-confirm").classList.remove("on");
+  pendingAdmSend=null;
+  if(sent.length){
+    var record={id:(pending.deliverAt?"s":"h")+uid(),
+      ts:Date.now(),deliverAt:pending.deliverAt||Date.now(),
+      mode:pending.mode,
+      recipients:pending.mode==="all"?[]:sent.slice(),
+      title:d.title,body:d.body,items:d.items,money:d.money,
+      expiryDays:d.expiryDays,expiryMode:d.expiryMode,
+      expiryAt:admExpiryAtFor(d,pending.deliverAt||Date.now()),
+      mailIds:mailIds,
+      broadcastId:broadcastId,recalledAt:0,updatedAt:Date.now()};
+    if(pending.deliverAt){
+      var schedules=loadAdminSchedules();
+      schedules.unshift(record);
+      persistAdminSchedules(schedules.slice(0,100));
+      renderAdminSchedules();
+    }else{
+      var history=loadAdminHistory();
+      history.unshift(record);
+      persistAdminHistory(history.slice(0,100));
+      renderAdminHistory();
+    }
+    logAdminOp(pending.deliverAt?"メール予約送信":"メール送信",
+      (pending.deliverAt?fmtMailDate(pending.deliverAt)+" に ":"")+
+      sent.join("、")+" へ「"+(d.title||"（件名なし）")+"」"+
+      "（"+presetSummaryText(d)+"／期限 "+
+      admExpiryText(d.expiryDays,d.expiryMode,d.expiryAt,
+        pending.deliverAt||Date.now())+"）");
+  }
+  admStatus(
+    (sent.length?(pending.deliverAt?
+      "⏰ 予約しました（"+fmtMailDate(pending.deliverAt)+" に送信）：":
+      "📬 送信しました（"+fmtMailDate(Date.now())+"）：")+
+      sent.join("、")+" へ　"+presetSummaryText(d):"")+
+    (failed.length?(sent.length?"\n":"")+
+      "送信できませんでした："+failed.join("、")+
+      "（接続を確認してもう一度送ってください）":""));
+  if(sent.length)toast(pending.deliverAt?
+    "⏰ 予約しました："+fmtMailDate(pending.deliverAt)+" に "+
+    sent.join("、")+" へ":
+    "📬 メールを送りました："+sent.join("、"));
+  renderAdmMailSummary();
+}
+/* ---- 誤送信の取り消し／予約の取消（β27.01.5） ---- */
+async function recallAdminRecord(kind,id,btn){
+  var list=kind==="schedule"?loadAdminSchedules():loadAdminHistory();
+  var record=list.filter(function(h){return h.id===id;})[0];
+  if(!record||record.recalledAt)return;
+  var isFuture=kind==="schedule"&&record.deliverAt>Date.now();
+  if(btn&&!btn.dataset.armed){
+    btn.dataset.armed="1";btn.dataset.label=btn.textContent;
+    btn.textContent=isFuture?
+      "本当に予約を取り消す？もう一度押す":
+      "本当に取り消す？未受け取り分だけ回収されます。もう一度押す";
+    setTimeout(function(){
+      if(btn.dataset.armed){btn.dataset.armed="";
+        btn.textContent=btn.dataset.label;}
+    },5000);
+    return;
+  }
+  if(btn){btn.disabled=true;btn.textContent="取り消し中…";}
+  Net.connect(function(){});
+  var targets=record.mailIds||[];
+  for(var i=0;i<targets.length;i++){
+    var hash=await sha256hex("2dtk:"+targets[i].name)
+      .then(function(h){return h.slice(0,32);});
+    /* 元のメールと、取消の知らせの両方を出す */
+    var mailTopic=TOPIC+"mail/"+hash+"/"+targets[i].id;
+    Net.publishRaw(mailTopic,"",true);
+    httpBrokerPut(mailTopic,null);
+    var recallTopic=TOPIC+"mailrecall/"+hash+"/"+targets[i].id;
+    var recallMsg={id:targets[i].id,ts:Date.now()};
+    Net.publish(recallTopic,recallMsg,true);
+    httpBrokerPut(recallTopic,recallMsg);
+    if(Account&&Account.name===targets[i].name)
+      applyMailRecall(targets[i].id,null,false);
+  }
+  if(record.broadcastId){
+    var bTopic=TOPIC+"mailall/"+record.broadcastId;
+    Net.publishRaw(bTopic,"",true);
+    httpBrokerPut(bTopic,null);
+    var brTopic=TOPIC+"mailrecallall/"+record.broadcastId;
+    var brMsg={id:record.broadcastId,ts:Date.now()};
+    Net.publish(brTopic,brMsg,true);
+    httpBrokerPut(brTopic,brMsg);
+    if(Account)applyMailRecall(record.broadcastId,null,true);
+  }
+  record.recalledAt=Date.now();
+  record.updatedAt=Date.now();
+  if(kind==="schedule"){
+    persistAdminSchedules(list);renderAdminSchedules();
+  }else{
+    persistAdminHistory(list);renderAdminHistory();
+  }
+  logAdminOp(isFuture?"予約取消":"誤送信の取り消し",
+    admRecordToText(record)+" 宛「"+(record.title||"（件名なし）")+
+    "」（"+admRecordAttachText(record)+"）");
+  admStatus(isFuture?
+    "↩ 予約を取り消しました："+admRecordToText(record)+
+      " 宛「"+(record.title||"（件名なし）")+"」は届きません":
+    "↩ 取り消しました："+admRecordToText(record)+
+      " 宛「"+(record.title||"（件名なし）")+
+      "」の未受け取り分を回収します（受け取り済みの分は戻りません）");
+  toast("↩ メールを取り消しました");
+}
+function renderAdminMail(){
+  if(!$("adm-panel")||$("adm-panel").style.display==="none")return;
+  if(!$("adm-mail-to").value&&$("adm-target").value)
+    $("adm-mail-to").value=$("adm-target").value;
+  renderAdmRecipients();
+  renderPicker("adm");
+  renderPresets();
+  renderAdminHistory();
+  renderAdminSchedules();
+  renderAdminOps();
+  renderGiftCodes();
+  renderAdmMailSummary();
+}
+function setAdmTab(tab){
+  document.querySelectorAll("[data-adm-tab]").forEach(function(b){
+    b.classList.toggle("on",b.dataset.admTab===tab);
+  });
+  ["mail","player","template","schedule","log"].forEach(function(t){
+    var pane=$("adm-tab-"+t);
+    if(pane)pane.style.display=t===tab?"":"none";
+  });
+  if(tab==="mail")renderAdminMail();
+  else if(tab==="template"){renderPresets();renderGiftCodes();}
+  else if(tab==="schedule"){renderAdminSchedules();renderAdminHistory();}
+  else if(tab==="log")renderAdminOps();
+  else if(tab==="player")renderAdminList();
+}
+
+/* ---- ギフトコード（β27.01.5） ----
+   設定の「🎁 コード入力」でコードを入れると、特典がメールボックスに
+   届く。コード本体は retained の giftcode/<正規化コード> に置く
+   （正規化 = 大文字化し、空白とハイフンを除いたもの）。
+   Ao（Muse）から発行する場合も同じトピックへ retained で出す:
+   {"code":"XXXX-XXXX","title":"件名","body":"本文",
+    "items":{"bandage":3},"money":10000,
+    "expiresAt":<コード自体の有効期限 epochミリ秒。省略/0=無期限>,
+    "mailExpiryDays":30,"ts":<発行時刻>}
+   mailExpiryDays の代わりに mailExpiresAt（epochミリ秒）で
+   メールの受け取り期限を直接指定してもよい（"wipe" と書くと
+   ワイプまで）。同じコードは1アカウント1回まで
+   （giftCodesUsed に記録）。 */
+function normalizeGiftCode(code){
+  return String(code||"").toUpperCase().replace(/[\s\-_]/g,"")
+    .replace(/[^A-Z0-9]/g,"").slice(0,32);
+}
+function formatGiftCode(norm){
+  return norm.replace(/(.{4})(?=.)/g,"$1-");
+}
+function fetchGiftCode(norm){
+  var topic=TOPIC+"giftcode/"+norm;
+  return new Promise(function(resolve){
+    var done=false;
+    function finish(rec){
+      if(done)return;done=true;resolve(rec||null);
+    }
+    Net.connect(function(){});
+    Net.subscribe(topic,function(t,m){
+      if(m&&typeof m==="object")finish(m);
+    });
+    httpBrokerGet(topic).then(function(res){
+      if(res&&res.ok&&res.msg)finish(res.msg);
+    });
+    setTimeout(function(){finish(null);},4500);
+  });
+}
+async function redeemGiftCode(){
+  var status=$("gift-code-status");
+  var btn=$("gift-code-redeem");
+  if(!Account){status.textContent="ログインしてから入力してください";return;}
+  var norm=normalizeGiftCode($("gift-code-input").value);
+  if(!norm){status.textContent="コードを入力してください";return;}
+  ensureMailbox();
+  if(Account.giftCodesUsed.indexOf(norm)>=0){
+    status.textContent="このコードはすでに使っています（1アカウントにつき1回までです）";
+    return;
+  }
+  btn.disabled=true;
+  status.textContent="コードを確認中…";
+  var rec=await fetchGiftCode(norm);
+  btn.disabled=false;
+  if(!rec){
+    status.textContent="コードが見つかりませんでした。入力ミスがないか、接続できているか確認してください";
+    return;
+  }
+  if(rec.expiresAt&&Date.now()>rec.expiresAt){
+    status.textContent="このコードは有効期限が切れています（"+
+      fmtMailDate(rec.expiresAt)+" まででした）";
+    return;
+  }
+  var items=mailItemsClean(rec.items);
+  var money=clamp(Math.floor(+rec.money||0),0,100000000);
+  if(!Object.keys(items).length&&!money){
+    status.textContent="このコードには特典が入っていませんでした";
+    return;
+  }
+  /* 特典はメールボックスに届く（直接スタッシュには入らない） */
+  var gear=[];
+  Object.keys(items).forEach(function(id){
+    if(isInsurable(id)){
+      for(var i=0;i<items[id];i++)
+        gear.push({id:id,dur:isGear(id)?gearMaxDur(id):null,mag:0});
+    }
+  });
+  var expiryDays=rec.mailExpiryDays!=null?
+    clamp(Math.floor(+rec.mailExpiryDays||0),0,365):
+    MAIL_DEFAULT_EXPIRY_DAYS;
+  var expiresAtOverride=null;
+  if(rec.mailExpiresAt==="wipe")
+    expiresAtOverride=nextWipeAt(Date.now());
+  else if(+rec.mailExpiresAt>0)
+    expiresAtOverride=+rec.mailExpiresAt;
+  var mail=buildMail(rec.kind==="ao"?"ao":"admin",
+    rec.kind==="ao"?"Ao":"運営",
+    mailCleanText(rec.title||"コード特典",80),
+    mailCleanText(rec.body||
+      "コード特典をお送りします。受け取り期限までに、メールボックスからお受け取りください。",2000),
+    items,gear,money,expiryDays,0,expiresAtOverride);
+  mail.id="giftcode-"+norm;
+  ensureMailbox();
+  if(Account.mailbox.some(function(m){return m.id===mail.id;})||
+     Account.mailSeen.indexOf(mail.id)>=0){
+    status.textContent="このコードの特典はすでにメールボックスに届いています";
+    if(Account.giftCodesUsed.indexOf(norm)<0){
+      Account.giftCodesUsed.push(norm);saveAccountSoon();}
+    return;
+  }
+  Account.mailbox.unshift(sanitizeMail(mail));
+  Account.mailSeen.push(mail.id);
+  Account.mailSeen=Account.mailSeen.slice(-300);
+  Account.giftCodesUsed.push(norm);
+  Account.giftCodesUsed=Account.giftCodesUsed.slice(-300);
+  mailPrune();updateMailBadge();
+  saveAccount(true);
+  $("gift-code-input").value="";
+  status.textContent="🎁 特典がメールボックスに届きました："+
+    presetSummaryText({items:items,money:money})+
+    "。オンライン人数の横の「📬 メール」から受け取ってください";
+  toast("🎁 コード特典がメールボックスに届きました");
+}
+function loadGiftCodes(){
+  var fromAcct=Account&&Array.isArray(Account.adminGiftCodes)?
+    Account.adminGiftCodes:[];
+  var merged=mergeById(loadLocalJson("2dtk-admin-gift-codes"),
+    fromAcct,100);
+  if(Account)Account.adminGiftCodes=merged;
+  return merged;
+}
+function persistGiftCodes(list){
+  saveLocalJson("2dtk-admin-gift-codes",list);
+  if(Account){Account.adminGiftCodes=list;saveAccountSoon();}
+}
+function renderGiftCodes(){
+  var box=$("adm-gift-list");if(!box)return;
+  var list=loadGiftCodes();
+  box.innerHTML=list.length?list.map(function(g){
+    return '<div class="preset-row"><div class="main">'+
+      '<div class="t" style="user-select:text;-webkit-user-select:text">'+
+      esc(formatGiftCode(g.code))+"</div>"+
+      '<div class="meta">'+esc(presetSummaryText(g))+
+      (g.title?"<br>件名："+esc(g.title):"")+
+      "<br>受け取り期限："+
+      esc(admExpiryText(g.expiryDays,g.expiryMode,g.expiryAt,g.ts))+
+      "　発行："+esc(fmtMailDate(g.ts))+
+      (g.disabled?"<br>🚫 無効化済み":"")+"</div></div>"+
+      (g.disabled?"":'<button class="btn small danger" data-gift-code-del="'+
+        esc(g.id)+'">無効化</button>')+
+      "</div>";
+  }).join(""):'<p class="empty">発行したギフトコードはまだありません。</p>';
+}
+function randomGiftCode(){
+  var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789",out="";
+  for(var i=0;i<8;i++)
+    out+=chars[Math.floor(Math.random()*chars.length)];
+  return out;
+}
+async function issueGiftCode(){
+  var d=admDraft();
+  if(!Object.keys(d.items).length&&!d.money){
+    admStatus("コードの特典がありません。「メール付与」タブでアイテムやお金を選んでから発行してください");
+    return;
+  }
+  var norm=normalizeGiftCode($("adm-gift-code").value)||
+    randomGiftCode();
+  if(norm.length<4){
+    admStatus("コードは4文字以上にしてください（空欄なら自動生成します）");
+    return;
+  }
+  var btn=$("adm-gift-issue");btn.disabled=true;
+  var rec={code:formatGiftCode(norm),
+    title:d.title||"コード特典",body:d.body,
+    items:d.items,money:d.money,
+    mailExpiryDays:d.expiryMode==="days"?d.expiryDays:undefined,
+    mailExpiresAt:d.expiryMode==="wipe"?"wipe":
+      d.expiryMode==="datetime"?d.expiryAt:undefined,
+    ts:Date.now()};
+  var topic=TOPIC+"giftcode/"+norm;
+  Net.connect(function(){});
+  Net.publish(topic,rec,true);
+  var res=await httpBrokerPut(topic,rec);
+  btn.disabled=false;
+  if(!Net.connected&&!(res&&res.ok)){
+    admStatus("接続できずコードを発行できませんでした。接続できてからもう一度発行してください");
+    return;
+  }
+  var list=loadGiftCodes().filter(function(g){return g.code!==norm;});
+  list.unshift({id:"g"+norm,code:norm,title:rec.title,
+    items:d.items,money:d.money,expiryDays:d.expiryDays,
+    expiryMode:d.expiryMode,
+    expiryAt:admExpiryAtFor(d,Date.now()),
+    ts:Date.now(),updatedAt:Date.now(),disabled:false});
+  persistGiftCodes(list.slice(0,100));
+  renderGiftCodes();
+  $("adm-gift-code").value="";
+  logAdminOp("ギフトコード発行",formatGiftCode(norm)+"（"+
+    presetSummaryText(d)+"／期限 "+
+    admExpiryText(d.expiryDays,d.expiryMode,d.expiryAt)+"）");
+  admStatus("🎁 ギフトコードを発行しました："+formatGiftCode(norm)+
+    "（"+presetSummaryText(d)+
+    "）。設定の「コード入力」に入れると、特典がメールボックスに届きます");
+  toast("🎁 コード発行："+formatGiftCode(norm));
+}
+function deleteGiftCode(id,btn){
+  var list=loadGiftCodes();
+  var rec=list.filter(function(g){return g.id===id;})[0];
+  if(!rec||rec.disabled)return;
+  if(btn&&!btn.dataset.armed){
+    btn.dataset.armed="1";btn.dataset.label=btn.textContent;
+    btn.textContent="本当に無効化？もう一度押す";
+    setTimeout(function(){
+      if(btn.dataset.armed){btn.dataset.armed="";
+        btn.textContent=btn.dataset.label;}
+    },4000);
+    return;
+  }
+  var topic=TOPIC+"giftcode/"+rec.code;
+  Net.connect(function(){});
+  Net.publishRaw(topic,"",true);
+  httpBrokerPut(topic,null);
+  rec.disabled=true;rec.updatedAt=Date.now();
+  persistGiftCodes(list);
+  renderGiftCodes();
+  logAdminOp("ギフトコード無効化",formatGiftCode(rec.code));
+  admStatus("ギフトコード "+formatGiftCode(rec.code)+" を無効化しました");
+}
+/* ---- 保険の返却メール（β27.01.5） ----
+   死亡・マップリセット・タブ閉じ死亡で戻る保険アイテムは、
+   スタッシュへ直接入れずメールボックスに届ける。受け取り期限は
+   通常通り1ヶ月で、ワイプを跨ぐと添付は消える（mailPrune /
+   applyWipeIfNeeded が処理する。☆を付けても添付は残らない）。 */
+function deliverInsuranceMail(items){
+  if(!Account||!items||!items.length)return false;
+  var counts={},gear=[];
+  items.forEach(function(g){
+    if(!g||!ITEMS[g.id])return;
+    counts[g.id]=(counts[g.id]||0)+1;
+    gear.push({id:g.id,
+      dur:isGear(g.id)?gearDurClamp(g.id,g.dur):null,
+      mag:WEAPONS[g.id]?weaponMag(g.id,g.mag):0});
+  });
+  if(!Object.keys(counts).length)return false;
+  var mail=buildMail("insurance","保険","🛡️ 保険の返却",
+    "保険に加入していたアイテムを返却します。\n"+
+    "受け取り期限までに、メールボックスからお受け取りください。\n"+
+    "期限を過ぎたりワイプを跨いだりすると、添付は消えます。\n"+
+    "保険は消費されたので、次に使う時はかけ直しが必要です。",
+    counts,gear,0,MAIL_DEFAULT_EXPIRY_DAYS);
+  ensureMailbox();
+  Account.mailbox.unshift(sanitizeMail(mail));
+  Account.mailSeen.push(mail.id);
+  Account.mailSeen=Account.mailSeen.slice(-300);
+  mailPrune();updateMailBadge();
+  return true;
+}
+/* 別端末・別バージョンの記録を取り込む時、メール関係は
+   上書きせず統合する（☆・既読・受取済みが巻き戻らないように） */
+function mergeMailboxData(data){
+  if(!Account||!data)return;
+  ensureMailbox();
+  var byId={};
+  Account.mailbox.forEach(function(m){byId[m.id]=m;});
+  (Array.isArray(data.mailbox)?data.mailbox:[]).forEach(function(raw){
+    var m=sanitizeMail(raw);if(!m)return;
+    var cur=byId[m.id];
+    if(!cur){byId[m.id]=m;return;}
+    cur.read=cur.read||m.read;
+    cur.star=cur.star||m.star;
+    if(m.claimed&&!cur.claimed){
+      cur.claimed=true;cur.claimedAt=m.claimedAt;}
+    cur.wiped=cur.wiped||m.wiped;
+  });
+  Account.mailbox=Object.keys(byId).map(function(k){return byId[k];});
+  var seen={};
+  Account.mailSeen.concat(
+    Array.isArray(data.mailSeen)?data.mailSeen:[]).forEach(function(id){
+      seen[id]=true;});
+  Account.mailSeen=Object.keys(seen).slice(-300);
+  var blocked={};
+  Account.mailBlocked.concat(
+    Array.isArray(data.mailBlocked)?data.mailBlocked:[]).forEach(function(n){
+      if(n)blocked[n]=true;});
+  Account.mailBlocked=Object.keys(blocked);
+  Account.mailPresets=mergeById(Account.mailPresets,
+    Array.isArray(data.mailPresets)?data.mailPresets:[],100);
+  Account.adminMailLog=mergeById(Account.adminMailLog,
+    Array.isArray(data.adminMailLog)?data.adminMailLog:[],100);
+  var recalled={};
+  Account.mailRecalled.concat(
+    Array.isArray(data.mailRecalled)?data.mailRecalled:[])
+    .forEach(function(id){if(id)recalled[id]=true;});
+  Account.mailRecalled=Object.keys(recalled).slice(-300);
+  Account.adminOps=mergeById(Account.adminOps,
+    Array.isArray(data.adminOps)?data.adminOps:[],200);
+  Account.adminSchedules=mergeById(Account.adminSchedules,
+    Array.isArray(data.adminSchedules)?data.adminSchedules:[],100);
+  var usedCodes={};
+  (Account.giftCodesUsed||[]).concat(
+    Array.isArray(data.giftCodesUsed)?data.giftCodesUsed:[])
+    .forEach(function(c){if(c)usedCodes[c]=true;});
+  Account.giftCodesUsed=Object.keys(usedCodes).slice(-300);
+  Account.adminGiftCodes=mergeById(Account.adminGiftCodes||[],
+    Array.isArray(data.adminGiftCodes)?data.adminGiftCodes:[],100);
+  mailPrune();
+  updateMailBadge();
+  if($("ov-mail").classList.contains("on"))renderMailbox();
+}
+/* ---- 配線 ---- */
+function setupMailboxUI(){
+  renderTemplateChips("adm",MAIL_TEMPLATES_ADMIN);
+  wirePicker("adm");
+  wirePicker("cmp");
+  $("btn-mailbox").addEventListener("click",openMailbox);
+  $("mail-close").addEventListener("click",closeMailbox);
+  $("mail-compose-open").addEventListener("click",function(){
+    openCompose(null);});
+  $("mail-claim-all").addEventListener("click",claimAllMail);
+  $("cmp-cancel").addEventListener("click",function(){
+    mailView="list";renderMailbox();});
+  $("cmp-send").addEventListener("click",sendPlayerMail);
+  $("cmp-money").addEventListener("input",function(){
+    if(Account)$("cmp-have-money").textContent=
+      "（所持 "+fmtMoney(Account.money)+"）";
+  });
+  document.querySelectorAll("[data-mail-filter]").forEach(function(b){
+    b.addEventListener("click",function(){
+      mailFilter=b.dataset.mailFilter;renderMailList();});
+  });
+  document.querySelectorAll("[data-adm-tab]").forEach(function(b){
+    b.addEventListener("click",function(){setAdmTab(b.dataset.admTab);});
+  });
+  document.querySelectorAll("[data-adm-mode]").forEach(function(b){
+    b.addEventListener("click",function(){
+      setAdmMailMode(b.dataset.admMode);});
+  });
+  $("adm-mail-to").addEventListener("input",function(){
+    renderAdmMailSummary();renderAdmOnlineLabels();});
+  $("adm-mail-money").addEventListener("input",renderAdmMailSummary);
+  $("adm-mail-expiry").addEventListener("change",renderAdmMailSummary);
+  $("adm-mail-expiry-days").addEventListener("input",renderAdmMailSummary);
+  $("adm-mail-expiry-at").addEventListener("change",renderAdmMailSummary);
+  $("adm-mail-expiry-at").addEventListener("input",renderAdmMailSummary);
+  document.querySelectorAll("[data-adm-timing]").forEach(function(b){
+    b.addEventListener("click",function(){
+      setAdmSendTiming(b.dataset.admTiming);});
+  });
+  document.querySelectorAll("[data-adm-sched-quick]").forEach(function(b){
+    b.addEventListener("click",function(){
+      setAdmScheduleQuick(b.dataset.admSchedQuick);});
+  });
+  $("adm-schedule-at").addEventListener("change",renderAdmMailSummary);
+  $("adm-schedule-at").addEventListener("input",renderAdmMailSummary);
+  $("adm-goto-template").addEventListener("click",function(){
+    setAdmTab("template");
+    var nameIn=$("adm-preset-name");
+    if(nameIn)setTimeout(function(){
+      nameIn.focus({preventScroll:true});},50);
+    admStatus("今の宛先・アイテム・文をテンプレとして保存できます。名前を付けて「今の内容を保存」を押してください");
+  });
+  $("adm-confirm-back").addEventListener("click",function(){
+    $("ov-adm-confirm").classList.remove("on");
+    pendingAdmSend=null;
+  });
+  $("adm-confirm-send").addEventListener("click",executeAdmSend);
+  $("adm-log-search").addEventListener("input",renderAdminOps);
+  $("adm-log-clear").addEventListener("click",function(){
+    var btn=this;
+    if(!btn.dataset.armed){
+      btn.dataset.armed="1";btn.dataset.label=btn.textContent;
+      btn.textContent="本当に消す？もう一度押す";
+      setTimeout(function(){
+        if(btn.dataset.armed){btn.dataset.armed="";
+          btn.textContent=btn.dataset.label;}
+      },4000);
+      return;
+    }
+    btn.dataset.armed="";btn.textContent=btn.dataset.label;
+    persistAdminOps([]);
+    logAdminOp("操作ログ","操作ログを消した");
+    renderAdminOps();
+    admStatus("操作ログを消しました");
+  });
+  $("adm-mail-title").addEventListener("input",renderAdmMailSummary);
+  $("adm-multi-search").addEventListener("input",renderAdmRecipients);
+  $("adm-multi-add-btn").addEventListener("click",function(){
+    var name=$("adm-multi-add-name").value.trim();
+    if(!name)return;
+    if(admRecipients.indexOf(name)<0)admRecipients.push(name);
+    $("adm-multi-add-name").value="";
+    renderAdmRecipients();renderAdmMailSummary();
+  });
+  $("adm-preset-save").addEventListener("click",savePreset);
+  $("adm-gift-issue").addEventListener("click",issueGiftCode);
+  $("gift-code-redeem").addEventListener("click",redeemGiftCode);
+  $("gift-code-input").addEventListener("keydown",function(e){
+    if(e.key==="Enter"){e.preventDefault();redeemGiftCode();}
+  });
+  $("adm-mail-send").addEventListener("click",openAdmConfirm);
+  $("adm-history-clear").addEventListener("click",function(){
+    var btn=this;
+    if(!btn.dataset.armed){
+      btn.dataset.armed="1";btn.dataset.label=btn.textContent;
+      btn.textContent="本当に消す？もう一度押す";
+      setTimeout(function(){
+        if(btn.dataset.armed){btn.dataset.armed="";
+          btn.textContent=btn.dataset.label;}
+      },4000);
+      return;
+    }
+    btn.dataset.armed="";btn.textContent=btn.dataset.label;
+    persistAdminHistory([]);
+    renderAdminHistory();
+    logAdminOp("送信済み履歴","送信済み履歴を消した");
+    admStatus("送信済み履歴を消しました");
+  });
+  document.addEventListener("click",function(e){
+    var t=e.target;
+    if(!t||!t.dataset)return;
+    if(t.dataset.template){
+      var tp=t.dataset.template.split(":");
+      applyTemplate(tp[0],tp[1]);
+      if($("adm-tab-template").style.display!=="none")
+        setAdmTab("mail");
+      return;
+    }
+    if(t.dataset.admRecall){
+      var rp=t.dataset.admRecall.split(":");
+      recallAdminRecord(rp[0],rp[1],t);return;
+    }
+    if(t.dataset.giftCodeDel){
+      deleteGiftCode(t.dataset.giftCodeDel,t);return;
+    }
+    if(t.dataset.pickQuick){
+      var qp=t.dataset.pickQuick.split(":");
+      pickStates[qp[0]].qty=clamp(parseInt(qp[1],10)||1,1,9999);
+      $(qp[0]+"-pick-qty").value=pickStates[qp[0]].qty;
+      return;
+    }
+    if(t.dataset.pickAct){
+      var pa=t.dataset.pickAct.split(":");
+      var cur=pickStates[pa[0]].sel[pa[2]]||0;
+      if(pa[1]==="inc")pickSetQty(pa[0],pa[2],cur+1);
+      else if(pa[1]==="dec")pickSetQty(pa[0],pa[2],cur-1);
+      else if(pa[1]==="del")pickSetQty(pa[0],pa[2],0);
+      return;
+    }
+    if(t.dataset.admMoneyQuick!=null){
+      var qv=parseInt(t.dataset.admMoneyQuick,10)||0;
+      $("adm-mail-money").value=qv===0?0:
+        clamp((parseInt($("adm-mail-money").value,10)||0)+qv,0,100000000);
+      renderAdmMailSummary();return;
+    }
+    if(t.dataset.admRecipDel){
+      admRecipients=admRecipients.filter(function(n){
+        return n!==t.dataset.admRecipDel;});
+      renderAdmRecipients();renderAdmMailSummary();return;
+    }
+    if(t.dataset.presetLoad){
+      var p=loadPresets().filter(function(x){
+        return x.id===t.dataset.presetLoad;})[0];
+      if(p){
+        applyAdmDraft(p);
+        if(p.mode){
+          setAdmMailMode(p.mode);
+          if(p.mode==="multi")
+            admRecipients=(p.recipients||[]).slice();
+          else if(p.mode==="one")
+            $("adm-mail-to").value=(p.recipients||[])[0]||"";
+          renderAdmRecipients();
+        }
+        setAdmSendTiming("now");
+        setAdmTab("mail");
+        logAdminOp("テンプレ呼び出し","「"+p.name+"」（宛先："+
+          presetRecipientsText(p)+"）");
+        admStatus("テンプレ「"+p.name+"」を呼び出しました（宛先："+
+          presetRecipientsText(p)+
+          "）。内容を確認して「確認画面へ」を押してください");
+      }
+      return;
+    }
+    if(t.dataset.presetDup){
+      var list=loadPresets();
+      var src=list.filter(function(x){
+        return x.id===t.dataset.presetDup;})[0];
+      if(src){
+        var copy=JSON.parse(JSON.stringify(src));
+        copy.id="p"+uid();
+        copy.name=(src.name||"テンプレ")+" のコピー";
+        copy.updatedAt=Date.now();
+        list.unshift(copy);
+        persistPresets(list.slice(0,100));
+        renderPresets();
+        logAdminOp("テンプレ複製","「"+src.name+"」→「"+copy.name+"」");
+        admStatus("テンプレ「"+copy.name+"」を作りました");
+      }
+      return;
+    }
+    if(t.dataset.presetDel){
+      var btn=t;
+      if(!btn.dataset.armed){
+        btn.dataset.armed="1";btn.dataset.label=btn.textContent;
+        btn.textContent="本当に削除？";
+        setTimeout(function(){
+          if(btn.dataset.armed){btn.dataset.armed="";
+            btn.textContent=btn.dataset.label;}
+        },4000);
+        return;
+      }
+      var delName=(loadPresets().filter(function(x){
+        return x.id===t.dataset.presetDel;})[0]||{}).name||"";
+      persistPresets(loadPresets().filter(function(x){
+        return x.id!==t.dataset.presetDel;}));
+      renderPresets();
+      logAdminOp("テンプレ削除","「"+delName+"」");
+      admStatus("テンプレを削除しました");
+      return;
+    }
+    if(t.dataset.mailStar){toggleMailStar(t.dataset.mailStar);return;}
+    if(t.dataset.mailClaim){
+      if(claimMail(t.dataset.mailClaim))renderMailbox();
+      return;
+    }
+    if(t.dataset.mailDelete){deleteMail(t.dataset.mailDelete,t);return;}
+    if(t.dataset.mailBack){mailView="list";renderMailbox();return;}
+    if(t.dataset.mailReply){
+      var m=findMail(t.dataset.mailReply);
+      if(m)openCompose({to:m.from,
+        title:m.title?("Re: "+m.title):"",body:""});
+      return;
+    }
+    if(t.dataset.mailBlock){
+      blockMailSender(t.dataset.mailBlock,t);return;
+    }
+    if(t.dataset.mailUnblock){
+      unblockMailSender(t.dataset.mailUnblock);return;
+    }
+    var row=t.closest?t.closest("[data-mail-open]"):null;
+    if(row&&$("ov-mail").contains(row))
+      openMailDetail(row.dataset.mailOpen);
+  });
+  document.addEventListener("change",function(e){
+    var t=e.target;
+    if(!t||!t.dataset)return;
+    if(t.dataset.pickInput){
+      var pi=t.dataset.pickInput.split(":");
+      pickSetQty(pi[0],pi[1],t.value);
+      return;
+    }
+    if(t.dataset.admRecip){
+      var name=t.dataset.admRecip;
+      if(t.checked){
+        if(admRecipients.indexOf(name)<0)admRecipients.push(name);
+      }else{
+        admRecipients=admRecipients.filter(function(n){
+          return n!==name;});
+      }
+      renderAdmRecipients();renderAdmMailSummary();
+    }
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Enter"&&e.target&&e.target.dataset&&
+       e.target.dataset.mailOpen){
+      e.preventDefault();
+      openMailDetail(e.target.dataset.mailOpen);
+    }
+  });
+  /* 期限切れ（☆なし）のメールを定期的に消す */
+  setInterval(function(){
+    if(!Account)return;
+    if(mailPrune()){
+      saveAccountSoon();updateMailBadge();
+      if($("ov-mail").classList.contains("on"))renderMailbox();
+    }
+  },60000);
+  /* 予約メールの時刻到達・管理者画面のオンライン色の更新 */
+  var lastOnlineKey="",lastSchedDueKey="";
+  setInterval(function(){
+    checkPendingMail();
+    if(!$("ov-admin").classList.contains("on")||!adminUnlocked)return;
+    var online=typeof onlineNameSet==="function"?onlineNameSet():{};
+    var key=Object.keys(online).sort().join(",");
+    if(key!==lastOnlineKey){
+      lastOnlineKey=key;
+      renderAdminList();
+      renderAdmRecipients();
+      renderAdmOnlineLabels();
+    }
+    var dueKey=loadAdminSchedules().map(function(h){
+      return h.id+":"+(h.deliverAt<=Date.now()?"due":"wait")+
+        ":"+!!h.recalledAt;}).join(",");
+    if(dueKey!==lastSchedDueKey){
+      lastSchedDueKey=dueKey;
+      renderAdminSchedules();
+    }
+  },5000);
+  updateMailBadge();
+}
+setupMailboxUI();
 </script>
 <script>
 "use strict";
@@ -20844,6 +24247,7 @@ function init(){
   });
   $("btn-logout").addEventListener("click",function(){
     if(typeof socialOnLogout==="function")socialOnLogout(); /* β26.12.157: パーティー離脱・トレード中止 */
+    if(typeof mailOnLogout==="function")mailOnLogout();
     flushHttpMirror();
     saveAccount(true); /* 別バージョンへすぐ引き継げるよう全接続先へ即保存 */
     releaseSessionLock(true); /* 別端末でログインできるようにする */
